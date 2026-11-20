@@ -64,7 +64,8 @@ final class LayoutSupport
             return $none;
         }
 
-        $layout = $block->attributes['layout'] ?? $this->blocks[$block->name];
+        $own = $block->attributes['layout'] ?? null;
+        $layout = $own ?? $this->blocks[$block->name];
         if (!is_array($layout)) {
             return $none;
         }
@@ -84,21 +85,25 @@ final class LayoutSupport
         $blockClass = $parts[0] === 'core' ? $parts[1] : implode('-', $parts);
         $classes = ['is-layout-' . $slug, 'wp-block-' . $blockClass . '-is-layout-' . $slug];
 
-        $orientation = $layout['orientation'] ?? null;
+        // Like WordPress, the modifier classes come only from the block's own layout, never the type's default
+        // (default columns get no is-nowrap; block-library's columns CSS handles their wrapping).
+        $modifiers = is_array($own) ? $own : [];
+
+        $orientation = $modifiers['orientation'] ?? null;
         if (in_array($orientation, self::ORIENTATIONS, true)) {
             $classes[] = 'is-' . $orientation;
         }
 
-        $justification = $layout['justifyContent'] ?? null;
+        $justification = $modifiers['justifyContent'] ?? null;
         if (in_array($justification, self::JUSTIFICATIONS, true)) {
             $classes[] = 'is-content-justification-' . $justification;
         }
 
-        if (($layout['flexWrap'] ?? null) === 'nowrap') {
+        if (($modifiers['flexWrap'] ?? null) === 'nowrap') {
             $classes[] = 'is-nowrap';
         }
 
-        return ['classes' => $classes, 'styles' => $this->styles($slug, $layout, $block->attributes)];
+        return ['classes' => $classes, 'styles' => $this->styles($block->name, $slug, $layout, $block->attributes)];
     }
 
     /**
@@ -107,10 +112,12 @@ final class LayoutSupport
      *
      * @return array<string, string>
      */
-    private function styles(string $slug, array $layout, array $attributes): array
+    private function styles(string $blockName, string $slug, array $layout, array $attributes): array
     {
         $styles = [];
         $gap = $attributes['style']['spacing']['blockGap'] ?? null;
+        $columnGap = is_array($gap) ? ($gap['left'] ?? null) : $gap;
+        $columnGap = is_string($columnGap) ? self::length($columnGap, true) : null;
 
         if ($slug === 'flex' || $slug === 'grid') {
             if (is_string($gap)) {
@@ -145,23 +152,53 @@ final class LayoutSupport
             }
         }
 
-        if ($slug === 'grid') {
-            $columns = $layout['columnCount'] ?? null;
-            $minWidth = is_string($layout['minimumColumnWidth'] ?? null)
-                ? self::length($layout['minimumColumnWidth'], false)
-                : null;
+        // Gallery's CSS sizes images from this variable, so it must follow a custom column gap.
+        if ($blockName === 'core/gallery' && $columnGap !== null) {
+            $styles['--wp--style--unstable-gallery-gap'] = $columnGap;
+        }
 
-            if (is_int($columns) && $columns >= 1 && $columns <= self::MAX_GRID_COLUMNS) {
-                $styles['grid-template-columns'] = sprintf('repeat(%d, minmax(0, 1fr))', $columns);
-            } else {
-                $styles['grid-template-columns'] = sprintf(
-                    'repeat(auto-fill, minmax(min(%s, 100%%), 1fr))',
-                    $minWidth ?? self::DEFAULT_GRID_MIN_COLUMN_WIDTH,
-                );
-            }
+        if ($slug === 'grid') {
+            $styles += self::gridStyles($layout, $columnGap);
         }
 
         return $styles;
+    }
+
+    /**
+     * A column count alone gives fixed columns; a minimum width (or neither) gives responsive auto-fill columns,
+     * and both together give at most that many columns, none narrower than the minimum.
+     *
+     * @param array<mixed> $layout
+     *
+     * @return array<string, string>
+     */
+    private static function gridStyles(array $layout, ?string $columnGap): array
+    {
+        $columns = $layout['columnCount'] ?? null;
+        $columns = is_int($columns) && $columns >= 1 && $columns <= self::MAX_GRID_COLUMNS ? $columns : null;
+        $minWidth = is_string($layout['minimumColumnWidth'] ?? null)
+            ? self::length($layout['minimumColumnWidth'], false)
+            : null;
+
+        if ($columns !== null && $minWidth === null) {
+            return ['grid-template-columns' => sprintf('repeat(%d, minmax(0, 1fr))', $columns)];
+        }
+
+        $minWidth ??= self::DEFAULT_GRID_MIN_COLUMN_WIDTH;
+        $track = $columns === null
+            ? sprintf('min(%s, 100%%)', $minWidth)
+            : sprintf(
+                'max(min(%s, 100%%), (100%% - (%s * %d)) / %d)',
+                $minWidth,
+                $columnGap ?? 'var(--wp--style--block-gap, 0.5em)',
+                $columns - 1,
+                $columns,
+            );
+
+        return [
+            'grid-template-columns' => sprintf('repeat(auto-fill, minmax(%s, 1fr))', $track),
+            'container-type' => 'inline-size',
+        ];
     }
 
     /**

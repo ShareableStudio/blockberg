@@ -53,9 +53,9 @@ layout support in the 0.1.0 set:
 | Added | When |
 |-------|------|
 | `is-layout-{flow,constrained,flex,grid}` and `wp-block-<name>-is-layout-<type>` | always, from `layout.type` (none or `default` → `flow`; legacy `inherit` / `contentSize` → `constrained`) |
-| `is-horizontal`, `is-vertical` | `layout.orientation` |
-| `is-content-justification-{left,center,right,space-between,stretch}` | `layout.justifyContent` |
-| `is-nowrap` | `layout.flexWrap: "nowrap"` |
+| `is-horizontal`, `is-vertical` | `layout.orientation` in the block's own `layout` |
+| `is-content-justification-{left,center,right,space-between,stretch}` | `layout.justifyContent` in the block's own `layout` |
+| `is-nowrap` | `layout.flexWrap: "nowrap"` in the block's own `layout` (not the type default: default columns get none) |
 
 Per-block values become inline styles on the same tag:
 
@@ -64,14 +64,21 @@ Per-block values become inline styles on the same tag:
 | `gap`, or `row-gap` / `column-gap` | `style.spacing.blockGap` on flex and grid |
 | `--blockberg-block-gap` | `style.spacing.blockGap` on flow and constrained (vertical spacing between children) |
 | `--blockberg-content-size`, `--blockberg-wide-size` | `layout.contentSize` / `layout.wideSize` on constrained |
-| `grid-template-columns` | `layout.columnCount` (1–16), else `layout.minimumColumnWidth` (default `12rem`) |
+| `grid-template-columns` | `layout.columnCount` (1–16) alone: fixed columns. `layout.minimumColumnWidth` (default `12rem`) alone: auto-fill columns. Both: auto-fill, at most that many columns, none narrower than the minimum |
+| `container-type: inline-size` | grids with auto-fill columns (as WordPress) |
+| `--wp--style--unstable-gallery-gap` | gallery's column gap, which its CSS uses to size images |
 
 Only allow-listed values become classes, and only plain lengths (`1.5rem`, `640px`, `0`) or spacing presets
 become styles; anything else in saved content is ignored. `new LayoutSupport([])` turns this off.
 
 **Not supported in 0.1.0** (falls back to the layout's default look): `layout.verticalAlignment`, the
-`has-global-padding` class (needs root padding settings), and per-viewport layout overrides. Classes match
-the editor's layout hook by design; parity with WordPress's own front-end output is not tested yet.
+`has-global-padding` class (needs root padding settings), per-viewport layout overrides, and gallery's
+per-instance `wp-block-gallery-<n>` class.
+
+**Parity with WordPress is tested.** `packages/core/tests/Fixtures/wordpress-parity/` holds `do_blocks()` output of
+our own snippets from WordPress 7.1.5 (Twenty Twenty-Five), captured with `tools/wp-parity`. The classes match
+except the unsupported ones above; WordPress writes per-block values as generated `wp-container-*` CSS rules,
+which our inline styles and the layout base styles (§3) reproduce. Re-capture when the pinned packages change.
 
 ## 3. What frontend.css contains
 
@@ -100,7 +107,7 @@ the editor's layout hook by design; parity with WordPress's own front-end output
    | Variable / class | Used by | Default |
    |------------------|---------|---------|
    | `--wp--style--block-gap` | layout gaps, block-library (4 uses, fallback `0.5em`) | TODO M3.9: pick a value; themes usually set it |
-   | `--wp--style--unstable-gallery-gap` | gallery | not defined: block-library falls back to `16px` |
+   | `--wp--style--unstable-gallery-gap` | gallery | on `.wp-block-gallery`: `var(--wp--style--gallery-gap-default, var(--gallery-block--gutter-size, var(--wp--style--block-gap, 0.5em)))`, as WordPress sets on every gallery (a custom gap overrides it inline) |
    | `--wp--style--block-background-padding` | blocks with a background | not defined: falls back to `1.25em 2.375em` |
    | `--wp--block-button--width` | button widths | not defined: set inline by the button's width setting |
    | content size / wide size defaults | constrained layout | TODO M3.9: WordPress has none (themes set them) |

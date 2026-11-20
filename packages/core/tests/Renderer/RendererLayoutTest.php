@@ -79,7 +79,7 @@ final class RendererLayoutTest extends TestCase
         self::assertSame(
             '<div class="wp-block-group is-layout-constrained wp-block-group-is-layout-constrained">'
             . '<div class="wp-block-group is-layout-flow wp-block-group-is-layout-flow">'
-            . '<div class="wp-block-columns is-layout-flex wp-block-columns-is-layout-flex is-nowrap">'
+            . '<div class="wp-block-columns is-layout-flex wp-block-columns-is-layout-flex">'
             . '<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">'
             . '<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow"><p>deep</p></blockquote>'
             . '</div></div></div></div>',
@@ -273,7 +273,7 @@ final class RendererLayoutTest extends TestCase
         $blocks = Blockberg::parse('<!-- wp:columns --><div class="wp-block-columns">c</div><!-- /wp:columns -->');
 
         self::assertSame(
-            '<div class="wp-block-columns is-layout-flex wp-block-columns-is-layout-flex is-nowrap">c</div>',
+            '<div class="wp-block-columns is-layout-flex wp-block-columns-is-layout-flex">c</div>',
             Blockberg::render($blocks),
         );
     }

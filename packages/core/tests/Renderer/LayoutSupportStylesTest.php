@@ -11,6 +11,11 @@ use PHPUnit\Framework\TestCase;
 
 final class LayoutSupportStylesTest extends TestCase
 {
+    private const DEFAULT_GRID = [
+        'grid-template-columns' => 'repeat(auto-fill, minmax(min(12rem, 100%), 1fr))',
+        'container-type' => 'inline-size',
+    ];
+
     /**
      * @param array<string, mixed> $attributes
      *
@@ -221,7 +226,7 @@ final class LayoutSupportStylesTest extends TestCase
     public function testInvalidColumnCountFallsBackToMinimumWidthGrid(mixed $count): void
     {
         self::assertSame(
-            ['grid-template-columns' => 'repeat(auto-fill, minmax(min(12rem, 100%), 1fr))'],
+            self::DEFAULT_GRID,
             self::resolveGroup(['type' => 'grid', 'columnCount' => $count])['styles'],
         );
     }
@@ -245,31 +250,30 @@ final class LayoutSupportStylesTest extends TestCase
     public function testGridWithoutColumnCountUsesTheMinimumColumnWidth(): void
     {
         self::assertSame(
-            ['grid-template-columns' => 'repeat(auto-fill, minmax(min(20rem, 100%), 1fr))'],
+            [
+                'grid-template-columns' => 'repeat(auto-fill, minmax(min(20rem, 100%), 1fr))',
+                'container-type' => 'inline-size',
+            ],
             self::resolveGroup(['type' => 'grid', 'minimumColumnWidth' => '20rem'])['styles'],
-        );
-    }
-
-    public function testGridDefaultsToTwelveRemMinimumWidth(): void
-    {
-        self::assertSame(
-            ['grid-template-columns' => 'repeat(auto-fill, minmax(min(12rem, 100%), 1fr))'],
-            self::resolveGroup(['type' => 'grid'])['styles'],
         );
     }
 
     public function testInvalidMinimumColumnWidthFallsBackToTheDefault(): void
     {
         self::assertSame(
-            ['grid-template-columns' => 'repeat(auto-fill, minmax(min(12rem, 100%), 1fr))'],
+            self::DEFAULT_GRID,
             self::resolveGroup(['type' => 'grid', 'minimumColumnWidth' => '10rem);color:red'])['styles'],
         );
     }
 
-    public function testColumnCountWinsOverMinimumColumnWidth(): void
+    public function testColumnCountWithMinimumColumnWidthCapsTheNumberOfAutoFillColumns(): void
     {
         self::assertSame(
-            ['grid-template-columns' => 'repeat(4, minmax(0, 1fr))'],
+            [
+                'grid-template-columns' => 'repeat(auto-fill, minmax(max(min(20rem, 100%),'
+                    . ' (100% - (var(--wp--style--block-gap, 0.5em) * 3)) / 4), 1fr))',
+                'container-type' => 'inline-size',
+            ],
             self::resolveGroup(['type' => 'grid', 'columnCount' => 4, 'minimumColumnWidth' => '20rem'])['styles'],
         );
     }

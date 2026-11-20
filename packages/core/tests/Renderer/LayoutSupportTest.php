@@ -101,10 +101,7 @@ final class LayoutSupportTest extends TestCase
     {
         yield 'buttons' => ['core/buttons', ['is-layout-flex', 'wp-block-buttons-is-layout-flex']];
         yield 'column' => ['core/column', ['is-layout-flow', 'wp-block-column-is-layout-flow']];
-        yield 'columns' => [
-            'core/columns',
-            ['is-layout-flex', 'wp-block-columns-is-layout-flex', 'is-nowrap'],
-        ];
+        yield 'columns' => ['core/columns', ['is-layout-flex', 'wp-block-columns-is-layout-flex']];
         yield 'gallery' => ['core/gallery', ['is-layout-flex', 'wp-block-gallery-is-layout-flex']];
         yield 'group' => ['core/group', ['is-layout-flow', 'wp-block-group-is-layout-flow']];
         yield 'quote' => ['core/quote', ['is-layout-flow', 'wp-block-quote-is-layout-flow']];
@@ -321,12 +318,12 @@ final class LayoutSupportTest extends TestCase
 
     public function testCustomTableSupportsOnlyItsBlocksWithTheirDefaults(): void
     {
-        $support = new LayoutSupport(['acme/row' => ['type' => 'flex', 'orientation' => 'vertical']]);
+        $support = new LayoutSupport(['acme/row' => ['type' => 'flex']]);
 
         self::assertTrue($support->supports('acme/row'));
         self::assertFalse($support->supports('core/group'));
         self::assertSame(
-            ['is-layout-flex', 'wp-block-acme-row-is-layout-flex', 'is-vertical'],
+            ['is-layout-flex', 'wp-block-acme-row-is-layout-flex'],
             self::resolve('acme/row', [], $support)['classes'],
         );
         self::assertSame(['classes' => [], 'styles' => []], self::resolve('core/group', [], $support));

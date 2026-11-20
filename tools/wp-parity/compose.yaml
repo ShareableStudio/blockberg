@@ -1,0 +1,11 @@
+services:
+  db:
+    image: mariadb:11
+    environment: { MARIADB_ROOT_PASSWORD: root, MARIADB_DATABASE: wp }
+    healthcheck: { test: ["CMD", "healthcheck.sh", "--connect"], interval: 2s, retries: 30 }
+  cli:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    working_dir: /var/www/html
+    volumes: [ "./wp:/var/www/html", "../../packages/core/tests/Fixtures/wordpress-parity:/work" ]
+    depends_on: { db: { condition: service_healthy } }

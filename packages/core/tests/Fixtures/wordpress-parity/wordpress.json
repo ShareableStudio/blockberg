@@ -1,0 +1,97 @@
+{
+  "_about": "do_blocks() output of snippets.php from WordPress 7.1.5 with the twentytwentyfive theme, captured 2026-11-20 with tools/wp-parity. Regenerate when the pinned @wordpress packages change.",
+  "snippets": {
+    "buttons-default": {
+      "html": "<div class=\"wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\">Go</a></div></div>",
+      "css": ""
+    },
+    "buttons-vertical-center": {
+      "html": "<div class=\"wp-block-buttons is-vertical is-content-justification-center is-layout-flex wp-container-core-buttons-is-layout-8a9ba708 wp-block-buttons-is-layout-flex\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\">Go</a></div></div>",
+      "css": ".wp-container-core-buttons-is-layout-8a9ba708{flex-direction:column;align-items:center;}"
+    },
+    "buttons-legacy-class": {
+      "html": "<div class=\"wp-block-buttons is-content-justification-right is-layout-flex wp-container-core-buttons-is-layout-0e28dbe1 wp-block-buttons-is-layout-flex\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\">Go</a></div></div>",
+      "css": ".wp-container-core-buttons-is-layout-0e28dbe1{justify-content:flex-end;}"
+    },
+    "buttons-gap-preset": {
+      "html": "<div class=\"wp-block-buttons is-layout-flex wp-container-core-buttons-is-layout-1ab2cdbc wp-block-buttons-is-layout-flex\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\">Go</a></div></div>",
+      "css": ".wp-container-core-buttons-is-layout-1ab2cdbc{gap:16px var(--wp--preset--spacing--40);}"
+    },
+    "group-flow": {
+      "html": "<div class=\"wp-block-group is-layout-flow wp-block-group-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ""
+    },
+    "group-constrained": {
+      "html": "<div class=\"wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ""
+    },
+    "group-constrained-sizes": {
+      "html": "<div class=\"wp-block-group has-global-padding is-layout-constrained wp-container-core-group-is-layout-632f22c5 wp-block-group-is-layout-constrained\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-632f22c5 > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width:640px;margin-left:auto !important;margin-right:auto !important;}.wp-container-core-group-is-layout-632f22c5 > .alignwide{max-width:1000px;}.wp-container-core-group-is-layout-632f22c5 .alignfull{max-width:none;}"
+    },
+    "group-legacy-inherit": {
+      "html": "<div class=\"wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ""
+    },
+    "group-row": {
+      "html": "<div class=\"wp-block-group is-content-justification-space-between is-nowrap is-layout-flex wp-container-core-group-is-layout-788841da wp-block-group-is-layout-flex\"><p class=\"wp-block-paragraph\">Text</p><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-788841da{flex-wrap:nowrap;justify-content:space-between;}"
+    },
+    "group-stack": {
+      "html": "<div class=\"wp-block-group is-vertical is-layout-flex wp-container-core-group-is-layout-831b2db5 wp-block-group-is-layout-flex\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-831b2db5{flex-direction:column;align-items:flex-start;}"
+    },
+    "group-flow-gap": {
+      "html": "<div class=\"wp-block-group is-layout-flow wp-container-core-group-is-layout-1a23ecd8 wp-block-group-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-1a23ecd8 > *{margin-block-start:0;margin-block-end:0;}.wp-container-core-group-is-layout-1a23ecd8 > * + *{margin-block-start:2rem;margin-block-end:0;}"
+    },
+    "group-grid-count": {
+      "html": "<div class=\"wp-block-group is-layout-grid wp-container-core-group-is-layout-7e964c02 wp-block-group-is-layout-grid\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-7e964c02{grid-template-columns:repeat(3, minmax(0, 1fr));}"
+    },
+    "group-grid-min": {
+      "html": "<div class=\"wp-block-group is-layout-grid wp-container-core-group-is-layout-b71ee2d8 wp-block-group-is-layout-grid\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-b71ee2d8{grid-template-columns:repeat(auto-fill, minmax(min(10rem, 100%), 1fr));container-type:inline-size;}"
+    },
+    "group-grid-default": {
+      "html": "<div class=\"wp-block-group is-layout-grid wp-container-core-group-is-layout-e39da43a wp-block-group-is-layout-grid\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-e39da43a{grid-template-columns:repeat(auto-fill, minmax(min(12rem, 100%), 1fr));container-type:inline-size;}"
+    },
+    "columns-default": {
+      "html": "<div class=\"wp-block-columns is-layout-flex wp-container-core-columns-is-layout-794e3cfa wp-block-columns-is-layout-flex\"><div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p></div></div>",
+      "css": ".wp-container-core-columns-is-layout-794e3cfa{flex-wrap:nowrap;}"
+    },
+    "columns-gap": {
+      "html": "<div class=\"wp-block-columns is-layout-flex wp-container-core-columns-is-layout-2427860b wp-block-columns-is-layout-flex\"><div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p></div></div>",
+      "css": ".wp-container-core-columns-is-layout-2427860b{flex-wrap:nowrap;gap:1rem 3rem;}"
+    },
+    "quote": {
+      "html": "<blockquote class=\"wp-block-quote is-layout-flow wp-block-quote-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p></blockquote>",
+      "css": ""
+    },
+    "gallery": {
+      "html": "<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-1 is-layout-flex wp-block-gallery-is-layout-flex\"><figure class=\"wp-block-image\"><img data-id=\"1\" src=\"https://example.com/a.jpg\" alt=\"\" class=\"wp-image-1\"/></figure></figure>",
+      "css": ".wp-block-gallery.wp-block-gallery-1{--wp--style--unstable-gallery-gap:var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) );}"
+    },
+    "gallery-gap": {
+      "html": "<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped wp-block-gallery-2 is-layout-flex wp-container-core-gallery-is-layout-d840c28c wp-block-gallery-is-layout-flex\"><figure class=\"wp-block-image\"><img data-id=\"1\" src=\"https://example.com/a.jpg\" alt=\"\" class=\"wp-image-1\"/></figure></figure>",
+      "css": ".wp-block-gallery.wp-block-gallery-2{--wp--style--unstable-gallery-gap:2rem;}.wp-container-core-gallery-is-layout-d840c28c{gap:1rem 2rem;}"
+    },
+    "group-row-gap": {
+      "html": "<div class=\"wp-block-group is-layout-flex wp-container-core-group-is-layout-9ec38982 wp-block-group-is-layout-flex\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-9ec38982{gap:var(--wp--preset--spacing--30);}"
+    },
+    "columns-own-wrap": {
+      "html": "<div class=\"wp-block-columns is-nowrap is-layout-flex wp-container-core-columns-is-layout-794e3cfa wp-block-columns-is-layout-flex\"><div class=\"wp-block-column is-layout-flow wp-block-column-is-layout-flow\"><p class=\"wp-block-paragraph\">Text</p></div></div>",
+      "css": ".wp-container-core-columns-is-layout-794e3cfa{flex-wrap:nowrap;}"
+    },
+    "buttons-wrap-default": {
+      "html": "<div class=\"wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\">Go</a></div></div>",
+      "css": ""
+    },
+    "group-grid-both": {
+      "html": "<div class=\"wp-block-group is-layout-grid wp-container-core-group-is-layout-575fd2cb wp-block-group-is-layout-grid\"><p class=\"wp-block-paragraph\">Text</p></div>",
+      "css": ".wp-container-core-group-is-layout-575fd2cb{grid-template-columns:repeat(auto-fill, minmax(max(min(8rem, 100%), (100% - (1.2rem * (4 - 1))) /4), 1fr));container-type:inline-size;}"
+    }
+  }
+}
