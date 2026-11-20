@@ -49,7 +49,7 @@ src/
   Parser/       BlockParser, Block (value object)
   Registry/     BlockRegistry, BlockTypeInterface
   Renderer/     Renderer, DynamicBlockInterface
-  Media/        MediaStorageInterface, MediaItem
+  Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
   Blockberg.php facade: parse(), render()
 tests/
 ```
