@@ -48,7 +48,8 @@ dist/           blockberg.js, blockberg.css, frontend.css
 src/
   Parser/       BlockParser, Block (value object)
   Registry/     BlockRegistry, BlockTypeInterface
-  Renderer/     Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time)
+  Renderer/     Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
+                SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
   Blockberg.php facade: parse(), render()
 tests/

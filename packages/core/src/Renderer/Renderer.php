@@ -18,14 +18,21 @@ use Blockberg\Core\Registry\BlockRegistry;
  *
  * Blocks with layout support (group, columns, buttons …) get their layout classes and styles on their first tag,
  * as WordPress adds them at render time (see LayoutSupport); pass `new LayoutSupport([])` to turn this off.
+ *
+ * With a SanitizerInterface, saved HTML is cleaned before output: each block's own HTML once, as one fragment.
+ * Dynamic block output and the layout classes are added after cleaning. Without one (the default), saved HTML is
+ * output exactly as stored.
  */
 final class Renderer
 {
     private readonly BlockRegistry $registry;
     private readonly LayoutSupport $layout;
 
-    public function __construct(?BlockRegistry $registry = null, ?LayoutSupport $layout = null)
-    {
+    public function __construct(
+        ?BlockRegistry $registry = null,
+        ?LayoutSupport $layout = null,
+        private readonly ?SanitizerInterface $sanitizer = null,
+    ) {
         $this->registry = $registry ?? new BlockRegistry();
         $this->layout = $layout ?? new LayoutSupport();
     }
@@ -45,11 +52,7 @@ final class Renderer
 
     public function renderBlock(Block $block): string
     {
-        $html = '';
-        $index = 0;
-        foreach ($block->innerContent as $part) {
-            $html .= $part ?? $this->renderBlock($block->innerBlocks[$index++]);
-        }
+        $html = $this->sanitizer === null ? $this->savedHtml($block) : $this->sanitizedHtml($block, $this->sanitizer);
 
         $type = $block->name === null ? null : $this->registry->get($block->name);
         if ($type instanceof DynamicBlockInterface) {
@@ -63,5 +66,47 @@ final class Renderer
         $layout = $this->layout->resolve($block);
 
         return OpeningTag::addTo($html, $layout['classes'], $layout['styles']);
+    }
+
+    private function savedHtml(Block $block): string
+    {
+        $html = '';
+        $index = 0;
+        foreach ($block->innerContent as $part) {
+            $html .= $part ?? $this->renderBlock($block->innerBlocks[$index++]);
+        }
+
+        return $html;
+    }
+
+    /**
+     * The block's own HTML goes to the sanitizer in one piece, so its tags stay balanced: each inner block is
+     * replaced by a random placeholder, rendered (and cleaned) on its own, and put back after cleaning. A sanitizer
+     * that drops a placeholder (it sat inside a removed element) drops that inner block with it.
+     */
+    private function sanitizedHtml(Block $block, SanitizerInterface $sanitizer): string
+    {
+        if ($block->innerContent === []) {
+            return '';
+        }
+
+        $prefix = 'blockberg-inner-' . bin2hex(random_bytes(8)) . '-';
+        $own = '';
+        $inner = [];
+        $index = 0;
+        foreach ($block->innerContent as $part) {
+            if ($part !== null) {
+                $own .= $part;
+                continue;
+            }
+
+            $placeholder = $prefix . $index . '-';
+            $own .= $placeholder;
+            $inner[$placeholder] = $this->renderBlock($block->innerBlocks[$index++]);
+        }
+
+        $clean = $sanitizer->sanitize($own, $block);
+
+        return $inner === [] ? $clean : strtr($clean, $inner);
     }
 }
