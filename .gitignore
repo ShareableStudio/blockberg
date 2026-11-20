@@ -1,0 +1,24 @@
+# IDE and OS files
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Dependencies
+/vendor
+node_modules/
+
+# Local caches and output
+/runtime
+.phpunit.cache
+.php-cs-fixer.cache
+
+# Local environment
+.env
+.env.local
+
+# Claude Code: personal settings
+/.claude/settings.local.json
+
+# Editor build output: built in CI and copied into each adapter's release (rule: PHP users never need Node)
+/packages/editor/dist

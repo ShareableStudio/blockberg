@@ -1,0 +1,26 @@
+# Development and tests for the monorepo. Use the Makefile targets (`make help`), or directly:
+#   docker compose run --rm php composer install
+#   docker compose run --rm php vendor/bin/phpunit
+#   docker compose run --rm node npm install
+#   docker compose run --rm node npm run build -w @blockberg/editor
+# No database: core is a pure library. Example apps get their own services when they exist.
+# Caches live in the git-ignored runtime/ (a named volume would be root-owned and unwritable for this user).
+services:
+  php:
+    build: docker/php
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - .:/app
+    environment:
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+      COMPOSER_CACHE_DIR: /app/runtime/cache/composer
+
+  node:
+    image: node:24-alpine
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      npm_config_cache: /app/runtime/cache/npm
+      npm_config_update_notifier: "false"

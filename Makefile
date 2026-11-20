@@ -1,0 +1,101 @@
+CLI_ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
+$(eval $(sort $(subst :,\:,$(CLI_ARGS))):;@:)
+
+PRIMARY_GOAL := $(firstword $(MAKECMDGOALS))
+ifeq ($(PRIMARY_GOAL),)
+    PRIMARY_GOAL := help
+endif
+
+# Current user ID and group ID, except on macOS where Docker Desktop maps file ownership itself
+ifeq ($(shell uname), Darwin)
+    export UID=1000
+    export GID=1000
+else
+    export UID=$(shell id -u)
+    export GID=$(shell id -g)
+endif
+
+export COMPOSE_PROJECT_NAME=blockberg
+PHP := docker compose run --rm php
+NODE := docker compose run --rm node
+
+#
+# Environment
+#
+
+ifeq ($(PRIMARY_GOAL),build)
+build: ## Build the PHP image.
+	docker compose build $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),shell)
+shell: ## Open a shell in the PHP container.
+	$(PHP) sh
+endif
+
+ifeq ($(PRIMARY_GOAL),clear)
+clear: ## Remove containers and cache volumes.
+	docker compose down --volumes --remove-orphans
+endif
+
+#
+# PHP
+#
+
+ifeq ($(PRIMARY_GOAL),composer)
+composer: ## Run Composer (make composer install).
+	$(PHP) composer $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),php)
+php: ## Run PHP (make php script.php; flags need docker compose run --rm php php ...).
+	$(PHP) php $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),test)
+test: ## Run PHPUnit (all packages, or the given args: make test packages/core).
+	$(PHP) vendor/bin/phpunit $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),test-coverage)
+test-coverage: ## Run PHPUnit with an HTML coverage report in runtime/coverage.
+	docker compose run --rm -e XDEBUG_MODE=coverage php vendor/bin/phpunit --coverage-html runtime/coverage $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),cs-fix)
+cs-fix: ## Run PHP CS Fixer (all files, or only the given ones).
+	$(PHP) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --diff $(if $(CLI_ARGS),--path-mode=intersection $(CLI_ARGS))
+endif
+
+#
+# JS
+#
+
+ifeq ($(PRIMARY_GOAL),npm)
+npm: ## Run npm in the Node container (make npm install).
+	$(NODE) npm $(CLI_ARGS)
+endif
+
+ifeq ($(PRIMARY_GOAL),editor-build)
+editor-build: ## Build packages/editor/dist.
+	$(NODE) npm run build -w @blockberg/editor
+endif
+
+#
+# Other
+#
+
+ifeq ($(PRIMARY_GOAL),help)
+help: ## This help.
+	@awk 'BEGIN { printf "\nUsage:\n  make \033[36m<target>\033[0m\n" } \
+	/^#$$/ { blank = 1; next } \
+	blank && /^# [a-zA-Z]/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 3); blank = 0; next } \
+	/^[a-zA-Z_-]+:([^=]|$$)/ { \
+		split($$0, parts, "##"); \
+		target = parts[1]; sub(/:.*/, "", target); \
+		desc = parts[2]; \
+		gsub(/^[[:space:]]+|[[:space:]]+$$/, "", desc); \
+		printf "  \033[36m%-25s\033[0m %s\n", target, desc; \
+		blank = 0; \
+	}' $(MAKEFILE_LIST)
+endif
