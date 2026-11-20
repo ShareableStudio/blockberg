@@ -1,0 +1,24 @@
+{
+	"name": "@blockberg/editor",
+	"version": "0.1.0",
+	"description": "Gutenberg block editor bundle for non-WordPress PHP apps: Blockberg.init(textarea, options).",
+	"license": "MIT",
+	"keywords": [
+		"gutenberg",
+		"block-editor",
+		"blocks"
+	],
+	"main": "dist/blockberg.js",
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "wp-scripts build",
+		"dev": "wp-scripts start",
+		"lint": "wp-scripts lint-js src && wp-scripts lint-style \"src/**/*.scss\"",
+		"format": "wp-scripts format src"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "37.2.0"
+	}
+}

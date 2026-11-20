@@ -1,0 +1,33 @@
+{
+    "name": "blockberg/monorepo",
+    "description": "Development root of the Blockberg monorepo. Not published: each packages/* folder is its own package.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2 <8.7",
+        "blockberg/core": "@dev"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit": "^11.5"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/*",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload-dev": {
+        "psr-4": {
+            "Blockberg\\Core\\Tests\\": "packages/core/tests/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "name": "blockberg/core",
+    "description": "Framework-agnostic parser, block registry and renderer for Gutenberg block content.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["gutenberg", "block-editor", "blocks", "parser"],
+    "require": {
+        "php": ">=8.2 <8.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Blockberg\\Core\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blockberg\\Core\\Tests\\": "tests/"
+        }
+    }
+}

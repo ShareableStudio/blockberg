@@ -1,0 +1,33 @@
+{
+    "name": "blockberg/symfony",
+    "description": "Gutenberg block editor for Symfony: bundle with a form type, Twig filter, media upload and rendering.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["symfony", "symfony-bundle", "gutenberg", "block-editor", "form-type"],
+    "require": {
+        "php": ">=8.2 <8.7",
+        "blockberg/core": "@dev",
+        "symfony/config": "^6.4 || ^7.4 || ^8.0",
+        "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.0",
+        "symfony/form": "^6.4 || ^7.4 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.4 || ^8.0",
+        "symfony/routing": "^6.4 || ^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
+        "twig/twig": "^3.20"
+    },
+    "suggest": {
+        "twig/twig": "For the blockberg_render Twig filter"
+    },
+    "autoload": {
+        "psr-4": {
+            "Blockberg\\Symfony\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blockberg\\Symfony\\Tests\\": "tests/"
+        }
+    }
+}

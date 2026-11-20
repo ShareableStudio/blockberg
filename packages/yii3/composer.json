@@ -1,0 +1,29 @@
+{
+    "name": "blockberg/yii3",
+    "description": "Gutenberg block editor for Yii3: input widget, asset, media upload action and rendering.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "yii3",
+        "gutenberg",
+        "block-editor",
+        "widget"
+    ],
+    "require": {
+        "php": ">=8.2 <8.7",
+        "blockberg/core": "@dev",
+        "yiisoft/assets": "^5.1",
+        "yiisoft/router": "^4.0",
+        "yiisoft/widget": "^2.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Blockberg\\Yii3\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blockberg\\Yii3\\Tests\\": "tests/"
+        }
+    }
+}

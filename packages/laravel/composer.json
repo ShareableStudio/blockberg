@@ -1,0 +1,25 @@
+{
+    "name": "blockberg/laravel",
+    "description": "Gutenberg block editor for Laravel: Blade component, media upload, Eloquent cast and rendering.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "gutenberg", "block-editor", "blade"],
+    "require": {
+        "php": ">=8.2 <8.7",
+        "blockberg/core": "@dev",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Blockberg\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blockberg\\Laravel\\Tests\\": "tests/"
+        }
+    }
+}
