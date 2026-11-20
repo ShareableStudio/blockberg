@@ -1,0 +1,129 @@
+# frontend.css contract
+
+What `Blockberg::render()` outputs, and what `frontend.css` must style so rendered content looks the way it did
+in the editor. `frontend.css` itself is built in plan task M3.9; this document is its specification.
+
+Facts below were checked against `@wordpress/block-library` 12.2.0 and `@wordpress/block-editor` 20.1.0. The
+versions pinned in `packages/editor` (task 3.1) are the reference: re-check this document when they change.
+
+## 1. Where the CSS applies
+
+Every `frontend.css` rule is scoped under **`.blockberg-content`**, so it can't affect the rest of the host site.
+
+- `Blockberg::render()` returns the blocks' HTML **without** a wrapper, so callers stay in control of markup
+- Each adapter's render helper wraps it: `<div class="blockberg-content">…</div>` (Laravel `@blockberg`
+  directive, Twig `blockberg_render` filter, Yii3 `BlockbergContent` widget)
+- Calling `Blockberg::render()` directly: add the wrapper yourself to use `frontend.css`
+
+## 2. Classes in the rendered HTML
+
+### 2.1 Saved by the editor (passed through as-is)
+
+The renderer outputs each block's saved HTML unchanged, so these come from the block's `save()` in
+block-library: `wp-block-<name>` (for example `wp-block-image`, `wp-block-pullquote`), block-specific modifiers
+(`has-nested-images`, `has-fixed-layout`, `is-style-<style>`, `has-drop-cap` …), and the block supports the
+editor saves:
+
+| Saved class | From |
+|-------------|------|
+| `has-text-align-{left,center,right}` | text alignment |
+| `align{left,right,center,wide,full}` | block alignment |
+| `has-text-color`, `has-background`, `has-link-color`, `has-border-color` | colour supports (custom value in an inline `style`) |
+| `has-<slug>-color`, `has-<slug>-background-color`, `has-<slug>-gradient-background` | colour presets |
+| `has-<slug>-font-size`, `has-custom-font-size` | font-size presets / custom size |
+| `has-custom-border`, `has-custom-width` | border, button width |
+
+Custom values (a picked colour, a typed font size, padding) are saved as inline `style` attributes and need no
+CSS. Preset references inside styles look like `var(--wp--preset--color--<slug>)` and
+`var(--wp--preset--spacing--<slug>)`.
+
+### 2.2 Added by the renderer (layout support)
+
+WordPress adds layout classes when it renders a page, not when the editor saves, and block-library's CSS
+selects them. `Blockberg\Core\Renderer\LayoutSupport` adds them to the block's first tag, for the blocks with
+layout support in the 0.1.0 set:
+
+| Block | Default layout |
+|-------|----------------|
+| `core/group` | flow (the saved `layout` attribute usually says `constrained`, `flex` or `grid`) |
+| `core/column`, `core/quote` | flow |
+| `core/columns` | flex, no wrap |
+| `core/buttons`, `core/gallery` | flex |
+
+| Added | When |
+|-------|------|
+| `is-layout-{flow,constrained,flex,grid}` and `wp-block-<name>-is-layout-<type>` | always, from `layout.type` (none or `default` → `flow`; legacy `inherit` / `contentSize` → `constrained`) |
+| `is-horizontal`, `is-vertical` | `layout.orientation` |
+| `is-content-justification-{left,center,right,space-between,stretch}` | `layout.justifyContent` |
+| `is-nowrap` | `layout.flexWrap: "nowrap"` |
+
+Per-block values become inline styles on the same tag:
+
+| Inline style | From |
+|--------------|------|
+| `gap`, or `row-gap` / `column-gap` | `style.spacing.blockGap` on flex and grid |
+| `--blockberg-block-gap` | `style.spacing.blockGap` on flow and constrained (vertical spacing between children) |
+| `--blockberg-content-size`, `--blockberg-wide-size` | `layout.contentSize` / `layout.wideSize` on constrained |
+| `grid-template-columns` | `layout.columnCount` (1–16), else `layout.minimumColumnWidth` (default `12rem`) |
+
+Only allow-listed values become classes, and only plain lengths (`1.5rem`, `640px`, `0`) or spacing presets
+become styles; anything else in saved content is ignored. `new LayoutSupport([])` turns this off.
+
+**Not supported in 0.1.0** (falls back to the layout's default look): `layout.verticalAlignment`, the
+`has-global-padding` class (needs root padding settings), and per-viewport layout overrides. Classes match
+the editor's layout hook by design; parity with WordPress's own front-end output is not tested yet.
+
+## 3. What frontend.css contains
+
+1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for the 0.1.0 block set
+   only (about 54 KB unminified for the D2 set), plus `build-style/common.css` (`has-text-align-*`, `aligncenter`,
+   legacy preset classes). Rules for features we don't support are left out (the image lightbox, its
+   `--wp--lightbox-*` variables)
+2. **Layout base styles**: written by us (not copied), from the layout definitions in `@wordpress/block-editor`:
+
+   | Selector | Rules |
+   |----------|-------|
+   | `.is-layout-flow > *`, `.is-layout-constrained > *` | vertical spacing: `margin-block-start: var(--blockberg-block-gap, var(--wp--style--block-gap))`, none on the first child |
+   | `.is-layout-constrained > :not(.alignleft, .alignright, .alignfull)` | `max-width: var(--blockberg-content-size, <default>)`, centred |
+   | `.is-layout-constrained > .alignwide` | `max-width: var(--blockberg-wide-size, <default>)` |
+   | `.is-layout-flex` | `display: flex; flex-wrap: wrap; align-items: center; gap: var(--wp--style--block-gap)` |
+   | `.is-layout-flex.is-vertical` | `flex-direction: column; align-items: flex-start` |
+   | `.is-nowrap` | `flex-wrap: nowrap` |
+   | `.is-content-justification-*` | `justify-content` (horizontal) or `align-items` (vertical) |
+   | `.is-layout-grid` | `display: grid; gap: var(--wp--style--block-gap)` |
+   | `> .alignleft`, `> .alignright`, `> .aligncenter` in flow/constrained | floats and centring |
+
+   Each `--blockberg-*` property is reset on children (`.is-layout-* > * { --blockberg-block-gap: initial; … }`), so
+   a value set on one container doesn't leak into nested ones
+3. **Global-style values** WordPress would get from the theme, defined on `.blockberg-content`:
+
+   | Variable / class | Used by | Default |
+   |------------------|---------|---------|
+   | `--wp--style--block-gap` | layout gaps, block-library (4 uses, fallback `0.5em`) | TODO M3.9: pick a value; themes usually set it |
+   | `--wp--style--unstable-gallery-gap` | gallery | not defined: block-library falls back to `16px` |
+   | `--wp--style--block-background-padding` | blocks with a background | not defined: falls back to `1.25em 2.375em` |
+   | `--wp--block-button--width` | button widths | not defined: set inline by the button's width setting |
+   | content size / wide size defaults | constrained layout | TODO M3.9: WordPress has none (themes set them) |
+   | `--wp--preset--spacing--<slug>` | gap presets | the editor's spacing scale |
+   | `--wp--preset--color--<slug>`, `has-<slug>-color`, `has-<slug>-background-color` | colour presets | the editor's palette |
+   | `--wp--preset--font-size--<slug>`, `has-<slug>-font-size` | font-size presets | the editor's font sizes |
+
+   The palette, font sizes and spacing scale are the editor's settings (task 3.2 options): whatever presets the
+   editor offers, `frontend.css` must define the same slugs. Hosts that change the presets override these
+   variables and classes in their own CSS.
+
+## 4. Scoping hazards (for M3.9)
+
+Prefixing block-library's CSS with `.blockberg-content` is not a plain prefix:
+
+- `:root` (12 rules) and `:root :where(…)`: replace `:root` with `.blockberg-content`
+- `:where(…)` (75 uses) keeps specificity at zero on purpose: put the prefix outside it, so specificity rises by
+  exactly one class for every rule, consistently
+- `html` / `body` selectors: none in the D2 block styles today; fail the build if one appears
+- RTL: build `frontend-rtl.css` the same way
+
+## 5. Licence
+
+block-library's CSS is GPL-2.0-or-later / MPL-2.0, like its JS, which we already bundle. `frontend.css` is built
+from the npm package in `packages/editor`'s build, never copied into the repository, and keeps their licence
+header (`licensing.md`).
