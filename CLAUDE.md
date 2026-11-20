@@ -123,6 +123,8 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
 - `packages/editor/dist/` is git-ignored; CI builds it and copies it into each adapter's release
 - JS formatting: `@wordpress/prettier-config` (tabs), ESLint: `@wordpress/scripts` flat config (`eslint.config.cjs`)
 - Caches (Composer, npm, PHPUnit, php-cs-fixer) live in `runtime/cache/`
+- Root `composer.json` sets `config.platform.php` to `8.2.0`, so `composer.lock` always resolves for the lowest
+  supported PHP (Docker runs 8.5 and would otherwise lock versions 8.2 can't install). Keep it when updating
 
 ## Testing
 
@@ -130,7 +132,8 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
   `phpunit.xml.dist`, run through `make test`. Tests are written by the `test-generator` agent (conventions in
   `.claude/agents/test-generator.md`)
 - JS: no test setup yet — ask before adding one
-- TODO: CI (GitHub Actions) — PHPUnit on PHP 8.2 → 8.6, editor lint and build
+- CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.2–8.6 with the locked
+  dependencies, plus lowest dependencies on 8.2 and highest on 8.6. Style and editor jobs: TODO (plan M1.2, M1.3)
 
 ## Publishing
 
