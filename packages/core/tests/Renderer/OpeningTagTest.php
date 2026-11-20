@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blockberg\Core\Tests\Renderer;
+
+use Blockberg\Core\Renderer\OpeningTag;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class OpeningTagTest extends TestCase
+{
+    public function testAddsAClassAttributeWhenThereIsNone(): void
+    {
+        self::assertSame(
+            '<div class="a b">x</div>',
+            OpeningTag::addTo('<div>x</div>', ['a', 'b'], []),
+        );
+    }
+
+    public function testAppendsClassesToAnExistingClassAttributeInOrder(): void
+    {
+        self::assertSame(
+            '<div class="wp-block-group is-layout-flow wp-block-group-is-layout-flow">x</div>',
+            OpeningTag::addTo(
+                '<div class="wp-block-group">x</div>',
+                ['is-layout-flow', 'wp-block-group-is-layout-flow'],
+                [],
+            ),
+        );
+    }
+
+    public function testDoesNotRepeatAClassThatIsAlreadyThere(): void
+    {
+        self::assertSame(
+            '<div class="a x b">x</div>',
+            OpeningTag::addTo('<div class="a x">x</div>', ['a', 'b'], []),
+        );
+    }
+
+    public function testDoesNotRepeatAClassWhenEveryClassIsAlreadyThere(): void
+    {
+        self::assertSame(
+            '<div class="b a">x</div>',
+            OpeningTag::addTo('<div class="b a">x</div>', ['a', 'b'], []),
+        );
+    }
+
+    public function testNormalizesWhitespaceInTheTouchedClassAttribute(): void
+    {
+        self::assertSame(
+            '<div class="a b c">x</div>',
+            OpeningTag::addTo("<div class=\"  a \n b  \">x</div>", ['c'], []),
+        );
+    }
+
+    public function testAddsAStyleAttributeWhenThereIsNone(): void
+    {
+        self::assertSame(
+            '<div style="gap:1px;row-gap:2px">x</div>',
+            OpeningTag::addTo('<div>x</div>', [], ['gap' => '1px', 'row-gap' => '2px']),
+        );
+    }
+
+    public function testAppendsToAnExistingStyleWithoutTrailingSemicolon(): void
+    {
+        self::assertSame(
+            '<div style="color:red;gap:1px">x</div>',
+            OpeningTag::addTo('<div style="color:red">x</div>', [], ['gap' => '1px']),
+        );
+    }
+
+    public function testAppendsToAnExistingStyleWithTrailingSemicolon(): void
+    {
+        self::assertSame(
+            '<div style="color:red;gap:1px">x</div>',
+            OpeningTag::addTo('<div style="color:red;">x</div>', [], ['gap' => '1px']),
+        );
+    }
+
+    public function testAppendsToAStyleWithTrailingSemicolonAndWhitespace(): void
+    {
+        self::assertSame(
+            '<div style="color:red;gap:1px">x</div>',
+            OpeningTag::addTo('<div style=" color:red; ">x</div>', [], ['gap' => '1px']),
+        );
+    }
+
+    public function testFillsAnEmptyStyleAttribute(): void
+    {
+        self::assertSame(
+            '<div style="gap:1px">x</div>',
+            OpeningTag::addTo('<div style="">x</div>', [], ['gap' => '1px']),
+        );
+    }
+
+    public function testAddsClassesAndStylesTogether(): void
+    {
+        self::assertSame(
+            '<div class="k a" id="i" style="gap:1px">x</div>',
+            OpeningTag::addTo('<div class="k" id="i">x</div>', ['a'], ['gap' => '1px']),
+        );
+    }
+
+    public function testSingleQuotedAttributesAreRewrittenWithDoubleQuotes(): void
+    {
+        self::assertSame(
+            '<div class="a b" style="color:red;gap:1px">x</div>',
+            OpeningTag::addTo("<div class='a' style='color:red'>x</div>", ['b'], ['gap' => '1px']),
+        );
+    }
+
+    public function testUnquotedAttributesAreRewrittenWithDoubleQuotes(): void
+    {
+        self::assertSame(
+            '<div class="a b" style="color:red;gap:1px">x</div>',
+            OpeningTag::addTo('<div class=a style=color:red>x</div>', ['b'], ['gap' => '1px']),
+        );
+    }
+
+    public function testAttributeNameMatchIsCaseInsensitiveAndKeepsTheWrittenCase(): void
+    {
+        self::assertSame(
+            '<div CLASS="a b">x</div>',
+            OpeningTag::addTo('<div CLASS="a">x</div>', ['b'], []),
+        );
+    }
+
+    public function testAttributeWhoseNameEndsInClassIsNotTheClassAttribute(): void
+    {
+        self::assertSame(
+            '<div data-class="z" class="a">x</div>',
+            OpeningTag::addTo('<div data-class="z">x</div>', ['a'], []),
+        );
+    }
+
+    public function testOtherAttributesAreLeftByteForByte(): void
+    {
+        self::assertSame(
+            '<div data-x=\'raw "q"\'  title="a>b" hidden class="a b">x</div>',
+            OpeningTag::addTo('<div data-x=\'raw "q"\'  title="a>b" hidden class="a">x</div>', ['b'], []),
+        );
+    }
+
+    public function testGreaterThanInsideAQuotedValueDoesNotEndTheTag(): void
+    {
+        self::assertSame(
+            '<div title="a>b" class="x y">t</div>',
+            OpeningTag::addTo('<div title="a>b" class="x">t</div>', ['y'], []),
+        );
+    }
+
+    public function testGreaterThanInsideASingleQuotedValueDoesNotEndTheTag(): void
+    {
+        self::assertSame(
+            '<div title="x>y" class="a">t</div>',
+            OpeningTag::addTo('<div title="x>y">t</div>', ['a'], []),
+        );
+        self::assertSame(
+            "<div title='x>y' class=\"a\">t</div>",
+            OpeningTag::addTo("<div title='x>y'>t</div>", ['a'], []),
+        );
+    }
+
+    public function testSelfClosingTagKeepsItsClosing(): void
+    {
+        self::assertSame('<img src="a.png" class="c"/>', OpeningTag::addTo('<img src="a.png"/>', ['c'], []));
+        self::assertSame('<br class="c" />', OpeningTag::addTo('<br />', ['c'], []));
+    }
+
+    public function testTagNamesWithDigitsAndDashesAreAccepted(): void
+    {
+        self::assertSame('<h3 class="a">x</h3>', OpeningTag::addTo('<h3>x</h3>', ['a'], []));
+        self::assertSame('<my-el class="a">x</my-el>', OpeningTag::addTo('<my-el>x</my-el>', ['a'], []));
+    }
+
+    public function testLeadingWhitespaceIsPreserved(): void
+    {
+        self::assertSame(
+            "\n\t  <div class=\"a\">x</div>",
+            OpeningTag::addTo("\n\t  <div>x</div>", ['a'], []),
+        );
+    }
+
+    public function testWhitespaceAndNewlinesBetweenAttributesAreAccepted(): void
+    {
+        self::assertSame(
+            "<div\n  id=\"i\"\n  class=\"a b\"\n>x</div>",
+            OpeningTag::addTo("<div\n  id=\"i\"\n  class=\"a\"\n>x</div>", ['b'], []),
+        );
+    }
+
+    public function testOnlyTheFirstOpeningTagIsTouched(): void
+    {
+        self::assertSame(
+            '<div class="a"><p class="k" style="x:y">x</p><div class="k"></div></div>',
+            OpeningTag::addTo('<div><p class="k" style="x:y">x</p><div class="k"></div></div>', ['a'], []),
+        );
+    }
+
+    public function testEveryByteAfterTheOpeningTagIsIdentical(): void
+    {
+        $rest = "Grüße 日本語 😀 &amp; <b class=\"x\">y</b>\r\n<!-- c -->  \n";
+
+        self::assertSame(
+            '<div class="a">' . $rest,
+            OpeningTag::addTo('<div>' . $rest, ['a'], []),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function fragmentWithoutOpeningTagProvider(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'whitespace only' => ["  \n"];
+        yield 'text' => ['plain text <div>x</div>'];
+        yield 'text then tag' => ['x<div></div>'];
+        yield 'html comment first' => ['<!-- c --><div>x</div>'];
+        yield 'closing tag' => ['</div><div>x</div>'];
+        yield 'doctype' => ['<!DOCTYPE html><div></div>'];
+        yield 'processing instruction' => ['<?php echo 1; ?><div></div>'];
+        yield 'tag name starting with digit' => ['<1div>x</div>'];
+        yield 'lone angle bracket' => ['<'];
+        yield 'unterminated tag' => ['<div class="a"'];
+        yield 'unterminated quoted value' => ['<div class="a>x</div>'];
+        yield 'garbage attribute' => ['<div "oops">x</div>'];
+        yield 'attribute with equals and no value' => ['<div class=>x</div>'];
+        yield 'slash in the middle of attributes' => ['<div / class="a">x</div>'];
+    }
+
+    #[DataProvider('fragmentWithoutOpeningTagProvider')]
+    public function testFragmentWithoutAWellFormedOpeningTagIsReturnedUnchanged(string $html): void
+    {
+        self::assertSame($html, OpeningTag::addTo($html, ['a'], ['gap' => '1px']));
+    }
+
+    public function testNothingToAddReturnsTheInputUnchanged(): void
+    {
+        self::assertSame('<div  class = "a" >x</div>', OpeningTag::addTo('<div  class = "a" >x</div>', [], []));
+        self::assertSame('plain', OpeningTag::addTo('plain', [], []));
+    }
+
+    public function testEscapesTheValueOfTheAttributeItTouches(): void
+    {
+        self::assertSame(
+            '<div class="a&quot;b x">t</div>',
+            OpeningTag::addTo("<div class='a\"b'>t</div>", ['x'], []),
+        );
+    }
+
+    public function testAnEntityInAnExistingClassIsNotDoubleEscaped(): void
+    {
+        self::assertSame(
+            '<div class="a&amp;b x">t</div>',
+            OpeningTag::addTo('<div class="a&amp;b">t</div>', ['x'], []),
+        );
+    }
+
+    public function testQuotesInAnExistingStyleStayEscaped(): void
+    {
+        self::assertSame(
+            '<div style="background:url(&quot;a.png&quot;);gap:1px">t</div>',
+            OpeningTag::addTo('<div style="background:url(&quot;a.png&quot;)">t</div>', [], ['gap' => '1px']),
+        );
+    }
+
+    public function testAttributeThatIsNotTouchedKeepsItsOriginalEscaping(): void
+    {
+        self::assertSame(
+            '<div title="a &amp; b &lt;" class="x">t</div>',
+            OpeningTag::addTo('<div title="a &amp; b &lt;">t</div>', ['x'], []),
+        );
+    }
+
+    public function testValueOfAnAddedAttributeIsEscaped(): void
+    {
+        self::assertSame(
+            '<div style="content:&quot;&gt;">t</div>',
+            OpeningTag::addTo('<div>t</div>', [], ['content' => '">']),
+        );
+    }
+}

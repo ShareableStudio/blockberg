@@ -15,14 +15,19 @@ use Blockberg\Core\Registry\BlockRegistry;
  * saved HTML and outputs nothing.
  *
  * A block whose type is registered as a DynamicBlockInterface is rendered by that type instead, at any depth.
+ *
+ * Blocks with layout support (group, columns, buttons …) get their layout classes and styles on their first tag,
+ * as WordPress adds them at render time (see LayoutSupport); pass `new LayoutSupport([])` to turn this off.
  */
 final class Renderer
 {
     private readonly BlockRegistry $registry;
+    private readonly LayoutSupport $layout;
 
-    public function __construct(?BlockRegistry $registry = null)
+    public function __construct(?BlockRegistry $registry = null, ?LayoutSupport $layout = null)
     {
         $this->registry = $registry ?? new BlockRegistry();
+        $this->layout = $layout ?? new LayoutSupport();
     }
 
     /**
@@ -47,7 +52,16 @@ final class Renderer
         }
 
         $type = $block->name === null ? null : $this->registry->get($block->name);
+        if ($type instanceof DynamicBlockInterface) {
+            $html = $type->render($block, $html);
+        }
 
-        return $type instanceof DynamicBlockInterface ? $type->render($block, $html) : $html;
+        if ($block->name === null || !$this->layout->supports($block->name)) {
+            return $html;
+        }
+
+        $layout = $this->layout->resolve($block);
+
+        return OpeningTag::addTo($html, $layout['classes'], $layout['styles']);
     }
 }

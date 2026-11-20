@@ -9,6 +9,7 @@ use Blockberg\Core\Parser\BlockParser;
 use Blockberg\Core\Registry\BlockRegistry;
 use Blockberg\Core\Registry\BlockTypeInterface;
 use Blockberg\Core\Renderer\DynamicBlockInterface;
+use Blockberg\Core\Renderer\LayoutSupport;
 use Blockberg\Core\Renderer\Renderer;
 use PHPUnit\Framework\TestCase;
 
@@ -61,7 +62,8 @@ final class DynamicBlockRenderingTest extends TestCase
 
     private function render(string $markup, BlockTypeInterface ...$types): string
     {
-        return (new Renderer(new BlockRegistry($types)))->render((new BlockParser())->parse($markup));
+        // Layout classes are not what these tests are about: render with layout support off.
+        return (new Renderer(new BlockRegistry($types), new LayoutSupport([])))->render((new BlockParser())->parse($markup));
     }
 
     public function testDynamicOutputReplacesSavedHtmlAndReceivesParsedBlock(): void

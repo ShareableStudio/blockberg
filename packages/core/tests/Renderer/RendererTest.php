@@ -6,6 +6,7 @@ namespace Blockberg\Core\Tests\Renderer;
 
 use Blockberg\Core\Parser\Block;
 use Blockberg\Core\Parser\BlockParser;
+use Blockberg\Core\Renderer\LayoutSupport;
 use Blockberg\Core\Renderer\Renderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -15,6 +16,14 @@ final class RendererTest extends TestCase
     private function renderMarkup(string $markup): string
     {
         return (new Renderer())->render((new BlockParser())->parse($markup));
+    }
+
+    /**
+     * Layout classes are not what these tests are about: render with layout support off.
+     */
+    private function renderMarkupWithoutLayout(string $markup): string
+    {
+        return (new Renderer(null, new LayoutSupport([])))->render((new BlockParser())->parse($markup));
     }
 
     public function testEmptyListRendersEmptyString(): void
@@ -45,7 +54,7 @@ final class RendererTest extends TestCase
             . '<!-- wp:paragraph --><p>Inside</p><!-- /wp:paragraph -->'
             . '</div><!-- /wp:group -->';
 
-        self::assertSame('<div class="wp-block-group"><p>Inside</p></div>', $this->renderMarkup($markup));
+        self::assertSame('<div class="wp-block-group"><p>Inside</p></div>', $this->renderMarkupWithoutLayout($markup));
     }
 
     public function testRendersInnerBlockBetweenTwoHtmlStrings(): void
@@ -63,7 +72,7 @@ final class RendererTest extends TestCase
             . '<!-- wp:paragraph --><p>three</p><!-- /wp:paragraph -->'
             . '</div><!-- /wp:group -->';
 
-        self::assertSame('<div><p>one</p><p>two</p><p>three</p></div>', $this->renderMarkup($markup));
+        self::assertSame('<div><p>one</p><p>two</p><p>three</p></div>', $this->renderMarkupWithoutLayout($markup));
     }
 
     public function testRendersDeeplyNestedBlocks(): void
@@ -81,7 +90,7 @@ final class RendererTest extends TestCase
             '<div class="wp-block-columns"><div class="wp-block-column">'
             . '<figure class="wp-block-image"><img src="/a.jpg" alt=""/></figure>'
             . '</div><div class="wp-block-column"><p>B</p></div></div>',
-            $this->renderMarkup($markup),
+            $this->renderMarkupWithoutLayout($markup),
         );
     }
 
@@ -118,7 +127,7 @@ final class RendererTest extends TestCase
     {
         $markup = '<!-- wp:group --><div><!-- wp:separator /--></div><!-- /wp:group -->';
 
-        self::assertSame('<div></div>', $this->renderMarkup($markup));
+        self::assertSame('<div></div>', $this->renderMarkupWithoutLayout($markup));
     }
 
     public function testEmptyBlockPairOutputsNothing(): void
@@ -207,7 +216,7 @@ final class RendererTest extends TestCase
 
         self::assertSame(
             "<div><p>Hand built</p></div>\n<hr/>",
-            (new Renderer())->render([$outer, Block::freeform("\n"), new Block('core/html', [], [], ['<hr/>']), $void]),
+            (new Renderer(null, new LayoutSupport([])))->render([$outer, Block::freeform("\n"), new Block('core/html', [], [], ['<hr/>']), $void]),
         );
     }
 
