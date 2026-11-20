@@ -1,0 +1,184 @@
+# Blockberg
+
+Blockberg brings the WordPress Gutenberg block editor to other PHP frameworks: Symfony, Yii3 and Laravel. It is an
+open-source project, developed in public on GitHub.
+
+## Core idea
+
+- We do NOT fork Gutenberg. The `@wordpress/*` npm packages are plain dependencies, pinned to exact versions.
+- We write only the glue: the editor shell, the textarea bridge, the media/API adapters, a PHP parser and
+  renderer, and thin framework adapters.
+- Content is stored as serialized block HTML (the same format WordPress uses), in a normal text column.
+
+## Repository layout
+
+Monorepo. Each folder under `packages/` is one publishable package. **Skeleton only:** each package has its
+`composer.json` / `package.json` and empty `src/` and `tests/`; the files listed below are the plan. Update this
+section as they land.
+
+```
+packages/
+  editor/    @blockberg/editor   (npm)       JS bundle built on @wordpress/*
+  core/      blockberg/core      (Composer)  parser, block registry, renderer
+  symfony/   blockberg/symfony   (Composer)  Symfony bundle
+  yii3/      blockberg/yii3      (Composer)  Yii3 adapter
+  laravel/   blockberg/laravel   (Composer)  Laravel adapter
+examples/    one demo app per framework
+docs/
+docker/php/  PHP dev image (compose.yaml at the root)
+```
+
+### packages/editor
+
+```
+src/
+  index.js      init(textarea, options) - the only public entry point
+  Editor.jsx    BlockEditorProvider shell
+  bridge.js     parse/serialize between blocks and the textarea value
+  blocks.js     which core blocks are registered
+  media.js      mediaUpload adapter
+  api.js        fetch wrapper (base URL, CSRF token)
+  style.scss    scoped editor styles
+dist/           blockberg.js, blockberg.css, frontend.css
+```
+
+### packages/core
+
+```
+src/
+  Parser/       BlockParser, Block (value object)
+  Registry/     BlockRegistry, BlockTypeInterface
+  Renderer/     Renderer, DynamicBlockInterface
+  Media/        MediaStorageInterface, MediaItem
+  Blockberg.php facade: parse(), render()
+tests/
+```
+
+### Adapters
+
+- `symfony`: `BlockbergBundle`, `config/` (services, routes), `Form/BlockbergType` (form type),
+  `Twig/BlockbergExtension` (`blockberg_render` filter), `Controller/MediaController`, `Storage/SymfonyMediaStorage`,
+  built editor assets in `public/` (installed by `assets:install`)
+- `yii3`: `config/` (di, routes, params), `Widget/BlockbergInput`, `Asset/BlockbergAsset`,
+  `Action/MediaUploadAction`
+- `laravel`: `BlockbergServiceProvider`, `config/blockberg.php`, `routes/api.php`, Blade component `editor`,
+  `Http/Controllers/MediaController`, `Casts/BlockContent`, `Storage/LaravelMediaStorage`
+
+## Architecture, WordPress packages, licensing
+
+These live in `.claude/rules/` so they load where they apply — read them, they are mandatory:
+
+| Rule | Loaded | Covers |
+|------|--------|--------|
+| `architecture.md` | always | The five boundary rules (core knows no framework, adapters no block logic, editor no PHP framework, PHP users never need Node, never copy/patch Gutenberg), public API, storage format, dynamic blocks |
+| `licensing.md` | always | GPL/MPL of `@wordpress/*`, GPL if WordPress PHP is copied, **ask before copying any upstream code**, no "WordPress" in names |
+| `wordpress-packages.md` | `packages/editor/**`, `package.json` | Usable vs avoided packages, `blocks.js` only (no unfiltered `registerCoreBlocks()`), exact pins, upgrade all together in a dedicated PR |
+| `coding-style.md` | `**/*.php` | PSR-12, strict types, `Blockberg\` namespace, PHP 8.2–8.6 compatibility, errors, comments |
+| `js-style.md` | `packages/editor/**` | ES modules, function components, one global, `.blockberg` CSS scoping |
+| `git-commit-and-pr.md` | always | Commit subject `[Area] Feature \| What changed`, GitHub PRs |
+
+## Conventions
+
+- PHP: PSR-12, strict types, namespace root `Blockberg\`. Each package has its own `composer.json` and tests.
+- **Supported PHP: 8.2 – 8.6** (`"php": ">=8.2 <8.7"`). Docker develops on 8.5 (Xdebug and pcov don't build on
+  8.6 yet); CI must also run 8.2 to catch newer syntax.
+- JS: ES modules, React function components, no globals other than `window.Blockberg.init`.
+- Editor CSS must be scoped under a `.blockberg` wrapper so it cannot clash with a host admin theme.
+- All packages share one version number and are released together.
+- Keep the public API small: `Blockberg.init()` in JS, `Blockberg::parse()` and `Blockberg::render()` in PHP,
+  plus one widget/component per adapter.
+
+## Commands
+
+Everything runs in Docker (`compose.yaml`: a `php` service with PHP 8.5 + Composer + Xdebug, a `node` service
+with Node 24). Nothing needs PHP, Composer or Node on the host. `make help` lists the targets.
+
+```
+make build                          # build the PHP image (once, and after docker/php/Dockerfile changes)
+make composer install               # root composer.json; packages/* linked as path repositories
+make test                           # PHPUnit 11 (phpunit.xml.dist), all suites
+make test packages/core             # core tests only
+make test-coverage                  # HTML coverage in runtime/coverage
+make cs-fix [files]                 # php-cs-fixer (.php-cs-fixer.php: PSR-12 + strict types)
+make npm install                    # root package.json, npm workspaces (packages/editor)
+make editor-build                   # wp-scripts build → packages/editor/dist/blockberg.js, blockberg.css
+make npm run dev                    # wp-scripts watch mode
+make npm run lint                   # ESLint + stylelint (@wordpress/scripts configs)
+make shell                          # sh in the PHP container
+```
+
+Make treats `-x` flags as its own, so commands with flags run through compose directly:
+`docker compose run --rm php vendor/bin/phpunit --filter <name>`, `docker compose run --rm node npx prettier --check .`.
+
+### Tooling notes
+
+- Root `composer.json` (`blockberg/monorepo`, not published) requires `blockberg/core` from `packages/*` and the
+  dev tools. An adapter is added to it (and its suite to `phpunit.xml.dist`) when the adapter gets code, so the
+  root install doesn't pull Symfony, Yii3 and Laravel before they are needed
+- Packages require each other as `"blockberg/core": "@dev"` for now. TODO: replace with the shared version
+  constraint at the first release (release tooling decision)
+- `packages/editor/webpack.config.js` changes the wp-scripts preset: `@wordpress/*` are **bundled** (the
+  dependency-extraction plugin, which maps them to WordPress's `wp.*` globals, is removed) and the output is one
+  `blockberg.js` + `blockberg.css` (+ `-rtl.css`)
+- `packages/editor/dist/` is git-ignored; CI builds it and copies it into each adapter's release
+- JS formatting: `@wordpress/prettier-config` (tabs), ESLint: `@wordpress/scripts` flat config (`eslint.config.cjs`)
+- Caches (Composer, npm, PHPUnit, php-cs-fixer) live in `runtime/cache/`
+
+## Testing
+
+- PHP: **PHPUnit 11** (the last major that runs on PHP 8.2), one `tests/` folder per package, suites in the root
+  `phpunit.xml.dist`, run through `make test`. Tests are written by the `test-generator` agent (conventions in
+  `.claude/agents/test-generator.md`)
+- JS: no test setup yet — ask before adding one
+- TODO: CI (GitHub Actions) — PHPUnit on PHP 8.2 → 8.6, editor lint and build
+
+## Publishing
+
+- Development, issues and PRs happen only in this monorepo.
+- Composer packages are published through read-only split repositories (one per package), pushed by a GitHub
+  Action on every commit and tag. Packagist points at the split repos.
+- `@blockberg/editor` is published to npm directly from `packages/editor`.
+
+## Working with Claude Code
+
+### Working style
+
+- Make small, focused changes. Refine existing code rather than regenerating whole files.
+- Show the plan and wait for approval before large edits, file deletions, dependency upgrades or anything
+  touching release/publishing config.
+- Prefer clean, readable code over clever or overly compact code.
+- When a change in `editor` affects an adapter, update the adapter and the matching example app in the same PR.
+
+### Skills — `.claude/skills/` (slash commands)
+
+| Command | Use it to |
+|---------|-----------|
+| `/review [files \| git range]` | Review code against the rules; severity-tagged report |
+| `/refactor [files] [review report]` | Refactor strictly without behaviour change, optionally applying a `/review` report |
+| `/commit [description]` | Commit staged changes as `[Area] Feature \| What changed` |
+| `/pr [target-branch]` | Draft a GitHub PR from the real commits and diff; push and open it on approval |
+
+The built-in `/code-review` and `/security-review` are unaffected.
+
+### Agents — `.claude/agents/`
+
+| Agent | Use it for |
+|-------|------------|
+| `developer` | Implementing a self-contained change in one or a few packages (writes code; may commit, never pushes or publishes unasked). Also the session's default agent (`.claude/settings.json` → `agent`) |
+| `reviewer` | Reviewing a diff, branch or package against the rules (read-only; returns a severity report) |
+| `test-generator` | Writing, fixing or reviewing PHPUnit tests; runs them and reports the real result |
+
+### Ground rules
+
+- New code follows `.claude/rules/`
+- Don't reformat or restyle code you aren't otherwise changing
+- Verify with `make test` (and `make editor-build` for editor changes), and state what was and was not verified
+- Tests are written only by the `test-generator` agent: to add, fix or change a test, call it with the files
+  under test and the cases to cover. When a test fails because the source is wrong, it reports it and the
+  current agent fixes the source
+- Commit only when asked; push, open PRs, tag or publish only when asked — this is a public repository
+- `.claude/settings.json` is shared; personal permissions go in `.claude/settings.local.json` (git-ignored)
+- `AGENTS.md` is a symlink to this file for other AI tools. On Windows, clone with `git config core.symlinks true`
+- Hooks: every `.php` file Claude writes is checked with `php -l` (`.claude/hooks/php-lint.sh`, host PHP) and
+  every `.js`/`.jsx` with ESLint once installed (`js-lint.sh`); `/commit` formats staged files with
+  `.claude/hooks/format.sh`
