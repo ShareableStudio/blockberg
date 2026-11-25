@@ -2,6 +2,7 @@
     "name": "blockberg/laravel",
     "description": "Gutenberg block editor for Laravel: Blade component, media upload, Eloquent cast and rendering.",
     "type": "library",
+    "homepage": "https://blockberg.dev",
     "license": "MIT",
     "authors": [
         {"name": "Yang", "email": "yang@shareable.studio"}
