@@ -131,6 +131,6 @@ Prefixing block-library's CSS with `.blockberg-content` is not a plain prefix:
 
 ## 5. Licence
 
-block-library's CSS is GPL-2.0-or-later / MPL-2.0, like its JS, which we already bundle. `frontend.css` is built
-from the npm package in `packages/editor`'s build, never copied into the repository, and keeps their licence
-header (`licensing.md`).
+block-library's CSS is GPL-2.0-or-later, like its JS, so `frontend.css` is GPL-2.0-or-later like the rest of the
+built editor files (`licensing.md`). It is built from the npm package in `packages/editor`'s build, never copied
+into the repository, and keeps their licence header.

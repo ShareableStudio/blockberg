@@ -34,4 +34,6 @@ make test
 
 ## License
 
-MIT. The `@wordpress/*` packages it depends on are GPL-2.0-or-later / MPL-2.0.
+MIT, except the built editor bundle: `@blockberg/editor` (the `dist/` files, also shipped inside the adapters)
+contains the GPL-2.0-or-later `@wordpress/*` packages and is distributed under GPL-2.0-or-later. Our own editor
+source in `packages/editor/src` is MIT.
