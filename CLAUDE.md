@@ -36,7 +36,9 @@ src/
   options.js    validates init() options (docs/editor-options.md)
   Editor.jsx    BlockEditorProvider shell
   bridge.js     parse/serialize between blocks and the textarea value
-  blocks.js     which core blocks are registered
+  blocks.js     which core blocks are registered (D2), plus the core/missing and classic fallbacks
+  classic.jsx   blockberg/classic: holds HTML stored without block comments, byte-for-byte
+  rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids
   media.js      mediaUpload adapter
   api.js        fetch wrapper (base URL, CSRF token)
   style.scss    scoped editor styles
@@ -121,7 +123,8 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
   constraint at the first release (release tooling decision)
 - `packages/editor/webpack.config.js` changes the wp-scripts preset: `@wordpress/*` are **bundled** (the
   dependency-extraction plugin, which maps them to WordPress's `wp.*` globals, is removed) and the output is one
-  `blockberg.js` + `blockberg.css` (+ `-rtl.css`)
+  `blockberg.js` + `blockberg.css` (+ `-rtl.css`). The in-browser media workers (`@wordpress/vips/worker`, `video-conversion/worker`,
+  ~15 MB) are aliased to empty modules: they only run when WordPress sets `window.__clientSideMediaProcessing`
 - `packages/editor/dist/` is git-ignored; CI builds it and copies it into each adapter's release
 - JS formatting: `@wordpress/prettier-config` (tabs), ESLint: `@wordpress/scripts` flat config (`eslint.config.cjs`)
 - Caches (Composer, npm, PHPUnit, php-cs-fixer) live in `runtime/cache/`
