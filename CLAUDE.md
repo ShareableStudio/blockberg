@@ -33,6 +33,7 @@ docker/php/  PHP dev image (compose.yaml at the root)
 ```
 src/
   index.js      init(textarea, options) - the only public entry point
+  options.js    validates init() options (docs/editor-options.md)
   Editor.jsx    BlockEditorProvider shell
   bridge.js     parse/serialize between blocks and the textarea value
   blocks.js     which core blocks are registered
