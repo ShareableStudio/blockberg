@@ -2,7 +2,7 @@
 	"name": "@blockberg/editor",
 	"version": "0.1.0",
 	"description": "Gutenberg block editor bundle for non-WordPress PHP apps: Blockberg.init(textarea, options).",
-	"license": "MIT",
+	"license": "GPL-2.0-or-later",
 	"keywords": [
 		"gutenberg",
 		"block-editor",
