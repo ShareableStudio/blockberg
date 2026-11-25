@@ -2,6 +2,7 @@
     "name": "blockberg/core",
     "description": "Framework-agnostic parser, block registry and renderer for Gutenberg block content.",
     "type": "library",
+    "homepage": "https://blockberg.dev",
     "license": "MIT",
     "authors": [
         {"name": "Yang", "email": "yang@shareable.studio"}
