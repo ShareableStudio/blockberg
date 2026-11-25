@@ -1,4 +1,12 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The options contract of Blockberg.init(textarea, options): every environment setting reaches the editor
  * through here. Documented in docs/editor-options.md.
  */
