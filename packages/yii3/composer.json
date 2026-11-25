@@ -2,6 +2,7 @@
     "name": "blockberg/yii3",
     "description": "Gutenberg block editor for Yii3: input widget, asset, media upload action and rendering.",
     "type": "library",
+    "homepage": "https://blockberg.dev",
     "license": "MIT",
     "authors": [
         {"name": "Yang", "email": "yang@shareable.studio"}
