@@ -3,6 +3,9 @@
     "description": "Gutenberg block editor for Yii3: input widget, asset, media upload action and rendering.",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {"name": "Yang", "email": "yang@shareable.studio"}
+    ],
     "keywords": [
         "yii3",
         "gutenberg",
