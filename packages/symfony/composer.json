@@ -3,6 +3,9 @@
     "description": "Gutenberg block editor for Symfony: bundle with a form type, Twig filter, media upload and rendering.",
     "type": "symfony-bundle",
     "license": "MIT",
+    "authors": [
+        {"name": "Yang", "email": "yang@shareable.studio"}
+    ],
     "keywords": ["symfony", "symfony-bundle", "gutenberg", "block-editor", "form-type"],
     "require": {
         "php": ">=8.2 <8.7",
