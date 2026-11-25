@@ -3,6 +3,9 @@
     "description": "Gutenberg block editor for Laravel: Blade component, media upload, Eloquent cast and rendering.",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {"name": "Yang", "email": "yang@shareable.studio"}
+    ],
     "keywords": ["laravel", "gutenberg", "block-editor", "blade"],
     "require": {
         "php": ">=8.2 <8.7",
