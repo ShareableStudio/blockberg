@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 $b = '<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Go</a></div><!-- /wp:button -->';
 $p = '<!-- wp:paragraph --><p>Text</p><!-- /wp:paragraph -->';
