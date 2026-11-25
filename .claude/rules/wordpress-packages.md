@@ -13,6 +13,10 @@ paths:
   `i18n`, `compose`, `element`
 - **Avoid:** `core-data`, `editor`, `edit-post`, `api-fetch`. They assume the WordPress REST API. Use our
   `api.js` fetch wrapper instead of `api-fetch`
+- **One exception (D2):** blocks such as image pull in `core-data`, which calls the WordPress REST API through
+  `api-fetch`. We import `api-fetch` only to install a fetch handler (`apiFetch.setFetchHandler`) that answers
+  those calls locally, without the network and with a non-404 error, so blocks keep their saved attributes.
+  Our own requests still go through `api.js`
 
 ## Blocks
 
