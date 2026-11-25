@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "bf19bfee6179037d152a697c1264e9bdb1ffe350"
+                "reference": "83ba573a7f057b00ee6beb418698d6cc8bbaf74a"
             },
             "require": {
                 "ext-fileinfo": "*",
@@ -39,6 +39,7 @@
                 }
             ],
             "description": "Framework-agnostic parser, block registry and renderer for Gutenberg block content.",
+            "homepage": "https://blockberg.dev",
             "keywords": [
                 "block-editor",
                 "blocks",

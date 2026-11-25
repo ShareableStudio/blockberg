@@ -2,6 +2,7 @@
 	"name": "blockberg-monorepo",
 	"private": true,
 	"description": "Development root of the Blockberg monorepo. Not published: packages/editor is @blockberg/editor.",
+	"homepage": "https://blockberg.dev",
 	"license": "MIT",
 	"author": "Yang <yang@shareable.studio>",
 	"workspaces": [

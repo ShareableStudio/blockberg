@@ -2,6 +2,7 @@
     "name": "blockberg/monorepo",
     "description": "Development root of the Blockberg monorepo. Not published: each packages/* folder is its own package.",
     "type": "project",
+    "homepage": "https://blockberg.dev",
     "license": "MIT",
     "authors": [
         {"name": "Yang", "email": "yang@shareable.studio"}
