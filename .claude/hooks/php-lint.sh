@@ -1,4 +1,11 @@
 #!/bin/sh
+
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 # Claude Code PostToolUse hook — syntax-check PHP files right after they are written.
 # Exit 2 hands the error back to Claude so it fixes the file; anything else stays silent.
 

@@ -1,3 +1,9 @@
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 # Development and tests for the monorepo. Use the Makefile targets (`make help`), or directly:
 #   docker compose run --rm php composer install
 #   docker compose run --rm php vendor/bin/phpunit

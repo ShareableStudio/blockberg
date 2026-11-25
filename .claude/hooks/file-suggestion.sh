@@ -1,4 +1,11 @@
 #!/bin/sh
+
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 # Claude Code fileSuggestion command — the @ file picker's list (settings.json → fileSuggestion).
 # Same files as the built-in picker (tracked and untracked, minus .gitignore), ranked by how well the name matches.
 # Input: {"query": "..."} on stdin. Output: up to 15 paths, best matches first.

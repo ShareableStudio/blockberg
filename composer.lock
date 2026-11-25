@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "355224905f376176f9ed4305f379644a1d306924"
+                "reference": "bf19bfee6179037d152a697c1264e9bdb1ffe350"
             },
             "require": {
                 "ext-fileinfo": "*",
@@ -31,6 +31,12 @@
             },
             "license": [
                 "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Yang",
+                    "email": "yang@shareable.studio"
+                }
             ],
             "description": "Framework-agnostic parser, block registry and renderer for Gutenberg block content.",
             "keywords": [

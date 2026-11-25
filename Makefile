@@ -1,3 +1,9 @@
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 CLI_ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
 $(eval $(sort $(subst :,\:,$(CLI_ARGS))):;@:)
 

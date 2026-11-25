@@ -1,4 +1,11 @@
 #!/bin/sh
+
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 # Format only the files a change touches, so commits never carry style noise.
 #   .claude/hooks/format.sh                 format the staged files and re-stage them (the /commit step)
 #   .claude/hooks/format.sh <file>...       format just these files, leave the index alone

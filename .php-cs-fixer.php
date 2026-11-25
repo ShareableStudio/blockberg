@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 use PhpCsFixer\Config;
@@ -22,5 +30,17 @@ return (new Config())
         'no_unused_imports' => true,
         'ordered_imports' => ['imports_order' => ['class', 'function', 'const'], 'sort_algorithm' => 'alpha'],
         'global_namespace_import' => ['import_classes' => false, 'import_functions' => false],
+        'header_comment' => [
+            'header' => <<<'HEADER'
+                This file is part of Blockberg.
+
+                @copyright 2026 Shareable.Studio
+                @author    Yang <yang@shareable.studio>
+                @license   MIT (see LICENSE)
+                HEADER,
+            'comment_type' => 'PHPDoc',
+            'location' => 'after_open',
+            'separate' => 'both',
+        ],
     ])
     ->setFinder($finder);

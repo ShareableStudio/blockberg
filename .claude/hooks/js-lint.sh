@@ -1,4 +1,11 @@
 #!/bin/sh
+
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @license   MIT (see LICENSE)
+
 # Claude Code PostToolUse hook — lint JS files right after they are written.
 # Exit 2 hands the errors back to Claude so it fixes the file; anything else stays silent.
 # Skipped quietly until ESLint is installed (make npm install).

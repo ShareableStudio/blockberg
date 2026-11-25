@@ -3,6 +3,9 @@
     "description": "Development root of the Blockberg monorepo. Not published: each packages/* folder is its own package.",
     "type": "project",
     "license": "MIT",
+    "authors": [
+        {"name": "Yang", "email": "yang@shareable.studio"}
+    ],
     "require": {
         "php": ">=8.2 <8.7",
         "blockberg/core": "@dev"

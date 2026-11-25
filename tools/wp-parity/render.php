@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
 // Runs inside WordPress (wp eval-file): renders every snippet with do_blocks() and stores the HTML and the
 // generated layout CSS. See tools/wp-parity/README.md.
 
