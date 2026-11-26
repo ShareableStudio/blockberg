@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blockberg\Yii3;
+
+use Blockberg\Core\Media\MediaLimits;
+
+/**
+ * The adapter's configuration as the widgets need it, built from the `blockberg/yii3` params in config/di.php.
+ *
+ * @internal
+ */
+final class Settings
+{
+    /**
+     * @param array<string, mixed> $editorDefaults default Blockberg.init() options (params `editor`)
+     */
+    public function __construct(
+        public readonly array $editorDefaults = [],
+        public readonly MediaLimits $limits = new MediaLimits(),
+    ) {
+    }
+}
