@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Blockberg\Laravel;
+
+use Blockberg\Core\Blockberg;
+use Blockberg\Core\Renderer\SanitizerInterface;
+
+/**
+ * Renders saved block content for a page with core's renderer, wrapped in `.blockberg-content` (the scope
+ * of frontend.css, decision D10), cleaned by the configured sanitizer when there is one.
+ *
+ * @internal used by the BlockContent value object and the @blockberg directive
+ */
+final class ContentRenderer
+{
+    public function __construct(
+        private readonly ?SanitizerInterface $sanitizer = null,
+    ) {
+    }
+
+    public function render(string $markup): string
+    {
+        if (trim($markup) === '') {
+            return '';
+        }
+
+        return '<div class="blockberg-content">' . Blockberg::render($markup, null, $this->sanitizer) . '</div>';
+    }
+}

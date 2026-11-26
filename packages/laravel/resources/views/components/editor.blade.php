@@ -1,0 +1,19 @@
+@once
+<link rel="stylesheet" href="{{ asset('vendor/blockberg/blockberg.css') }}">
+<script src="{{ asset('vendor/blockberg/blockberg.js') }}"></script>
+@endonce
+{{-- The newline after <textarea> is dropped by HTML parsers; it keeps a leading newline of the value. --}}
+<textarea name="{{ $name }}" id="{{ $id }}" {{ $attributes }}>
+{{ $value }}</textarea>
+<script>
+(function () {
+    var start = function () {
+        window.Blockberg.init(document.getElementById({{ \Illuminate\Support\Js::from($id) }}), {{ \Illuminate\Support\Js::from($initOptions) }});
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
+</script>
