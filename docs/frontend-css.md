@@ -1,7 +1,8 @@
 # frontend.css contract
 
 What `Blockberg::render()` outputs, and what `frontend.css` must style so rendered content looks the way it did
-in the editor. `frontend.css` itself is built in plan task M3.9; this document is its specification.
+in the editor. `frontend.css` is built from this specification by `packages/editor` (`src/frontend.js`, `src/frontend.scss`, scoped by
+`postcss/scope.js`) into `dist/frontend.css` and `frontend-rtl.css`.
 
 Facts below were checked against `@wordpress/block-library` 12.2.0 and `@wordpress/block-editor` 20.1.0. The
 versions pinned in `packages/editor` (task 3.1) are the reference: re-check this document when they change.
@@ -106,11 +107,11 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
 
    | Variable / class | Used by | Default |
    |------------------|---------|---------|
-   | `--wp--style--block-gap` | layout gaps, block-library (4 uses, fallback `0.5em`) | TODO M3.9: pick a value; themes usually set it |
+   | `--wp--style--block-gap` | layout gaps, block-library (4 uses, fallback `0.5em`) | `24px` |
    | `--wp--style--unstable-gallery-gap` | gallery | on `.wp-block-gallery`: `var(--wp--style--gallery-gap-default, var(--gallery-block--gutter-size, var(--wp--style--block-gap, 0.5em)))`, as WordPress sets on every gallery (a custom gap overrides it inline) |
    | `--wp--style--block-background-padding` | blocks with a background | not defined: falls back to `1.25em 2.375em` |
    | `--wp--block-button--width` | button widths | not defined: set inline by the button's width setting |
-   | content size / wide size defaults | constrained layout | TODO M3.9: WordPress has none (themes set them) |
+   | content size / wide size defaults | constrained layout | `650px` / `1000px` (WordPress has none; themes set them) |
    | `--wp--preset--spacing--<slug>` | gap presets | the editor's spacing scale |
    | `--wp--preset--color--<slug>`, `has-<slug>-color`, `has-<slug>-background-color` | colour presets | the editor's palette |
    | `--wp--preset--font-size--<slug>`, `has-<slug>-font-size` | font-size presets | the editor's font sizes |
@@ -118,6 +119,15 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
    The palette, font sizes and spacing scale are the editor's settings (task 3.2 options): whatever presets the
    editor offers, `frontend.css` must define the same slugs. Hosts that change the presets override these
    variables and classes in their own CSS.
+
+**Limitation:** a flow or constrained container nested in another one, with its own `blockGap`, uses that gap
+for its own top margin too (CSS can't read the parent's value once the child redefines it; WordPress avoids
+this with generated per-container rules). Containers without their own gap are not affected.
+
+`frontend.css` also sets what themes usually style: the editor's default palette and font sizes
+(`has-<slug>-color`, `has-<slug>-background-color`, `has-<slug>-font-size` and their `--wp--preset--*`
+variables), default button colours, and the inner padding of groups with a background
+(`src/_content-defaults.scss`, shared with the editor canvas so both look the same).
 
 ## 4. Scoping hazards (for M3.9)
 

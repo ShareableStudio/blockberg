@@ -127,7 +127,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Budget (plan decision D6): warn, don't fail, when blockberg.js is above 1.3 MB gzip
       - name: Bundle size
+        env:
+          BUDGET_GZIP_BYTES: 1300000
         run: |
           {
             echo '### Editor bundle'
@@ -138,6 +141,11 @@ jobs:
               echo "| $(basename "$file") | $(wc -c < "$file") B | $(gzip -9 -c "$file" | wc -c) B |"
             done
           } >> "$GITHUB_STEP_SUMMARY"
+          size=$(gzip -9 -c packages/editor/dist/blockberg.js | wc -c)
+          echo "blockberg.js: $size B gzip, budget $BUDGET_GZIP_BYTES B"
+          if [ "$size" -gt "$BUDGET_GZIP_BYTES" ]; then
+            echo "::warning file=packages/editor/dist/blockberg.js::blockberg.js is $size B gzip, above the $BUDGET_GZIP_BYTES B budget (plan decision D6)"
+          fi
 
   # composer.json schema (and root lock freshness), and the one supported PHP range in every package
   composer:

@@ -87,6 +87,11 @@ editor-build: ## Build packages/editor/dist.
 	$(NODE) npm run build -w @blockberg/editor
 endif
 
+ifeq ($(PRIMARY_GOAL),demo)
+demo: ## Serve the editor demo on http://localhost:8098/demo/ (run make editor-build first).
+	docker compose run --rm -p 127.0.0.1:8098:8000 php php -S 0.0.0.0:8000 -t packages/editor
+endif
+
 #
 # Other
 #
