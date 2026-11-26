@@ -13,16 +13,27 @@
         "blockberg/core": "@dev",
         "symfony/config": "^6.4 || ^7.4 || ^8.0",
         "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.0",
+        "symfony/filesystem": "^6.4 || ^7.4 || ^8.0",
         "symfony/form": "^6.4 || ^7.4 || ^8.0",
+        "symfony/http-foundation": "^6.4 || ^7.4 || ^8.0",
         "symfony/http-kernel": "^6.4 || ^7.4 || ^8.0",
-        "symfony/routing": "^6.4 || ^7.4 || ^8.0"
-    },
-    "require-dev": {
-        "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/mime": "^6.4 || ^7.4 || ^8.0",
+        "symfony/routing": "^6.4 || ^7.4 || ^8.0",
+        "symfony/security-csrf": "^6.4 || ^7.4 || ^8.0",
+        "symfony/twig-bridge": "^6.4 || ^7.4 || ^8.0",
         "twig/twig": "^3.20"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+        "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/html-sanitizer": "^6.4 || ^7.4 || ^8.0",
+        "symfony/security-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/yaml": "^6.4 || ^7.4 || ^8.0"
+    },
     "suggest": {
-        "twig/twig": "For the blockberg_render Twig filter"
+        "symfony/html-sanitizer": "To clean rendered content with the ready HtmlSanitizerSanitizer"
     },
     "autoload": {
         "psr-4": {
