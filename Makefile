@@ -24,6 +24,7 @@ endif
 export COMPOSE_PROJECT_NAME=blockberg
 PHP := docker compose run --rm php
 NODE := docker compose run --rm node
+LARAVEL_EXAMPLE := docker compose run --rm -w /app/examples/laravel php
 
 #
 # Environment
@@ -85,6 +86,24 @@ endif
 ifeq ($(PRIMARY_GOAL),editor-build)
 editor-build: ## Build packages/editor/dist.
 	$(NODE) npm run build -w @blockberg/editor
+endif
+
+ifeq ($(PRIMARY_GOAL),laravel-assets)
+laravel-assets: ## Copy packages/editor/dist into packages/laravel/dist (run make editor-build first).
+	mkdir -p packages/laravel/dist && cp -R packages/editor/dist/. packages/laravel/dist/
+endif
+
+ifeq ($(PRIMARY_GOAL),laravel-example-setup)
+laravel-example-setup: ## Install the Laravel example app (run make editor-build first).
+	mkdir -p packages/laravel/dist && cp -R packages/editor/dist/. packages/laravel/dist/
+	$(LARAVEL_EXAMPLE) composer install
+	$(LARAVEL_EXAMPLE) sh -c "test -f .env || cp .env.example .env"
+	$(LARAVEL_EXAMPLE) sh -c "php artisan key:generate --force && touch database/database.sqlite && php artisan migrate --seed --force && php artisan storage:link --force && php artisan vendor:publish --tag=blockberg-assets --force"
+endif
+
+ifeq ($(PRIMARY_GOAL),laravel-example)
+laravel-example: ## Serve the Laravel example on http://localhost:8099 (demo@example.test / demo).
+	docker compose up laravel-example
 endif
 
 ifeq ($(PRIMARY_GOAL),demo)

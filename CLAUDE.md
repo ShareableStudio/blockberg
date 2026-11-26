@@ -65,7 +65,7 @@ tests/
   built editor assets in `public/` (installed by `assets:install`)
 - `yii3`: `config/` (di, routes, params), `Widget/BlockbergInput`, `Asset/BlockbergAsset`,
   `Action/MediaUploadAction`
-- `laravel`: `BlockbergServiceProvider`, `config/blockberg.php`, `routes/api.php`, Blade component `editor`,
+- `laravel`: `BlockbergServiceProvider`, `config/blockberg.php`, `routes/blockberg.php` (web group: session + CSRF), Blade component `editor`,
   `Http/Controllers/MediaController`, `Casts/BlockContent`, `Storage/LaravelMediaStorage`
 
 ## Architecture, WordPress packages, licensing

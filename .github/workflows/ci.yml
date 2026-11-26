@@ -1,4 +1,5 @@
-# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint, unit tests and build, and Composer files.
+# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint, unit tests and build,
+# Composer files, and the Laravel adapter per framework version.
 # - locked:  composer.lock as committed (resolved for PHP 8.2 via config.platform.php), on every version
 # - lowest:  the lowest versions our constraints allow, on the lowest PHP
 # - highest: the newest versions, resolved for the newest PHP, so new releases break here before users see them
@@ -189,3 +190,61 @@ jobs:
             fi
           done
           exit "$status"
+
+  # The Laravel adapter on its own (core as a path repository), per supported Laravel major and PHP version
+  # (matrix from plan task 1.5: each major up to the PHP versions it supports)
+  laravel:
+    name: Laravel ${{ matrix.laravel }} · PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { laravel: '11', testbench: '9', php: '8.2' }
+          - { laravel: '11', testbench: '9', php: '8.6' }
+          - { laravel: '12', testbench: '10', php: '8.2' }
+          - { laravel: '12', testbench: '10', php: '8.6' }
+          - { laravel: '13', testbench: '11', php: '8.3' }
+          - { laravel: '13', testbench: '11', php: '8.6' }
+    defaults:
+      run:
+        working-directory: packages/laravel
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, intl, mbstring, pdo_sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-laravel-${{ matrix.laravel }}-${{ matrix.php }}-${{ hashFiles('packages/laravel/composer.json', 'packages/core/composer.json') }}
+          restore-keys: composer-laravel-${{ matrix.laravel }}-${{ matrix.php }}-
+
+      # Laravel 11 is end of life: every 11.x release has open advisories (laravel/framework, listed in the
+      # adapter README). Ignore exactly these IDs on this job only, so a new advisory still fails it.
+      - name: Allow the known Laravel 11 advisories
+        if: matrix.laravel == '11'
+        run: |
+          jq '.config.policy.advisories["ignore-id"] = [
+                "PKSA-3r5d-mb8f-1qw9", "PKSA-mdq4-51ck-6kdq", "PKSA-m5cs-t1y6-qpcs",
+                "PKSA-d5tc-s1qs-h781", "PKSA-yxbx-3c9s-cjt9"
+              ]' composer.json > composer.tmp && mv composer.tmp composer.json
+
+      - name: Install dependencies
+        run: |
+          composer config repositories.core path ../core
+          composer require --no-update --no-interaction "illuminate/support:^${{ matrix.laravel }}.0"
+          composer require --dev --no-update --no-interaction "orchestra/testbench:^${{ matrix.testbench }}.0"
+          composer update --no-interaction --no-progress
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests

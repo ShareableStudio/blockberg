@@ -12,7 +12,9 @@
         "blockberg/core": "@dev"
     },
     "require-dev": {
+        "blockberg/laravel": "@dev",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
         "phpunit/phpunit": "^11.5"
     },
     "repositories": [
@@ -26,7 +28,8 @@
     ],
     "autoload-dev": {
         "psr-4": {
-            "Blockberg\\Core\\Tests\\": "packages/core/tests/"
+            "Blockberg\\Core\\Tests\\": "packages/core/tests/",
+            "Blockberg\\Laravel\\Tests\\": "packages/laravel/tests/"
         }
     },
     "minimum-stability": "dev",

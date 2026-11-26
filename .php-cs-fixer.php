@@ -13,9 +13,17 @@ declare(strict_types=1);
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 
+// Example apps are framework skeletons (laravel/laravel …) with our code added: only our code follows this
+// style; the generated skeleton files keep the framework's own style and are left out.
 $finder = Finder::create()
     ->in([__DIR__ . '/packages', __DIR__ . '/examples'])
     ->exclude(['vendor', 'node_modules', 'dist'])
+    ->notPath([
+        '#^[^/]+/(bootstrap|config|public|routes|storage|tests|database/factories)/#',
+        '#^[^/]+/app/(Providers/|Models/User\.php|Http/Controllers/Controller\.php)#',
+        '#^[^/]+/database/migrations/0001_01_01_#',
+    ])
+    ->notName('*.blade.php')
     ->append([__FILE__]);
 
 return (new Config())
