@@ -32,9 +32,17 @@ export function toBlockMedia( item ) {
 		throw new Error( __( 'The upload endpoint returned no media URL.' ) );
 	}
 	const mime = typeof item.mime === 'string' ? item.mime : '';
+	// Image and gallery blocks store `id` as a number and write it into a `wp-image-<id>` class. The host's
+	// id is a string in the contract (a storage path for the Laravel adapter): pass it on only when it is
+	// a whole number, otherwise the block keeps just the URL.
+	const id =
+		typeof item.id === 'number' ||
+		( typeof item.id === 'string' && /^\d+$/.test( item.id ) )
+			? Number( item.id )
+			: undefined;
 
 	return {
-		id: item.id === undefined || item.id === null ? undefined : item.id,
+		id: Number.isSafeInteger( id ) && id >= 0 ? id : undefined,
 		url: item.url,
 		alt: typeof item.alt === 'string' ? item.alt : '',
 		width: Number.isInteger( item.width ) ? item.width : undefined,

@@ -29,7 +29,7 @@ const RESPONSE = {
 describe( 'toBlockMedia', () => {
 	it( 'maps the full contract', () => {
 		expect( toBlockMedia( RESPONSE ) ).toEqual( {
-			id: '7',
+			id: 7,
 			url: 'https://example.test/a.png',
 			alt: 'An image',
 			width: 1200,
@@ -76,8 +76,41 @@ describe( 'toBlockMedia', () => {
 		}
 	);
 
-	it( 'keeps a numeric id of 0', () => {
-		expect( toBlockMedia( { ...RESPONSE, id: 0 } ).id ).toBe( 0 );
+	it.each( [
+		[ 'a digit string', '7', 7 ],
+		[ 'a digit string of 0', '0', 0 ],
+		[ 'a numeric id', 12, 12 ],
+		[ 'a numeric id of 0', 0, 0 ],
+	] )( 'passes on %s as the number %p', ( name, id, expected ) => {
+		expect( toBlockMedia( { ...RESPONSE, id } ).id ).toBe( expected );
+	} );
+
+	it.each( [
+		[ 'a storage path', 'blockberg/2026/11/abc.png' ],
+		[ 'digits followed by a letter', '7a' ],
+		[ 'a decimal string', '1.5' ],
+		[ 'a negative digit string', '-1' ],
+		[ 'a negative number', -1 ],
+		[ 'a fractional number', 1.5 ],
+		[ 'a 20-digit string', '12345678901234567890' ],
+		[ 'a number above the safe integer range', 2 ** 60 ],
+		[ 'an empty string', '' ],
+	] )( 'turns %s into an undefined id', ( name, id ) => {
+		expect( toBlockMedia( { ...RESPONSE, id } ).id ).toBeUndefined();
+	} );
+
+	it( 'keeps url, alt, mime and type when the id is a storage path', () => {
+		expect(
+			toBlockMedia( { ...RESPONSE, id: 'blockberg/2026/11/abc.png' } )
+		).toEqual( {
+			id: undefined,
+			url: 'https://example.test/a.png',
+			alt: 'An image',
+			width: 1200,
+			height: 800,
+			mime: 'image/png',
+			type: 'image',
+		} );
 	} );
 
 	it( 'gives an empty mime and no type when the mime is missing', () => {
@@ -272,6 +305,9 @@ describe( 'createMediaUpload', () => {
 			toBlockMedia( RESPONSE ),
 			toBlockMedia( second ),
 		] );
+		expect(
+			onFileChange.mock.calls[ 1 ][ 0 ].map( ( media ) => media.id )
+		).toEqual( [ 7, 8 ] );
 	} );
 
 	it( 'skips a file that fails the check and reports it', async () => {
