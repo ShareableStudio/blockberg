@@ -26,6 +26,7 @@ PHP := docker compose run --rm php
 NODE := docker compose run --rm node
 LARAVEL_EXAMPLE := docker compose run --rm -w /app/examples/laravel php
 SYMFONY_EXAMPLE := docker compose run --rm -w /app/examples/symfony php
+YII3_EXAMPLE := docker compose run --rm -e APP_ENV=dev -w /app/examples/yii3 php
 
 #
 # Environment
@@ -99,6 +100,11 @@ symfony-assets: ## Copy packages/editor/dist into packages/symfony/public (run m
 	mkdir -p packages/symfony/public && cp -R packages/editor/dist/. packages/symfony/public/
 endif
 
+ifeq ($(PRIMARY_GOAL),yii3-assets)
+yii3-assets: ## Copy packages/editor/dist into packages/yii3/dist (run make editor-build first).
+	mkdir -p packages/yii3/dist && cp -R packages/editor/dist/. packages/yii3/dist/
+endif
+
 ifeq ($(PRIMARY_GOAL),laravel-example-setup)
 laravel-example-setup: ## Install the Laravel example app (run make editor-build first).
 	mkdir -p packages/laravel/dist && cp -R packages/editor/dist/. packages/laravel/dist/
@@ -122,6 +128,18 @@ endif
 ifeq ($(PRIMARY_GOAL),symfony-example)
 symfony-example: ## Serve the Symfony example on http://localhost:8100 (demo@example.test / demo).
 	docker compose up symfony-example
+endif
+
+ifeq ($(PRIMARY_GOAL),yii3-example-setup)
+yii3-example-setup: ## Install the Yii3 example app (run make editor-build first).
+	mkdir -p packages/yii3/dist && cp -R packages/editor/dist/. packages/yii3/dist/
+	$(YII3_EXAMPLE) composer install
+	$(YII3_EXAMPLE) ./yii app:setup
+endif
+
+ifeq ($(PRIMARY_GOAL),yii3-example)
+yii3-example: ## Serve the Yii3 example on http://localhost:8101 (demo@example.test / demo).
+	docker compose up yii3-example
 endif
 
 ifeq ($(PRIMARY_GOAL),demo)

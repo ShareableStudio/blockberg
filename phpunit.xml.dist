@@ -19,12 +19,16 @@
         <testsuite name="symfony">
             <directory>packages/symfony/tests</directory>
         </testsuite>
+        <testsuite name="yii3">
+            <directory>packages/yii3/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>packages/core/src</directory>
             <directory>packages/laravel/src</directory>
             <directory>packages/symfony/src</directory>
+            <directory>packages/yii3/src</directory>
         </include>
     </source>
 </phpunit>

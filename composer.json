@@ -14,7 +14,9 @@
     "require-dev": {
         "blockberg/laravel": "@dev",
         "blockberg/symfony": "@dev",
+        "blockberg/yii3": "@dev",
         "friendsofphp/php-cs-fixer": "^3.95",
+        "httpsoft/http-message": "^1.1",
         "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
         "phpunit/phpunit": "^11.5",
         "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
@@ -22,7 +24,10 @@
         "symfony/html-sanitizer": "^6.4 || ^7.4 || ^8.0",
         "symfony/security-bundle": "^6.4 || ^7.4 || ^8.0",
         "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.0",
-        "symfony/yaml": "^6.4 || ^7.4 || ^8.0"
+        "symfony/yaml": "^6.4 || ^7.4 || ^8.0",
+        "yiisoft/di": "^1.5",
+        "yiisoft/router-fastroute": "^4.0",
+        "yiisoft/test-support": "^3.2"
     },
     "repositories": [
         {
@@ -37,7 +42,8 @@
         "psr-4": {
             "Blockberg\\Core\\Tests\\": "packages/core/tests/",
             "Blockberg\\Laravel\\Tests\\": "packages/laravel/tests/",
-            "Blockberg\\Symfony\\Tests\\": "packages/symfony/tests/"
+            "Blockberg\\Symfony\\Tests\\": "packages/symfony/tests/",
+            "Blockberg\\Yii3\\Tests\\": "packages/yii3/tests/"
         }
     },
     "minimum-stability": "dev",

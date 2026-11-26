@@ -298,3 +298,47 @@ jobs:
 
       - name: PHPUnit
         run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+
+  # The Yii3 adapter on its own (core as a path repository), on the current Yii3 releases. yiisoft/assets allows
+  # PHP 8.1-8.5 only, so there is no 8.6 row until it does; lowest dependencies on 8.2 check the declared ranges.
+  yii3:
+    name: Yii3 · PHP ${{ matrix.php }}${{ matrix.lowest && ' · lowest' || '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.2', lowest: true }
+          - { php: '8.2', lowest: false }
+          - { php: '8.5', lowest: false }
+    defaults:
+      run:
+        working-directory: packages/yii3
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: fileinfo, intl, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-yii3-${{ matrix.php }}-${{ matrix.lowest }}-${{ hashFiles('packages/yii3/composer.json', 'packages/core/composer.json') }}
+          restore-keys: composer-yii3-${{ matrix.php }}-${{ matrix.lowest }}-
+
+      - name: Install dependencies
+        run: |
+          composer config repositories.core path ../core
+          composer config --no-interaction allow-plugins.yiisoft/config true
+          composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest --prefer-stable' || '' }}
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests

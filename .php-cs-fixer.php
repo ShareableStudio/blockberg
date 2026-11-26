@@ -23,6 +23,7 @@ $finder = Finder::create()
         '#^[^/]+/app/(Providers/|Models/User\.php|Http/Controllers/Controller\.php)#',
         '#^[^/]+/database/migrations/0001_01_01_#',
         '#^[^/]+/src/Kernel\.php$#',
+        '#^[^/]+/(c3\.php$|src/(Environment\.php$|Shared/|Web/(HomePage|NotFound)/))#',
     ])
     ->notName('*.blade.php')
     ->append([__FILE__]);

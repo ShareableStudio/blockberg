@@ -13,9 +13,8 @@ open-source project, developed in public on GitHub.
 ## Repository layout
 
 Monorepo. Each folder under `packages/` is one publishable package. **Status:** `core`, `editor` and the
-`laravel` and `symfony` adapters are implemented with tests, each with its example app; `yii3` is still an empty
-skeleton (`composer.json` + empty `src/`/`tests/`), so its files listed below are the plan. Update this section
-as they land.
+`laravel`, `symfony` and `yii3` adapters are implemented with tests, each adapter with its example app. Update
+this section as things land.
 
 ```
 packages/
@@ -68,8 +67,9 @@ tests/
   (`blockberg_render` filter, runtimes `ContentRenderer` and `Twig/EditorAssetsRuntime`),
   `Controller/MediaController`, `Storage/SymfonyMediaStorage`, `Sanitizer/HtmlSanitizerSanitizer`, built editor
   assets in `public/` (git-ignored, installed by `assets:install`)
-- `yii3`: `config/` (di, routes, params), `Widget/BlockbergInput`, `Asset/BlockbergAsset`,
-  `Action/MediaUploadAction`
+- `yii3`: `config/` (params, di, routes; merged by the `yiisoft/config` plugin), `Widget/BlockbergInput`,
+  `Widget/BlockbergContent`, `Asset/BlockbergAsset` + `BlockbergContentAsset`, `Action/MediaUploadAction`,
+  `Storage/YiiMediaStorage`, `ContentRenderer`, `Settings`, built editor assets in `dist/` (git-ignored)
 - `laravel`: `BlockbergServiceProvider`, `config/blockberg.php`, `routes/blockberg.php` (web group: session + CSRF), Blade component `editor`,
   `Http/Controllers/MediaController`, `Casts/BlockContent`, `Storage/LaravelMediaStorage`
 

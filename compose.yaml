@@ -58,3 +58,19 @@ services:
     environment:
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       COMPOSER_CACHE_DIR: /app/runtime/cache/composer
+
+  # The Yii3 example app (make yii3-example-setup, then make yii3-example): http://localhost:8101
+  yii3-example:
+    build: docker/php
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app/examples/yii3
+    command: php -S 0.0.0.0:8000 -t public public/index.php
+    ports:
+      - "127.0.0.1:8101:8000"
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "true"
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+      COMPOSER_CACHE_DIR: /app/runtime/cache/composer
