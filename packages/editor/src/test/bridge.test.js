@@ -1,5 +1,5 @@
 /* global describe, it, expect, jest, beforeAll, beforeEach, afterEach */
-import { hideTextarea, readBlocks, writeBlocks } from '../bridge';
+import { hideTextarea, readBlocks, writeBlocks, writeValue } from '../bridge';
 import { registerBlocks } from '../blocks';
 
 const PARAGRAPH =
@@ -200,6 +200,49 @@ describe( 'bridge', () => {
 					readBlocks( createTextarea( PARAGRAPH ) )
 				)
 			).not.toThrow();
+		} );
+	} );
+
+	describe( 'writeValue', () => {
+		const listen = ( textarea ) => {
+			const types = [];
+			for ( const type of [ 'input', 'change' ] ) {
+				textarea.addEventListener( type, () => types.push( type ) );
+			}
+			return types;
+		};
+
+		it( 'fires no events and no onChange when the value is unchanged', () => {
+			const textarea = createTextarea( PARAGRAPH );
+			const types = listen( textarea );
+			const onChange = jest.fn();
+
+			expect( writeValue( textarea, PARAGRAPH, onChange ) ).toBe(
+				PARAGRAPH
+			);
+
+			expect( types ).toEqual( [] );
+			expect( onChange ).not.toHaveBeenCalled();
+		} );
+
+		it( 'sets the value, fires input and change once each and calls onChange once', () => {
+			const textarea = createTextarea( '' );
+			const types = listen( textarea );
+			const onChange = jest.fn();
+
+			expect( writeValue( textarea, HEADING, onChange ) ).toBe( HEADING );
+
+			expect( textarea.value ).toBe( HEADING );
+			expect( types ).toEqual( [ 'input', 'change' ] );
+			expect( onChange ).toHaveBeenCalledTimes( 1 );
+			expect( onChange ).toHaveBeenCalledWith( HEADING );
+		} );
+
+		it( 'works without onChange', () => {
+			const textarea = createTextarea( '' );
+
+			expect( () => writeValue( textarea, HEADING ) ).not.toThrow();
+			expect( textarea.value ).toBe( HEADING );
 		} );
 	} );
 

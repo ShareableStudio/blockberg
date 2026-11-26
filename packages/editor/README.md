@@ -41,16 +41,37 @@ warning.
 | `placeholder` | `string` | `''` | Text shown in an empty editor |
 | `onChange` | `function( html: string )` | `null` | Called with the serialized blocks after every change |
 
+## Translations
+
+`translations` is Jed 1.x locale data for the `default` text domain, the format `wp i18n make-json` writes for
+WordPress scripts, so existing WordPress translation files for the `@wordpress/*` packages can be passed as is:
+
+```js
+Blockberg.init( textarea, {
+	locale: 'de_DE',
+	translations: {
+		'': { domain: 'default', lang: 'de_DE', plural_forms: 'nplurals=2; plural=(n != 1);' },
+		Undo: [ 'Rückgängig' ],
+		// Strings translated with a context are keyed "contexttext", e.g. block titles:
+		'block titleParagraph': [ 'Absatz' ],
+	},
+} );
+```
+
+Strings missing from the data stay in English. The `@wordpress/*` packages share one translation instance, so
+there is **one UI language per page**: pass the same `locale` and `translations` to every editor on it. An RTL
+locale (its data says so) sets `dir="rtl"` on the editor; load `blockberg-rtl.css` instead of `blockberg.css`.
+
 ## Demo
 
-`demo/index.html` mounts the editor on a textarea in a form and shows the value a submit would send. Build
-first (`make editor-build`), then serve `packages/editor` with any static file server, for example:
+`demo/index.html` mounts the editor on a textarea in a form and shows the value a submit would send.
+`demo/upload.php` is a mock upload endpoint (stores nothing, answers with a `data:` URL; images up to 2 MB,
+CSRF token `demo-token`). Run both with PHP's built-in server:
 
 ```
-docker run --rm -p 8098:8000 -v "$PWD/packages/editor:/srv:ro" -w /srv php:8.2-cli php -S 0.0.0.0:8000
+make editor-build
+make demo            # http://localhost:8098/demo/
 ```
-
-and open <http://localhost:8098/demo/>.
 
 ## Licence
 

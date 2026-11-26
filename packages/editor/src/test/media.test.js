@@ -1,0 +1,366 @@
+/* global describe, it, expect, jest */
+import { checkFile, createMediaUpload, toBlockMedia } from '../media';
+
+const MB = 1024 * 1024;
+
+const OPTIONS = {
+	uploadUrl: '/blockberg/upload',
+	maxUploadSize: null,
+	allowedMimeTypes: null,
+};
+
+const createFile = ( name, type, size = null ) => {
+	const file = new window.File( [ 'x' ], name, { type } );
+	if ( size !== null ) {
+		Object.defineProperty( file, 'size', { value: size } );
+	}
+	return file;
+};
+
+const RESPONSE = {
+	id: '7',
+	url: 'https://example.test/a.png',
+	alt: 'An image',
+	width: 1200,
+	height: 800,
+	mime: 'image/png',
+};
+
+describe( 'toBlockMedia', () => {
+	it( 'maps the full contract', () => {
+		expect( toBlockMedia( RESPONSE ) ).toEqual( {
+			id: '7',
+			url: 'https://example.test/a.png',
+			alt: 'An image',
+			width: 1200,
+			height: 800,
+			mime: 'image/png',
+			type: 'image',
+		} );
+	} );
+
+	it.each( [
+		[ 'null', null ],
+		[ 'a missing url', { id: '1' } ],
+		[ 'an empty url', { id: '1', url: '' } ],
+		[ 'a non-string url', { id: '1', url: 5 } ],
+	] )( 'throws for %s', ( name, item ) => {
+		expect( () => toBlockMedia( item ) ).toThrow( Error );
+	} );
+
+	it( 'turns a non-string alt into an empty string', () => {
+		expect( toBlockMedia( { ...RESPONSE, alt: 5 } ).alt ).toBe( '' );
+		expect( toBlockMedia( { ...RESPONSE, alt: undefined } ).alt ).toBe(
+			''
+		);
+	} );
+
+	it.each( [ [ '12.5' ], [ 'wide' ], [ 1.5 ], [ null ], [ undefined ] ] )(
+		'turns the non-integer size %p into undefined',
+		( value ) => {
+			const media = toBlockMedia( {
+				...RESPONSE,
+				width: value,
+				height: value,
+			} );
+
+			expect( media.width ).toBeUndefined();
+			expect( media.height ).toBeUndefined();
+		}
+	);
+
+	it.each( [ [ null ], [ undefined ] ] )(
+		'turns an id of %p into undefined',
+		( id ) => {
+			expect( toBlockMedia( { ...RESPONSE, id } ).id ).toBeUndefined();
+		}
+	);
+
+	it( 'keeps a numeric id of 0', () => {
+		expect( toBlockMedia( { ...RESPONSE, id: 0 } ).id ).toBe( 0 );
+	} );
+
+	it( 'gives an empty mime and no type when the mime is missing', () => {
+		const media = toBlockMedia( { ...RESPONSE, mime: undefined } );
+
+		expect( media.mime ).toBe( '' );
+		expect( media.type ).toBeUndefined();
+	} );
+} );
+
+describe( 'checkFile', () => {
+	it( 'names the file and the limit when the file is too large', () => {
+		const message = checkFile(
+			createFile( 'big.png', 'image/png', 5 * MB + 1 ),
+			{ ...OPTIONS, maxUploadSize: 5 * MB }
+		);
+
+		expect( message ).toContain( 'big.png' );
+		expect( message ).toContain( '5 MB' );
+	} );
+
+	it( 'passes a file exactly at the limit', () => {
+		expect(
+			checkFile( createFile( 'ok.png', 'image/png', 5 * MB ), {
+				...OPTIONS,
+				maxUploadSize: 5 * MB,
+			} )
+		).toBeNull();
+	} );
+
+	it( 'reports sizes below 1 MB in KB', () => {
+		const message = checkFile( createFile( 'a.png', 'image/png', 2049 ), {
+			...OPTIONS,
+			maxUploadSize: 2048,
+		} );
+
+		expect( message ).toContain( '2 KB' );
+	} );
+
+	it( 'does not check the size without maxUploadSize', () => {
+		expect(
+			checkFile(
+				createFile( 'huge.png', 'image/png', 9999 * MB ),
+				OPTIONS
+			)
+		).toBeNull();
+	} );
+
+	it( 'rejects a type missing from allowedMimeTypes', () => {
+		const message = checkFile( createFile( 'a.gif', 'image/gif' ), {
+			...OPTIONS,
+			allowedMimeTypes: [ 'image/png', 'image/jpeg' ],
+		} );
+
+		expect( message ).toContain( 'a.gif' );
+	} );
+
+	it( 'accepts a type listed in allowedMimeTypes', () => {
+		expect(
+			checkFile( createFile( 'a.png', 'image/png' ), {
+				...OPTIONS,
+				allowedMimeTypes: [ 'image/png' ],
+			} )
+		).toBeNull();
+	} );
+
+	it( 'accepts image/png for allowedTypes image', () => {
+		expect(
+			checkFile( createFile( 'a.png', 'image/png' ), OPTIONS, [
+				'image',
+			] )
+		).toBeNull();
+	} );
+
+	it( 'rejects application/pdf for allowedTypes image', () => {
+		const message = checkFile(
+			createFile( 'a.pdf', 'application/pdf' ),
+			OPTIONS,
+			[ 'image' ]
+		);
+
+		expect( message ).toContain( 'a.pdf' );
+	} );
+
+	it( 'matches a full mime type in allowedTypes exactly', () => {
+		expect(
+			checkFile( createFile( 'a.png', 'image/png' ), OPTIONS, [
+				'image/png',
+			] )
+		).toBeNull();
+		expect(
+			checkFile( createFile( 'a.jpg', 'image/jpeg' ), OPTIONS, [
+				'image/png',
+			] )
+		).not.toBeNull();
+	} );
+
+	it( 'does not treat a type prefix without a slash as a match', () => {
+		expect(
+			checkFile( createFile( 'a.x', 'imagery/x' ), OPTIONS, [ 'image' ] )
+		).not.toBeNull();
+	} );
+
+	it.each( [ [ null ], [ [] ] ] )(
+		'does not check the type for allowedTypes %p',
+		( allowedTypes ) => {
+			expect(
+				checkFile(
+					createFile( 'a.pdf', 'application/pdf' ),
+					OPTIONS,
+					allowedTypes
+				)
+			).toBeNull();
+		}
+	);
+} );
+
+describe( 'createMediaUpload', () => {
+	const setup = ( options = OPTIONS ) => {
+		const api = { request: jest.fn() };
+		const onNotice = jest.fn();
+		const mediaUpload = createMediaUpload( { api, options, onNotice } );
+		return { api, onNotice, mediaUpload };
+	};
+
+	it( 'returns undefined without an uploadUrl', () => {
+		expect(
+			setup( { ...OPTIONS, uploadUrl: null } ).mediaUpload
+		).toBeUndefined();
+	} );
+
+	it( 'returns a function with an uploadUrl', () => {
+		expect( typeof setup().mediaUpload ).toBe( 'function' );
+	} );
+
+	it( 'posts the file as form data in the file field to the uploadUrl', async () => {
+		const { api, mediaUpload } = setup();
+		api.request.mockResolvedValue( RESPONSE );
+		const file = createFile( 'a.png', 'image/png' );
+
+		await mediaUpload( {
+			filesList: [ file ],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( api.request ).toHaveBeenCalledTimes( 1 );
+		const [ url, init ] = api.request.mock.calls[ 0 ];
+		expect( url ).toBe( '/blockberg/upload' );
+		expect( init.method ).toBe( 'POST' );
+		expect( init.body ).toBeInstanceOf( window.FormData );
+		expect( init.body.get( 'file' ).name ).toBe( 'a.png' );
+	} );
+
+	it( 'accepts a FileList-like object', async () => {
+		const { api, mediaUpload } = setup();
+		api.request.mockResolvedValue( RESPONSE );
+		const onFileChange = jest.fn();
+
+		await mediaUpload( {
+			filesList: { 0: createFile( 'a.png', 'image/png' ), length: 1 },
+			onFileChange,
+		} );
+
+		expect( onFileChange ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'calls onFileChange with the accumulated list after each success', async () => {
+		const { api, mediaUpload } = setup();
+		const second = {
+			...RESPONSE,
+			id: '8',
+			url: 'https://example.test/b.png',
+		};
+		api.request
+			.mockResolvedValueOnce( RESPONSE )
+			.mockResolvedValueOnce( second );
+		const onFileChange = jest.fn();
+
+		await mediaUpload( {
+			filesList: [
+				createFile( 'a.png', 'image/png' ),
+				createFile( 'b.png', 'image/png' ),
+			],
+			onFileChange,
+		} );
+
+		expect( onFileChange ).toHaveBeenCalledTimes( 2 );
+		expect( onFileChange.mock.calls[ 0 ][ 0 ] ).toEqual( [
+			toBlockMedia( RESPONSE ),
+		] );
+		expect( onFileChange.mock.calls[ 1 ][ 0 ] ).toEqual( [
+			toBlockMedia( RESPONSE ),
+			toBlockMedia( second ),
+		] );
+	} );
+
+	it( 'skips a file that fails the check and reports it', async () => {
+		const { api, onNotice, mediaUpload } = setup( {
+			...OPTIONS,
+			maxUploadSize: 10,
+		} );
+		const onError = jest.fn();
+		const onFileChange = jest.fn();
+
+		await mediaUpload( {
+			filesList: [ createFile( 'big.png', 'image/png', 11 ) ],
+			onFileChange,
+			onError,
+		} );
+
+		expect( api.request ).not.toHaveBeenCalled();
+		expect( onFileChange ).not.toHaveBeenCalled();
+		expect( onNotice ).toHaveBeenCalledTimes( 1 );
+		expect( onNotice.mock.calls[ 0 ][ 0 ] ).toContain( 'big.png' );
+		expect( onError ).toHaveBeenCalledWith( onNotice.mock.calls[ 0 ][ 0 ] );
+	} );
+
+	it( 'applies the allowedTypes of the block', async () => {
+		const { api, onNotice, mediaUpload } = setup();
+
+		await mediaUpload( {
+			filesList: [ createFile( 'a.pdf', 'application/pdf' ) ],
+			onFileChange: jest.fn(),
+			allowedTypes: [ 'image' ],
+		} );
+
+		expect( api.request ).not.toHaveBeenCalled();
+		expect( onNotice ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'reports a failed request and still uploads the other files', async () => {
+		const { api, onNotice, mediaUpload } = setup();
+		api.request
+			.mockRejectedValueOnce( new Error( 'Server exploded' ) )
+			.mockResolvedValueOnce( RESPONSE );
+		const onError = jest.fn();
+		const onFileChange = jest.fn();
+
+		await mediaUpload( {
+			filesList: [
+				createFile( 'a.png', 'image/png' ),
+				createFile( 'b.png', 'image/png' ),
+			],
+			onFileChange,
+			onError,
+		} );
+
+		const message = 'Upload of a.png failed: Server exploded';
+		expect( onNotice ).toHaveBeenCalledWith( message );
+		expect( onError ).toHaveBeenCalledWith( message );
+		expect( api.request ).toHaveBeenCalledTimes( 2 );
+		expect( onFileChange ).toHaveBeenCalledTimes( 1 );
+		expect( onFileChange ).toHaveBeenCalledWith( [
+			toBlockMedia( RESPONSE ),
+		] );
+	} );
+
+	it( 'reports a response that breaks the contract', async () => {
+		const { api, onNotice, mediaUpload } = setup();
+		api.request.mockResolvedValue( {} );
+		const onFileChange = jest.fn();
+
+		await mediaUpload( {
+			filesList: [ createFile( 'a.png', 'image/png' ) ],
+			onFileChange,
+		} );
+
+		expect( onFileChange ).not.toHaveBeenCalled();
+		expect( onNotice.mock.calls[ 0 ][ 0 ] ).toContain(
+			'Upload of a.png failed'
+		);
+	} );
+
+	it( 'works when onError is undefined', async () => {
+		const { api, onNotice, mediaUpload } = setup();
+		api.request.mockRejectedValue( new Error( 'nope' ) );
+
+		await expect(
+			mediaUpload( {
+				filesList: [ createFile( 'a.png', 'image/png' ) ],
+				onFileChange: jest.fn(),
+			} )
+		).resolves.toBeUndefined();
+		expect( onNotice ).toHaveBeenCalledTimes( 1 );
+	} );
+} );

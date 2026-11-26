@@ -1,0 +1,145 @@
+/**
+ * The block editor's `mediaUpload` setting: sends files to the host app's upload endpoint (`uploadUrl`) and
+ * hands the result to the image and gallery blocks.
+ *
+ * Request: `POST uploadUrl`, multipart form data with the file in the `file` field, CSRF header from the
+ * options (api.js). Response contract (core's MediaItem):
+ * `{ "id": "123", "url": "…", "alt": "", "width": 1200, "height": 800, "mime": "image/jpeg" }`,
+ * or HTTP 4xx with `{ "error": "<message>" }`.
+ */
+import { __, sprintf } from '@wordpress/i18n';
+
+/**
+ * @param {number} bytes A size in bytes.
+ * @return {string} The size for messages, e.g. "2 MB".
+ */
+function formatSize( bytes ) {
+	if ( bytes >= 1024 * 1024 ) {
+		return `${ Math.round( ( bytes / ( 1024 * 1024 ) ) * 10 ) / 10 } MB`;
+	}
+	return `${ Math.ceil( bytes / 1024 ) } KB`;
+}
+
+/**
+ * Turns the upload response into the media object the blocks expect.
+ *
+ * @param {Object} item Response body.
+ * @return {Object} `{ id, url, alt, width, height, mime, type }`.
+ * @throws {Error} When the response doesn't follow the contract.
+ */
+export function toBlockMedia( item ) {
+	if ( ! item || typeof item.url !== 'string' || item.url === '' ) {
+		throw new Error( __( 'The upload endpoint returned no media URL.' ) );
+	}
+	const mime = typeof item.mime === 'string' ? item.mime : '';
+
+	return {
+		id: item.id === undefined || item.id === null ? undefined : item.id,
+		url: item.url,
+		alt: typeof item.alt === 'string' ? item.alt : '',
+		width: Number.isInteger( item.width ) ? item.width : undefined,
+		height: Number.isInteger( item.height ) ? item.height : undefined,
+		mime,
+		type: mime.split( '/' )[ 0 ] || undefined,
+	};
+}
+
+/**
+ * Checks a file against the options and the types the block accepts, before anything is sent.
+ *
+ * @param {File}          file         The file to upload.
+ * @param {Object}        options      Resolved init() options.
+ * @param {string[]|null} allowedTypes Types the block accepts (`image`, `image/png` …), or null.
+ * @return {string|null} An error message, or null when the file may be uploaded.
+ */
+export function checkFile( file, options, allowedTypes = null ) {
+	if ( options.maxUploadSize !== null && file.size > options.maxUploadSize ) {
+		return sprintf(
+			/* translators: 1: file name, 2: largest allowed size, e.g. "2 MB". */
+			__( '%1$s is larger than the maximum upload size of %2$s.' ),
+			file.name,
+			formatSize( options.maxUploadSize )
+		);
+	}
+	if (
+		options.allowedMimeTypes !== null &&
+		! options.allowedMimeTypes.includes( file.type )
+	) {
+		return sprintf(
+			/* translators: %s: file name. */
+			__( '%s: this file type is not allowed.' ),
+			file.name
+		);
+	}
+	if (
+		allowedTypes &&
+		allowedTypes.length > 0 &&
+		! allowedTypes.some(
+			( type ) =>
+				file.type === type || file.type.startsWith( `${ type }/` )
+		)
+	) {
+		return sprintf(
+			/* translators: %s: file name. */
+			__( '%s: this block does not accept this file type.' ),
+			file.name
+		);
+	}
+	return null;
+}
+
+/**
+ * @param {Object}                 deps          Dependencies.
+ * @param {Object}                 deps.api      api.js wrapper (`request`).
+ * @param {Object}                 deps.options  Resolved init() options.
+ * @param {function(string): void} deps.onNotice Shows an error in the editor's notice area.
+ * @return {function(Object): Promise<void>|undefined} The `mediaUpload` setting, or undefined without `uploadUrl`.
+ */
+export function createMediaUpload( { api, options, onNotice } ) {
+	if ( options.uploadUrl === null ) {
+		return undefined;
+	}
+
+	return async function mediaUpload( {
+		filesList,
+		onFileChange,
+		onError,
+		allowedTypes = null,
+	} ) {
+		const report = ( message ) => {
+			onNotice( message );
+			if ( onError ) {
+				onError( message );
+			}
+		};
+		const uploaded = [];
+
+		for ( const file of Array.from( filesList ) ) {
+			const problem = checkFile( file, options, allowedTypes );
+			if ( problem ) {
+				report( problem );
+				continue;
+			}
+
+			const body = new window.FormData();
+			body.append( 'file', file, file.name );
+			try {
+				const item = await api.request( options.uploadUrl, {
+					method: 'POST',
+					body,
+				} );
+				uploaded.push( toBlockMedia( item ) );
+				onFileChange( [ ...uploaded ] );
+			} catch ( error ) {
+				report(
+					sprintf(
+						/* translators: 1: file name, 2: error message. */
+						__( 'Upload of %1$s failed: %2$s' ),
+						file.name,
+						error.message
+					)
+				);
+			}
+		}
+	};
+}

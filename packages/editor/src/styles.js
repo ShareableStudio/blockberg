@@ -1,0 +1,39 @@
+/**
+ * Stylesheets bundled into blockberg.css, in cascade order: WordPress first, ours (style.scss) last.
+ * Every rule ends up under `.blockberg` (postcss/scope.js). Block styles are imported per block for the
+ * blocks in blocks.js only, not block-library's all-blocks style.css / editor.css.
+ */
+import '@wordpress/components/build-style/style.css';
+import '@wordpress/block-editor/build-style/style.css';
+import '@wordpress/block-editor/build-style/content.css';
+import '@wordpress/block-library/build-style/common.css';
+
+import '@wordpress/block-library/build-style/paragraph/style.css';
+import '@wordpress/block-library/build-style/paragraph/editor.css';
+import '@wordpress/block-library/build-style/heading/style.css';
+import '@wordpress/block-library/build-style/list/style.css';
+import '@wordpress/block-library/build-style/quote/style.css';
+import '@wordpress/block-library/build-style/image/style.css';
+import '@wordpress/block-library/build-style/image/editor.css';
+import '@wordpress/block-library/build-style/gallery/style.css';
+import '@wordpress/block-library/build-style/gallery/editor.css';
+import '@wordpress/block-library/build-style/buttons/style.css';
+import '@wordpress/block-library/build-style/buttons/editor.css';
+import '@wordpress/block-library/build-style/button/style.css';
+import '@wordpress/block-library/build-style/button/editor.css';
+import '@wordpress/block-library/build-style/columns/style.css';
+import '@wordpress/block-library/build-style/columns/editor.css';
+import '@wordpress/block-library/build-style/group/style.css';
+import '@wordpress/block-library/build-style/group/editor.css';
+import '@wordpress/block-library/build-style/separator/style.css';
+import '@wordpress/block-library/build-style/separator/editor.css';
+import '@wordpress/block-library/build-style/spacer/style.css';
+import '@wordpress/block-library/build-style/spacer/editor.css';
+import '@wordpress/block-library/build-style/code/style.css';
+import '@wordpress/block-library/build-style/code/editor.css';
+import '@wordpress/block-library/build-style/preformatted/style.css';
+import '@wordpress/block-library/build-style/table/style.css';
+import '@wordpress/block-library/build-style/table/editor.css';
+import '@wordpress/block-library/build-style/html/editor.css';
+
+import './style.scss';

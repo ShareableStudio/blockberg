@@ -12,11 +12,82 @@
 // - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk)
 // - .mjs files may import without a file extension: some @wordpress/* build-module files do
 //   (e.g. 'fast-deep-equal/es6'), which webpack rejects for strict ESM by default
+// - client-side media processing (wasm-vips, GIF to video) is left out: @wordpress/upload-media only loads
+//   its workers when window.__clientSideMediaProcessing is set, which Blockberg never does; bundled, they
+//   added 15 MB of lazy chunks to dist/
+// - every CSS rule is put under .blockberg (postcss/scope.js), added to the preset's own PostCSS plugins
+//   (before cssnano) so the WordPress stylesheets can't reach the host page
+// - a second build writes frontend.css (+ -rtl) for rendered content, scoped under .blockberg-content
+//   (docs/frontend-css.md); it runs after the editor build, which cleans dist/, and drops its empty JS
 const path = require( 'path' );
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const scope = require( './postcss/scope' );
 
-module.exports = {
+/**
+ * Adds the scope plugin to every postcss-loader in the preset's rules, before cssnano when present.
+ *
+ * @param {Array<Object>} rules       webpack module rules.
+ * @param {Object}        scopePlugin The configured scope plugin.
+ * @return {Array<Object>} Copies of the rules with the plugin added.
+ */
+function withScope( rules, scopePlugin ) {
+	return rules.map( ( rule ) => {
+		if ( ! Array.isArray( rule.use ) ) {
+			return rule;
+		}
+		return {
+			...rule,
+			use: rule.use.map( ( entry ) => {
+				const plugins = entry?.options?.postcssOptions?.plugins;
+				if (
+					! String( entry?.loader ).includes( 'postcss-loader' ) ||
+					! Array.isArray( plugins )
+				) {
+					return entry;
+				}
+				const nano = plugins.findIndex(
+					( plugin ) => plugin?.postcssPlugin === 'cssnano'
+				);
+				const at = nano === -1 ? plugins.length : nano;
+				return {
+					...entry,
+					options: {
+						...entry.options,
+						postcssOptions: {
+							...entry.options.postcssOptions,
+							plugins: [
+								...plugins.slice( 0, at ),
+								scopePlugin,
+								...plugins.slice( at ),
+							],
+						},
+					},
+				};
+			} ),
+		};
+	} );
+}
+
+/**
+ * @param {Object} scopePlugin The configured scope plugin for this build.
+ * @return {Object} The preset's module settings with our rules.
+ */
+const moduleWith = ( scopePlugin ) => ( {
+	...defaultConfig.module,
+	rules: [
+		...withScope( defaultConfig.module.rules, scopePlugin ),
+		{ test: /\.mjs$/, resolve: { fullySpecified: false } },
+	],
+} );
+
+const plugins = defaultConfig.plugins.filter(
+	( plugin ) =>
+		plugin.constructor.name !== 'DependencyExtractionWebpackPlugin'
+);
+
+const editor = {
 	...defaultConfig,
+	name: 'editor',
 	entry: {
 		blockberg: path.resolve( __dirname, 'src/index.js' ),
 	},
@@ -49,15 +120,68 @@ module.exports = {
 		...defaultConfig.optimization,
 		splitChunks: false,
 	},
-	module: {
-		...defaultConfig.module,
-		rules: [
-			...defaultConfig.module.rules,
-			{ test: /.mjs$/, resolve: { fullySpecified: false } },
-		],
+	resolve: {
+		...defaultConfig.resolve,
+		alias: {
+			...defaultConfig.resolve?.alias,
+			'@wordpress/vips/worker': false,
+			'@wordpress/video-conversion/worker': false,
+		},
 	},
-	plugins: defaultConfig.plugins.filter(
-		( plugin ) =>
-			plugin.constructor.name !== 'DependencyExtractionWebpackPlugin'
-	),
+	module: moduleWith( scope( { wrapperFor: () => '.blockberg' } ) ),
+	plugins,
 };
+
+// Removes the JS a CSS-only entry produces.
+class DropEntryScript {
+	constructor( name ) {
+		this.name = name;
+	}
+
+	apply( compiler ) {
+		compiler.hooks.thisCompilation.tap(
+			'DropEntryScript',
+			( compilation ) => {
+				compilation.hooks.processAssets.tap(
+					{
+						name: 'DropEntryScript',
+						stage: compilation.constructor
+							.PROCESS_ASSETS_STAGE_SUMMARIZE,
+					},
+					() => {
+						compilation.deleteAsset( `${ this.name }.js` );
+					}
+				);
+			}
+		);
+	}
+}
+
+const frontend = {
+	...defaultConfig,
+	name: 'frontend',
+	dependencies: [ 'editor' ],
+	entry: {
+		frontend: path.resolve( __dirname, 'src/frontend.js' ),
+	},
+	output: {
+		...defaultConfig.output,
+		path: path.resolve( __dirname, 'dist' ),
+		filename: '[name].js',
+		clean: false,
+	},
+	optimization: {
+		...defaultConfig.optimization,
+		splitChunks: false,
+	},
+	module: moduleWith(
+		scope( {
+			wrapperFor: () => '.blockberg-content',
+			// The image lightbox needs WordPress's interactivity script, which Blockberg doesn't ship.
+			drop: /lightbox/,
+		} )
+	),
+	plugins: [ ...plugins, new DropEntryScript( 'frontend' ) ],
+};
+
+module.exports = [ editor, frontend ];

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Blockberg Hostile Theme</title>
+	<!-- A "hostile" admin theme: Tailwind's preflight reset plus Bootstrap, both styling bare elements. -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.17/src/css/preflight.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="../dist/blockberg.css" id="blockberg-css">
+</head>
+<body class="bg-light">
+	<div class="container py-4">
+		<h1>Admin page with Bootstrap and Tailwind preflight</h1>
+		<p class="lead">The host page's own elements below must look the same with and without
+			<code>blockberg.css</code>; the editor must keep its own look inside the theme.</p>
+
+		<div id="host-sample" class="card mb-4">
+			<div class="card-body">
+				<h2 class="card-title h4">Host card</h2>
+				<p>Host paragraph with a <a href="#">link</a>.</p>
+				<button type="button" class="btn btn-primary">Host button</button>
+				<input class="form-control mt-2" placeholder="Host input">
+				<ul class="mt-2"><li>Host list item</li></ul>
+			</div>
+		</div>
+
+		<form>
+			<label for="content" class="form-label">Content</label>
+			<textarea id="content" name="content" class="form-control"><!-- wp:heading -->
+<h2 class="wp-block-heading">Inside a hostile theme</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bootstrap and Tailwind style bare <code>p</code>, <code>button</code> and <code>ul</code> elements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>List item</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Block button</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></textarea>
+		</form>
+	</div>
+
+	<script src="../dist/blockberg.js"></script>
+	<script>
+		window.Blockberg.init( document.getElementById( 'content' ) );
+	</script>
+</body>
+</html>

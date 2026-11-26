@@ -1,10 +1,4 @@
-/**
- * This file is part of Blockberg.
- *
- * @copyright 2026 Shareable.Studio
- * @author    Yang <yang@shareable.studio>
- * @license   MIT (see LICENSE)
- */
+@use "content-defaults" as *;
 
 // Every rule lives under .blockberg so the editor can't clash with the
 // host admin theme.
@@ -13,6 +7,10 @@
 	border: 1px solid #ddd;
 	background: #fff;
 	color: #1e1e1e;
+}
+
+.blockberg__notices {
+	padding: 8px 8px 0;
 }
 
 .blockberg__toolbar {
@@ -37,6 +35,14 @@
 	min-width: 0;
 	min-height: 300px;
 	padding: 24px 48px;
+
+	@include blockberg-content-defaults;
+}
+
+// The writing flow takes focus while a block is selected; WordPress hides its
+// browser focus ring in the editor iframe. Blocks draw their own focus.
+.blockberg__canvas .block-editor-writing-flow:focus {
+	outline: none;
 }
 
 .blockberg__sidebar {
@@ -60,4 +66,16 @@
 	.blockberg__canvas {
 		padding: 16px;
 	}
+}
+
+// The placeholder option. block-editor shows an empty editor as a "ghost"
+// default paragraph whose placeholder comes from the paragraph block, not
+// from the bodyPlaceholder setting. index.js puts the option's text in
+// --blockberg-placeholder, so each editor on a page shows its own.
+// .blockberg.blockberg--…: the scope plugin would put a bare modifier class
+// under .blockberg.
+.blockberg.blockberg--has-placeholder
+.is-root-container > .wp-block-paragraph:only-child
+[data-rich-text-placeholder]::after {
+	content: var(--blockberg-placeholder);
 }

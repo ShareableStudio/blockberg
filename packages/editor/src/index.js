@@ -1,16 +1,11 @@
-// WordPress styles first, so ours (style.scss, scoped under .blockberg) win on equal specificity.
-// Scoping the WordPress rules themselves is plan task 3.9.
-import '@wordpress/components/build-style/style.css';
-import '@wordpress/block-editor/build-style/style.css';
-import '@wordpress/block-editor/build-style/content.css';
-import '@wordpress/block-library/build-style/style.css';
-import '@wordpress/block-library/build-style/editor.css';
-import './style.scss';
+import './styles';
 import { createRoot } from '@wordpress/element';
 
+import { createApi } from './api';
 import { allowedBlockTypes, registerBlocks } from './blocks';
 import { hideTextarea, readBlocks } from './bridge';
 import Editor from './Editor';
+import { loadTranslations } from './i18n';
 import { resolveOptions } from './options';
 
 /**
@@ -28,10 +23,22 @@ export function init( textarea, options = {} ) {
 	}
 	const resolved = resolveOptions( options );
 
+	// Before registering: block titles are translated when a block is registered.
+	const { lang, dir } = loadTranslations( resolved );
 	registerBlocks();
 
 	const container = document.createElement( 'div' );
 	container.className = 'blockberg';
+	container.lang = lang;
+	container.dir = dir;
+	if ( resolved.placeholder !== '' ) {
+		// A CSS string: JSON quoting escapes quotes and backslashes the same way.
+		container.classList.add( 'blockberg--has-placeholder' );
+		container.style.setProperty(
+			'--blockberg-placeholder',
+			JSON.stringify( resolved.placeholder )
+		);
+	}
 	textarea.after( container );
 	const restoreTextarea = hideTextarea( textarea );
 
@@ -41,6 +48,7 @@ export function init( textarea, options = {} ) {
 			textarea={ textarea }
 			initialBlocks={ readBlocks( textarea ) }
 			allowedBlockTypes={ allowedBlockTypes( resolved.blocks ) }
+			api={ createApi( resolved ) }
 			options={ resolved }
 		/>
 	);

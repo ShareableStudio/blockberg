@@ -15,7 +15,8 @@
 <body>
 	<h1>Blockberg demo</h1>
 	<p>The editor below is mounted on a plain <code>&lt;textarea&gt;</code> inside a form. Submitting shows the value the
-		form would send. No server: open this page through any static file server from <code>packages/editor</code>.</p>
+		form would send. Run it with <code>make demo</code> (PHP's built-in server, which also runs the mock upload endpoint
+		<code>upload.php</code>).</p>
 
 	<form id="demo-form">
 		<textarea id="content" name="content"><!-- wp:heading -->
@@ -46,6 +47,10 @@
 <div class="unknown">A block this editor does not know: kept unchanged.</div>
 <!-- /wp:my-plugin/unknown --></textarea>
 
+		<h2>Summary</h2>
+		<p>A second editor on the same page, limited to paragraphs and lists.</p>
+		<textarea id="summary" name="summary"></textarea>
+
 		<div class="demo-actions">
 			<button type="submit">Submit form</button>
 			<button type="button" id="demo-destroy">destroy()</button>
@@ -57,17 +62,55 @@
 
 	<script src="../dist/blockberg.js"></script>
 	<script>
+		// ?lang=de shows the UI in German from a few sample strings (Jed locale data, see README "Options").
+		const german = {
+			'': { domain: 'default', lang: 'de_DE', plural_forms: 'nplurals=2; plural=(n != 1);' },
+			// Strings translated with a context (_x) are keyed "context\u0004text".
+			'Generic label for block inserter button\u0004Add block': [ 'Block hinzufügen' ],
+			Undo: [ 'Rückgängig' ],
+			Redo: [ 'Wiederholen' ],
+			'Block settings': [ 'Block-Einstellungen' ],
+			'No block selected.': [ 'Kein Block ausgewählt.' ],
+			'block title\u0004Paragraph': [ 'Absatz' ],
+			'block title\u0004Heading': [ 'Überschrift' ],
+			'block title\u0004List': [ 'Liste' ],
+			'block title\u0004Quote': [ 'Zitat' ],
+			'block title\u0004Image': [ 'Bild' ],
+			'block title\u0004Table': [ 'Tabelle' ],
+			Search: [ 'Suchen' ],
+			Upload: [ 'Hochladen' ],
+			'Insert from URL': [ 'Von URL einfügen' ],
+		};
+		const lang = new URLSearchParams( window.location.search ).get( 'lang' );
+
 		const textarea = document.getElementById( 'content' );
 		const editor = window.Blockberg.init( textarea, {
+			locale: lang === 'de' ? 'de_DE' : 'en',
+			translations: lang === 'de' ? german : null,
 			placeholder: 'Start writing…',
+			// upload.php is the mock endpoint (stores nothing); it needs PHP's built-in server: make demo.
+			uploadUrl: 'upload.php',
+			csrf: { header: 'X-CSRF-Token', token: 'demo-token' },
+			maxUploadSize: 5 * 1024 * 1024,
+		} );
+
+		const summary = window.Blockberg.init( document.getElementById( 'summary' ), {
+			locale: lang === 'de' ? 'de_DE' : 'en',
+			translations: lang === 'de' ? german : null,
+			blocks: [ 'core/paragraph', 'core/list', 'core/list-item' ],
+			placeholder: 'A short summary…',
 		} );
 
 		document.getElementById( 'demo-form' ).addEventListener( 'submit', ( event ) => {
 			event.preventDefault();
 			const data = new FormData( event.target );
-			document.getElementById( 'demo-output' ).textContent = data.get( 'content' );
+			document.getElementById( 'demo-output' ).textContent =
+				`content:\n${ data.get( 'content' ) }\n\nsummary:\n${ data.get( 'summary' ) }`;
 		} );
-		document.getElementById( 'demo-destroy' ).addEventListener( 'click', () => editor.destroy() );
+		document.getElementById( 'demo-destroy' ).addEventListener( 'click', () => {
+			editor.destroy();
+			summary.destroy();
+		} );
 	</script>
 </body>
 </html>

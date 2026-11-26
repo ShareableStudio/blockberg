@@ -14,6 +14,7 @@ import {
 } from '@wordpress/block-editor';
 import {
 	Button,
+	Notice,
 	Popover,
 	SlotFillProvider,
 	SVG,
@@ -26,9 +27,11 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import { serialize } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 
-import { writeBlocks } from './bridge';
+import { writeBlocks, writeValue } from './bridge';
+import { createMediaUpload } from './media';
 
 // Our own icons: the Dashicons font the `icon="undo"` shorthand needs is a WordPress core asset, not in npm.
 const undoIcon = (
@@ -81,22 +84,30 @@ function useBlockHistory( initialBlocks ) {
 		[]
 	);
 	const onChange = useCallback( ( blocks ) => {
-		const now = Date.now();
-		const structure = structureOf( blocks );
-		const merge =
-			now - lastChange.current.time < UNDO_MERGE_MS &&
-			structure === lastChange.current.structure;
-		lastChange.current = { time: now, structure };
+		setHistory( ( state ) => {
+			// After undo/redo hands it new blocks, the provider can report a "change" with the same
+			// content; recording it would cancel the undo. Keep the current blocks (and their identity,
+			// which tells the textarea sync it is back at the start).
+			if ( serialize( blocks ) === serialize( state.present ) ) {
+				return state;
+			}
 
-		setHistory( ( state ) =>
-			merge && state.past.length > 0
+			const now = Date.now();
+			const structure = structureOf( blocks );
+			const merge =
+				state.past.length > 0 &&
+				now - lastChange.current.time < UNDO_MERGE_MS &&
+				structure === lastChange.current.structure;
+			lastChange.current = { time: now, structure };
+
+			return merge
 				? { ...state, present: blocks, future: [] }
 				: {
 						past: [ ...state.past, state.present ],
 						present: blocks,
 						future: [],
-					}
-		);
+					};
+		} );
 	}, [] );
 	// After undo or redo, the next edit always starts a new step.
 	const undo = useCallback( () => {
@@ -140,28 +151,59 @@ function useBlockHistory( initialBlocks ) {
  * @param {HTMLTextAreaElement} props.textarea          The form field the blocks are written to.
  * @param {Array<Object>}       props.initialBlocks     Blocks parsed from the textarea.
  * @param {string[]}            props.allowedBlockTypes Blocks the inserter offers.
+ * @param {Object}              props.api               api.js wrapper.
  * @param {Object}              props.options           Resolved init() options.
  */
 export default function Editor( {
 	textarea,
 	initialBlocks,
 	allowedBlockTypes,
+	api,
 	options,
 } ) {
 	const { blocks, onInput, onChange, undo, redo, hasUndo, hasRedo } =
 		useBlockHistory( initialBlocks );
 
+	// Opening content must not change the field: serializing re-formats markup (whitespace, legacy
+	// attributes upgraded by block deprecations), so the textarea keeps its original value until the
+	// user edits, and gets it back when undo returns to the starting blocks.
+	const originalValue = useRef( textarea.value );
 	useEffect( () => {
+		if ( blocks === initialBlocks ) {
+			writeValue( textarea, originalValue.current, options.onChange );
+			return;
+		}
 		writeBlocks( textarea, blocks, options.onChange );
-	}, [ textarea, blocks, options.onChange ] );
+	}, [ textarea, blocks, initialBlocks, options.onChange ] );
+
+	// Upload errors. The blocks also report them to @wordpress/notices, whose list Blockberg doesn't render.
+	const [ notices, setNotices ] = useState( [] );
+	const addNotice = useCallback(
+		( message ) =>
+			setNotices( ( list ) => [
+				...list,
+				{ id: `${ Date.now() }-${ list.length }`, message },
+			] ),
+		[]
+	);
+	const removeNotice = ( id ) =>
+		setNotices( ( list ) => list.filter( ( notice ) => notice.id !== id ) );
+
+	// maxUploadSize and allowedMimeTypes are checked in media.js, so the block editor's own settings for
+	// them (a WordPress-style extension map) stay unset.
+	const mediaUpload = useMemo(
+		() => createMediaUpload( { api, options, onNotice: addNotice } ),
+		[ api, options, addNotice ]
+	);
 
 	const settings = useMemo(
 		() => ( {
 			allowedBlockTypes,
 			bodyPlaceholder: options.placeholder || undefined,
 			hasFixedToolbar: false,
+			mediaUpload,
 		} ),
-		[ allowedBlockTypes, options.placeholder ]
+		[ allowedBlockTypes, options.placeholder, mediaUpload ]
 	);
 
 	return (
@@ -173,6 +215,19 @@ export default function Editor( {
 				settings={ settings }
 			>
 				<BlockEditorKeyboardShortcuts.Register />
+				{ notices.length > 0 && (
+					<div className="blockberg__notices">
+						{ notices.map( ( notice ) => (
+							<Notice
+								key={ notice.id }
+								status="error"
+								onRemove={ () => removeNotice( notice.id ) }
+							>
+								{ notice.message }
+							</Notice>
+						) ) }
+					</div>
+				) }
 				<div className="blockberg__toolbar">
 					<Inserter
 						rootClientId={ undefined }

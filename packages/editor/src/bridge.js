@@ -17,16 +17,15 @@ export function readBlocks( textarea ) {
 }
 
 /**
- * Writes the serialized blocks into the textarea when they changed, then fires `input` and `change` so
- * frameworks listening on the field notice, and calls `onChange`.
+ * Sets the textarea's value when it differs, then fires `input` and `change` so frameworks listening on the
+ * field notice, and calls `onChange`.
  *
  * @param {HTMLTextAreaElement}         textarea The form field.
- * @param {Array<Object>}               blocks   Current editor blocks.
+ * @param {string}                      html     The new value.
  * @param {function(string): void|null} onChange The `onChange` option.
- * @return {string} The serialized HTML.
+ * @return {string} The value.
  */
-export function writeBlocks( textarea, blocks, onChange = null ) {
-	const html = serialize( blocks );
+export function writeValue( textarea, html, onChange = null ) {
 	if ( html === textarea.value ) {
 		return html;
 	}
@@ -39,6 +38,18 @@ export function writeBlocks( textarea, blocks, onChange = null ) {
 	}
 
 	return html;
+}
+
+/**
+ * Writes the serialized blocks into the textarea when they changed (see writeValue).
+ *
+ * @param {HTMLTextAreaElement}         textarea The form field.
+ * @param {Array<Object>}               blocks   Current editor blocks.
+ * @param {function(string): void|null} onChange The `onChange` option.
+ * @return {string} The serialized HTML.
+ */
+export function writeBlocks( textarea, blocks, onChange = null ) {
+	return writeValue( textarea, serialize( blocks ), onChange );
 }
 
 /**

@@ -1,0 +1,85 @@
+// What a WordPress theme would provide for block content (its global styles),
+// defined by Blockberg so content looks the same in the editor canvas and in
+// frontend.css. The presets are the block editor's default palette and font
+// sizes, the ones the editor offers. Hosts override the variables in their CSS.
+// Values are our own choices except the preset slugs and colours, which the
+// editor saves into content.
+
+$blockberg-colors: (
+	"black": #000,
+	"cyan-bluish-gray": #abb8c3,
+	"white": #fff,
+	"pale-pink": #f78da7,
+	"vivid-red": #cf2e2e,
+	"luminous-vivid-orange": #ff6900,
+	"luminous-vivid-amber": #fcb900,
+	"light-green-cyan": #7bdcb5,
+	"vivid-green-cyan": #00d084,
+	"pale-cyan-blue": #8ed1fc,
+	"vivid-cyan-blue": #0693e3,
+	"vivid-purple": #9b51e0,
+);
+
+$blockberg-font-sizes: (
+	"small": 13px,
+	"normal": 16px,
+	"medium": 20px,
+	"large": 36px,
+	"huge": 42px,
+);
+
+@mixin blockberg-content-defaults {
+	--wp--style--block-gap: 24px;
+
+	@each $slug, $color in $blockberg-colors {
+		--wp--preset--color--#{$slug}: #{$color};
+	}
+
+	@each $slug, $size in $blockberg-font-sizes {
+		--wp--preset--font-size--#{$slug}: #{$size};
+	}
+
+	@each $slug, $color in $blockberg-colors {
+		.has-#{$slug}-color {
+			color: var(--wp--preset--color--#{$slug});
+		}
+
+		.has-#{$slug}-background-color {
+			background-color: var(--wp--preset--color--#{$slug});
+		}
+
+		.has-#{$slug}-border-color {
+			border-color: var(--wp--preset--color--#{$slug});
+		}
+	}
+
+	@each $slug, $size in $blockberg-font-sizes {
+		.has-#{$slug}-font-size {
+			font-size: var(--wp--preset--font-size--#{$slug});
+		}
+	}
+
+	// Blocks with a background colour get inner space, as WordPress themes give
+	// them (the value block-library falls back to elsewhere).
+	:where(.wp-block-group.has-background) {
+		padding: var(--wp--style--block-background-padding, 1.25em 2.375em);
+	}
+
+	// Buttons: WordPress leaves their colours to the theme.
+	.wp-element-button,
+	.wp-block-button__link {
+		display: inline-block;
+		padding: 0.6em 1.4em;
+		border-radius: 4px;
+		background-color: #1e1e1e;
+		color: #fff;
+		text-decoration: none;
+	}
+
+	.is-style-outline > .wp-block-button__link,
+	.wp-block-button__link.is-style-outline {
+		border: 2px solid currentcolor;
+		background-color: transparent;
+		color: inherit;
+	}
+}
