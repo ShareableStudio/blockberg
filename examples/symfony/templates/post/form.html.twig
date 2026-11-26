@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.id ? 'Edit post' : 'New post' }}{% endblock %}
+
+{% block body %}
+    <h1>{{ post.id ? 'Edit post' : 'New post' }}</h1>
+    {{ form_start(form) }}
+        {{ form_row(form.title) }}
+        {# BlockbergType: the textarea with the serialized blocks, turned into the editor #}
+        {{ form_row(form.content) }}
+        <button type="submit" class="button">Save</button>
+    {{ form_end(form) }}
+{% endblock %}

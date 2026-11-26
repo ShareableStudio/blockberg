@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in{% endblock %}
+
+{% block body %}
+    <h1>Log in</h1>
+    <p>Demo user of this local example: <code>demo@example.test</code> / <code>demo</code></p>
+    <form method="post" action="{{ path('app_login') }}">
+        {% if error %}
+            <p class="error">{{ error.messageKey|replace(error.messageData) }}</p>
+        {% endif %}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <label for="username">Email</label>
+        <input type="email" name="_username" id="username" value="{{ last_username }}" required autofocus>
+        <label for="password">Password</label>
+        <input type="password" name="_password" id="password" required>
+        <button type="submit" class="button">Log in</button>
+    </form>
+{% endblock %}

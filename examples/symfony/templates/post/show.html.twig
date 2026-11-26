@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('bundles/blockberg/frontend.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div class="post">
+        <h1>{{ post.title }}</h1>
+        {{ post.content|blockberg_render }}
+    </div>
+    <p><a href="{{ path('post_edit', {id: post.id}) }}">Edit</a></p>
+{% endblock %}

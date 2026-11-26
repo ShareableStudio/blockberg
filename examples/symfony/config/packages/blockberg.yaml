@@ -1,0 +1,5 @@
+# Blockberg: every option with its default is listed by `php bin/console config:dump-reference blockberg`.
+blockberg:
+    media:
+        # Uploads go to public/uploads/blockberg; only logged-in users may upload (the default).
+        access: IS_AUTHENTICATED
