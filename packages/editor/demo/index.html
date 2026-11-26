@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Blockberg Demo</title>
+	<link rel="stylesheet" href="../dist/blockberg.css">
+	<style>
+		body { margin: 0 auto; max-width: 1100px; padding: 16px; font: 14px/1.5 system-ui, sans-serif; background: #f0f0f1; }
+		h1 { font-size: 20px; }
+		.demo-actions { margin: 12px 0; display: flex; gap: 8px; }
+		.demo-output { background: #fff; border: 1px solid #ddd; padding: 12px; white-space: pre-wrap; font: 12px/1.4 monospace; max-height: 320px; overflow: auto; }
+	</style>
+</head>
+<body>
+	<h1>Blockberg demo</h1>
+	<p>The editor below is mounted on a plain <code>&lt;textarea&gt;</code> inside a form. Submitting shows the value the
+		form would send. No server: open this page through any static file server from <code>packages/editor</code>.</p>
+
+	<form id="demo-form">
+		<textarea id="content" name="content"><!-- wp:heading -->
+<h2 class="wp-block-heading">Hello from Blockberg</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This content is stored as <strong>serialized block HTML</strong>, the format WordPress uses.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Paragraphs, headings and lists</li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li>Quotes, columns, tables, code</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p>Content saved by Blockberg opens in WordPress and vice versa.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:my-plugin/unknown {"answer":42} -->
+<div class="unknown">A block this editor does not know: kept unchanged.</div>
+<!-- /wp:my-plugin/unknown --></textarea>
+
+		<div class="demo-actions">
+			<button type="submit">Submit form</button>
+			<button type="button" id="demo-destroy">destroy()</button>
+		</div>
+	</form>
+
+	<h2>Submitted value</h2>
+	<div class="demo-output" id="demo-output">(submit the form)</div>
+
+	<script src="../dist/blockberg.js"></script>
+	<script>
+		const textarea = document.getElementById( 'content' );
+		const editor = window.Blockberg.init( textarea, {
+			placeholder: 'Start writing…',
+		} );
+
+		document.getElementById( 'demo-form' ).addEventListener( 'submit', ( event ) => {
+			event.preventDefault();
+			const data = new FormData( event.target );
+			document.getElementById( 'demo-output' ).textContent = data.get( 'content' );
+		} );
+		document.getElementById( 'demo-destroy' ).addEventListener( 'click', () => editor.destroy() );
+	</script>
+</body>
+</html>

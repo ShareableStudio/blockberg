@@ -9,13 +9,9 @@
 // The @wordpress/scripts webpack preset, changed for use outside WordPress:
 // - @wordpress/* packages are bundled, not mapped to the `wp.*` globals WordPress provides
 //   (DependencyExtractionWebpackPlugin removed), so host apps need nothing but dist/
-// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk, and lazy
-//   import() chunks merged in, so dist/ holds no numbered chunk files)
-// - package .mjs files may import without a file extension (@wordpress/sync, pulled in by core-data, imports
-//   'fast-deep-equal/es6'), which webpack refuses in strict ESM unless fullySpecified is off
-// - the in-browser image and video processing workers (wasm-vips, ~15 MB of lazy chunks) are replaced by empty
-//   modules: block-editor loads them only when WordPress's server sets window.__clientSideMediaProcessing,
-//   which a host app never does, so they could never run and would only ship as dead weight
+// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk)
+// - .mjs files may import without a file extension: some @wordpress/* build-module files do
+//   (e.g. 'fast-deep-equal/es6'), which webpack rejects for strict ESM by default
 const path = require( 'path' );
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 
@@ -52,6 +48,13 @@ module.exports = {
 	optimization: {
 		...defaultConfig.optimization,
 		splitChunks: false,
+	},
+	module: {
+		...defaultConfig.module,
+		rules: [
+			...defaultConfig.module.rules,
+			{ test: /.mjs$/, resolve: { fullySpecified: false } },
+		],
 	},
 	plugins: defaultConfig.plugins.filter(
 		( plugin ) =>

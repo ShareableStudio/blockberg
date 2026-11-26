@@ -136,7 +136,7 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
 - PHP: **PHPUnit 11** (the last major that runs on PHP 8.2), one `tests/` folder per package, suites in the root
   `phpunit.xml.dist`, run through `make test`. Tests are written by the `test-generator` agent (conventions in
   `.claude/agents/test-generator.md`)
-- JS: no test setup yet — ask before adding one
+- JS: Jest 30 (plan decision D7) in `packages/editor` — `make npm test`; `jest.config.js` (jsdom, Babel with the WordPress preset); tests in `src/**/test/*.test.js`, written by the `test-generator` agent like the PHP tests
 - CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.2–8.6 with the locked
   dependencies, plus lowest dependencies on 8.2 and highest on 8.6; `style` (php-cs-fixer dry run); `editor`
   (npm lint + build, bundle sizes in the job summary); `composer` (`composer validate`, and every package's

@@ -10,4 +10,54 @@
 // host admin theme.
 .blockberg {
 	position: relative;
+	border: 1px solid #ddd;
+	background: #fff;
+	color: #1e1e1e;
+}
+
+.blockberg__toolbar {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	border-bottom: 1px solid #ddd;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	background: #fff;
+}
+
+.blockberg__body {
+	display: flex;
+	align-items: stretch;
+}
+
+.blockberg__canvas {
+	flex: 1;
+	min-width: 0;
+	min-height: 300px;
+	padding: 24px 48px;
+}
+
+.blockberg__sidebar {
+	flex: 0 0 280px;
+	border-left: 1px solid #ddd;
+	overflow: auto;
+}
+
+@media (max-width: 782px) {
+
+	.blockberg__body {
+		flex-direction: column;
+	}
+
+	.blockberg__sidebar {
+		flex-basis: auto;
+		border-left: 0;
+		border-top: 1px solid #ddd;
+	}
+
+	.blockberg__canvas {
+		padding: 16px;
+	}
 }

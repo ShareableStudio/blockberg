@@ -12,6 +12,7 @@
 		"build": "npm run build -w @blockberg/editor",
 		"dev": "npm run dev -w @blockberg/editor",
 		"lint": "npm run lint -w @blockberg/editor",
+		"test": "npm run test -w @blockberg/editor",
 		"format": "npm run format -w @blockberg/editor"
 	},
 	"engines": {

@@ -1,58 +1,57 @@
 /**
- * This file is part of Blockberg.
+ * Keeps the textarea the source of truth for the form: its value is parsed into blocks when the editor
+ * starts, and the serialized blocks are written back after every change, so a plain form submit saves them.
  *
- * @copyright 2026 Shareable.Studio
- * @author    Yang <yang@shareable.studio>
- * @license   MIT (see LICENSE)
+ * Markup the editor can't handle is never dropped: invalid blocks serialize back to their original source,
+ * unknown blocks go through the unregistered-type handler and top-level raw HTML through the freeform
+ * handler (both set in blocks.js), each of which re-emits the original markup.
  */
+import { parse, serialize } from '@wordpress/blocks';
 
 /**
- * Keeps the textarea and the editor's blocks in step. The textarea stays the form's source of truth: its value
- * is parsed once when the editor starts, and the serialized blocks are written back on every change, so a plain
- * form submit saves the content.
- */
-import { isUnmodifiedDefaultBlock, parse, serialize } from '@wordpress/blocks';
-
-/**
- * Parses the textarea's current value into blocks. The textarea itself is not touched, so content the user never
- * edits is submitted exactly as it was loaded.
- *
- * @param {HTMLTextAreaElement} textarea The form field holding the serialized block HTML.
- * @return {Object[]} The parsed blocks.
+ * @param {HTMLTextAreaElement} textarea The form field.
+ * @return {Array<Object>} The parsed blocks.
  */
 export function readBlocks( textarea ) {
 	return parse( textarea.value );
 }
 
 /**
- * Serializes the blocks into the textarea, then dispatches a bubbling `input` event on it (as typing would) and
- * calls onChange. Does nothing when the serialized HTML equals the current value.
+ * Writes the serialized blocks into the textarea when they changed, then fires `input` and `change` so
+ * frameworks listening on the field notice, and calls `onChange`.
  *
- * @param {HTMLTextAreaElement}    textarea   The form field holding the serialized block HTML.
- * @param {Object[]}               blocks     The editor's current blocks.
- * @param {function(string): void} [onChange] The onChange option of init().
+ * @param {HTMLTextAreaElement}         textarea The form field.
+ * @param {Array<Object>}               blocks   Current editor blocks.
+ * @param {function(string): void|null} onChange The `onChange` option.
+ * @return {string} The serialized HTML.
  */
-export function writeBlocks( textarea, blocks, onChange ) {
-	const html = serializeBlocks( blocks );
-
+export function writeBlocks( textarea, blocks, onChange = null ) {
+	const html = serialize( blocks );
 	if ( html === textarea.value ) {
-		return;
+		return html;
 	}
 
 	textarea.value = html;
 	textarea.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
-
+	textarea.dispatchEvent( new window.Event( 'change', { bubbles: true } ) );
 	if ( onChange ) {
 		onChange( html );
 	}
+
+	return html;
 }
 
-// An editor holding only the untouched default block (the empty paragraph shown in a new editor) saves as an empty
-// string, so a host's "required" check still sees an empty field.
-function serializeBlocks( blocks ) {
-	if ( blocks.length === 1 && isUnmodifiedDefaultBlock( blocks[ 0 ] ) ) {
-		return '';
-	}
+/**
+ * Hides the textarea while the editor is mounted. It stays in the form, so its value is still submitted.
+ *
+ * @param {HTMLTextAreaElement} textarea The form field.
+ * @return {function(): void} Restores the textarea as it was.
+ */
+export function hideTextarea( textarea ) {
+	const wasHidden = textarea.hidden;
+	textarea.hidden = true;
 
-	return serialize( blocks );
+	return () => {
+		textarea.hidden = wasHidden;
+	};
 }

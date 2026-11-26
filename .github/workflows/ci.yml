@@ -1,4 +1,4 @@
-# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint and build, and Composer files.
+# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint, unit tests and build, and Composer files.
 # - locked:  composer.lock as committed (resolved for PHP 8.2 via config.platform.php), on every version
 # - lowest:  the lowest versions our constraints allow, on the lowest PHP
 # - highest: the newest versions, resolved for the newest PHP, so new releases break here before users see them
@@ -103,9 +103,9 @@ jobs:
       - name: php-cs-fixer
         run: vendor/bin/php-cs-fixer fix --dry-run --diff
 
-  # ESLint + stylelint, then the production build; bundle sizes go to the job summary (budget check: plan 3.11)
+  # ESLint + stylelint, Jest unit tests, then the production build; bundle sizes go to the job summary (budget check: plan 3.11)
   editor:
-    name: Editor lint and build
+    name: Editor lint, test and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -120,6 +120,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build
         run: npm run build
