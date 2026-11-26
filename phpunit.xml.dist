@@ -16,11 +16,15 @@
         <testsuite name="laravel">
             <directory>packages/laravel/tests</directory>
         </testsuite>
+        <testsuite name="symfony">
+            <directory>packages/symfony/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>packages/core/src</directory>
             <directory>packages/laravel/src</directory>
+            <directory>packages/symfony/src</directory>
         </include>
     </source>
 </phpunit>

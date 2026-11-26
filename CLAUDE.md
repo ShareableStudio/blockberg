@@ -12,9 +12,10 @@ open-source project, developed in public on GitHub.
 
 ## Repository layout
 
-Monorepo. Each folder under `packages/` is one publishable package. **Skeleton only:** each package has its
-`composer.json` / `package.json` and empty `src/` and `tests/`; the files listed below are the plan. Update this
-section as they land.
+Monorepo. Each folder under `packages/` is one publishable package. **Status:** `core`, `editor` and the
+`laravel` and `symfony` adapters are implemented with tests, each with its example app; `yii3` is still an empty
+skeleton (`composer.json` + empty `src/`/`tests/`), so its files listed below are the plan. Update this section
+as they land.
 
 ```
 packages/
@@ -25,6 +26,7 @@ packages/
   laravel/   blockberg/laravel   (Composer)  Laravel adapter
 examples/    one demo app per framework
 docs/
+tools/wp-parity/  throwaway WordPress in Docker; captures real WP layout output as core test fixtures
 docker/php/  PHP dev image (compose.yaml at the root)
 ```
 
@@ -49,20 +51,23 @@ dist/           blockberg.js, blockberg.css, frontend.css
 
 ```
 src/
-  Parser/       BlockParser, Block (value object)
+  Parser/       BlockParser, BlockSerializer, Block (value object)
   Registry/     BlockRegistry, BlockTypeInterface
   Renderer/     Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
                 SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
+  Exception/    one exception class per failure kind (block, block type, media, storage, validation)
   Blockberg.php facade: parse(), render()
 tests/
 ```
 
 ### Adapters
 
-- `symfony`: `BlockbergBundle`, `config/` (services, routes), `Form/BlockbergType` (form type),
-  `Twig/BlockbergExtension` (`blockberg_render` filter), `Controller/MediaController`, `Storage/SymfonyMediaStorage`,
-  built editor assets in `public/` (installed by `assets:install`)
+- `symfony`: `BlockbergBundle` (config tree), `config/` (services, routes imported by the app),
+  `Form/BlockbergType` (form type) + `templates/form/blockberg_theme.html.twig`, `Twig/BlockbergExtension`
+  (`blockberg_render` filter, runtimes `ContentRenderer` and `Twig/EditorAssetsRuntime`),
+  `Controller/MediaController`, `Storage/SymfonyMediaStorage`, `Sanitizer/HtmlSanitizerSanitizer`, built editor
+  assets in `public/` (git-ignored, installed by `assets:install`)
 - `yii3`: `config/` (di, routes, params), `Widget/BlockbergInput`, `Asset/BlockbergAsset`,
   `Action/MediaUploadAction`
 - `laravel`: `BlockbergServiceProvider`, `config/blockberg.php`, `routes/blockberg.php` (web group: session + CSRF), Blade component `editor`,
@@ -109,6 +114,8 @@ make editor-build                   # wp-scripts build → packages/editor/dist/
 make npm run dev                    # wp-scripts watch mode
 make npm run lint                   # ESLint + stylelint (@wordpress/scripts configs)
 make shell                          # sh in the PHP container
+make php <script>                   # run a PHP script in the container
+make clear                          # remove containers and cache volumes
 ```
 
 Make treats `-x` flags as its own, so commands with flags run through compose directly:
@@ -164,6 +171,7 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
 
 | Command | Use it to |
 |---------|-----------|
+| `/plan <task>` | Research every place to change, write a commit table + checklist (`runtime/plans/`), work through it, then `/review` and fix until done |
 | `/review [files \| git range]` | Review code against the rules; severity-tagged report |
 | `/refactor [files] [review report]` | Refactor strictly without behaviour change, optionally applying a `/review` report |
 | `/commit [description]` | Commit staged changes as `[Area] Feature \| What changed` |

@@ -29,6 +29,10 @@ Content is stored as serialized block HTML — the same `<!-- wp:name {"attrs"} 
 WordPress uses — in a normal text column. `core`'s parser and the editor's serializer must round-trip it
 unchanged: content saved by Blockberg opens in WordPress and vice versa.
 
+"Unchanged" means byte-identical with LF line endings. Browsers submit textarea values with CRLF and the
+frameworks normalize them back to LF (Symfony's `TextareaType` always does), as WordPress does when saving;
+the editor serializes with LF. Adapters keep everything else as submitted: no trimming, no other rewriting.
+
 ## Dynamic blocks
 
 Blocks WordPress renders in PHP (latest posts, query loop …) don't work unless `core` has a

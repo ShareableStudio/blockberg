@@ -13,9 +13,16 @@
     },
     "require-dev": {
         "blockberg/laravel": "@dev",
+        "blockberg/symfony": "@dev",
         "friendsofphp/php-cs-fixer": "^3.95",
         "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^11.5",
+        "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
+        "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/html-sanitizer": "^6.4 || ^7.4 || ^8.0",
+        "symfony/security-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.0",
+        "symfony/yaml": "^6.4 || ^7.4 || ^8.0"
     },
     "repositories": [
         {
@@ -29,7 +36,8 @@
     "autoload-dev": {
         "psr-4": {
             "Blockberg\\Core\\Tests\\": "packages/core/tests/",
-            "Blockberg\\Laravel\\Tests\\": "packages/laravel/tests/"
+            "Blockberg\\Laravel\\Tests\\": "packages/laravel/tests/",
+            "Blockberg\\Symfony\\Tests\\": "packages/symfony/tests/"
         }
     },
     "minimum-stability": "dev",

@@ -25,6 +25,7 @@ export COMPOSE_PROJECT_NAME=blockberg
 PHP := docker compose run --rm php
 NODE := docker compose run --rm node
 LARAVEL_EXAMPLE := docker compose run --rm -w /app/examples/laravel php
+SYMFONY_EXAMPLE := docker compose run --rm -w /app/examples/symfony php
 
 #
 # Environment
@@ -93,6 +94,11 @@ laravel-assets: ## Copy packages/editor/dist into packages/laravel/dist (run mak
 	mkdir -p packages/laravel/dist && cp -R packages/editor/dist/. packages/laravel/dist/
 endif
 
+ifeq ($(PRIMARY_GOAL),symfony-assets)
+symfony-assets: ## Copy packages/editor/dist into packages/symfony/public (run make editor-build first).
+	mkdir -p packages/symfony/public && cp -R packages/editor/dist/. packages/symfony/public/
+endif
+
 ifeq ($(PRIMARY_GOAL),laravel-example-setup)
 laravel-example-setup: ## Install the Laravel example app (run make editor-build first).
 	mkdir -p packages/laravel/dist && cp -R packages/editor/dist/. packages/laravel/dist/
@@ -104,6 +110,18 @@ endif
 ifeq ($(PRIMARY_GOAL),laravel-example)
 laravel-example: ## Serve the Laravel example on http://localhost:8099 (demo@example.test / demo).
 	docker compose up laravel-example
+endif
+
+ifeq ($(PRIMARY_GOAL),symfony-example-setup)
+symfony-example-setup: ## Install the Symfony example app (run make editor-build first).
+	mkdir -p packages/symfony/public && cp -R packages/editor/dist/. packages/symfony/public/
+	$(SYMFONY_EXAMPLE) composer install
+	$(SYMFONY_EXAMPLE) sh -c "php bin/console doctrine:schema:update --force && php bin/console assets:install public"
+endif
+
+ifeq ($(PRIMARY_GOAL),symfony-example)
+symfony-example: ## Serve the Symfony example on http://localhost:8100 (demo@example.test / demo).
+	docker compose up symfony-example
 endif
 
 ifeq ($(PRIMARY_GOAL),demo)

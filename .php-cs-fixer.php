@@ -17,11 +17,12 @@ use PhpCsFixer\Finder;
 // style; the generated skeleton files keep the framework's own style and are left out.
 $finder = Finder::create()
     ->in([__DIR__ . '/packages', __DIR__ . '/examples'])
-    ->exclude(['vendor', 'node_modules', 'dist'])
+    ->exclude(['vendor', 'node_modules', 'dist', 'var'])
     ->notPath([
         '#^[^/]+/(bootstrap|config|public|routes|storage|tests|database/factories)/#',
         '#^[^/]+/app/(Providers/|Models/User\.php|Http/Controllers/Controller\.php)#',
         '#^[^/]+/database/migrations/0001_01_01_#',
+        '#^[^/]+/src/Kernel\.php$#',
     ])
     ->notName('*.blade.php')
     ->append([__FILE__]);

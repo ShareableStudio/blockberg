@@ -44,3 +44,17 @@ services:
     environment:
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       COMPOSER_CACHE_DIR: /app/runtime/cache/composer
+
+  # The Symfony example app (make symfony-example-setup, then make symfony-example): http://localhost:8100
+  symfony-example:
+    build: docker/php
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app/examples/symfony
+    command: php -S 0.0.0.0:8000 -t public
+    ports:
+      - "127.0.0.1:8100:8000"
+    volumes:
+      - .:/app
+    environment:
+      XDEBUG_MODE: ${XDEBUG_MODE:-off}
+      COMPOSER_CACHE_DIR: /app/runtime/cache/composer
