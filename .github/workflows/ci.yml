@@ -1,10 +1,4 @@
-# This file is part of Blockberg.
-#
-# @copyright 2026 Shareable.Studio
-# @author    Yang <yang@shareable.studio>
-# @license   MIT (see LICENSE)
-
-# PHPUnit on every supported PHP version (8.2-8.6).
+# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint and build, and Composer files.
 # - locked:  composer.lock as committed (resolved for PHP 8.2 via config.platform.php), on every version
 # - lowest:  the lowest versions our constraints allow, on the lowest PHP
 # - highest: the newest versions, resolved for the newest PHP, so new releases break here before users see them
@@ -73,3 +67,114 @@ jobs:
 
       - name: PHPUnit
         run: vendor/bin/phpunit
+
+  # PSR-12 + strict types (.php-cs-fixer.php); fails on any file the fixer would change
+  style:
+    name: PHP code style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-style-${{ hashFiles('**/composer.json', 'composer.lock') }}
+          restore-keys: composer-style-
+
+      - uses: actions/cache@v6
+        with:
+          path: runtime/cache
+          key: php-cs-fixer-${{ hashFiles('.php-cs-fixer.php', 'composer.lock') }}-${{ github.sha }}
+          restore-keys: php-cs-fixer-${{ hashFiles('.php-cs-fixer.php', 'composer.lock') }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: php-cs-fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+  # ESLint + stylelint, then the production build; bundle sizes go to the job summary (budget check: plan 3.11)
+  editor:
+    name: Editor lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Bundle size
+        run: |
+          {
+            echo '### Editor bundle'
+            echo
+            echo '| File | Raw | Gzip |'
+            echo '|------|----:|-----:|'
+            for file in packages/editor/dist/*.js packages/editor/dist/*.css; do
+              echo "| $(basename "$file") | $(wc -c < "$file") B | $(gzip -9 -c "$file" | wc -c) B |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # composer.json schema (and root lock freshness), and the one supported PHP range in every package
+  composer:
+    name: Composer files
+    runs-on: ubuntu-latest
+    env:
+      PHP_RANGE: '>=8.2 <8.7'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      # --strict also fails on warnings; "blockberg/core": "@dev" always warns until the shared version
+      # constraint replaces it (plan decision D4), so those files are validated without --strict for now
+      - name: composer validate
+        run: |
+          for file in composer.json packages/*/composer.json; do
+            dir=$(dirname "$file")
+            if [ "$(jq -r '.require["blockberg/core"] // empty' "$file")" = '@dev' ]; then
+              echo "::group::$file"
+              composer validate --no-check-publish --working-dir="$dir"
+            else
+              echo "::group::$file (strict)"
+              composer validate --strict --no-check-publish --working-dir="$dir"
+            fi
+            echo '::endgroup::'
+          done
+
+      - name: Supported PHP range
+        run: |
+          status=0
+          for file in composer.json packages/*/composer.json; do
+            range=$(jq -r '.require.php // "(missing)"' "$file")
+            if [ "$range" != "$PHP_RANGE" ]; then
+              echo "::error file=$file::require.php is '$range', expected '$PHP_RANGE'"
+              status=1
+            fi
+          done
+          exit "$status"

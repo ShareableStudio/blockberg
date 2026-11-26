@@ -138,7 +138,10 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
   `.claude/agents/test-generator.md`)
 - JS: no test setup yet — ask before adding one
 - CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.2–8.6 with the locked
-  dependencies, plus lowest dependencies on 8.2 and highest on 8.6. Style and editor jobs: TODO (plan M1.2, M1.3)
+  dependencies, plus lowest dependencies on 8.2 and highest on 8.6; `style` (php-cs-fixer dry run); `editor`
+  (npm lint + build, bundle sizes in the job summary); `composer` (`composer validate`, and every package's
+  `require.php` must be `>=8.2 <8.7`). Adapter jobs per framework version: TODO (plan M1.5, with each adapter)
+- Line endings: `.gitattributes` checks out every text file with LF, also on Windows
 
 ## Publishing
 
