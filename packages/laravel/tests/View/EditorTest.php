@@ -8,6 +8,8 @@ use Blockberg\Laravel\Tests\TestCase;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\ViewException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class EditorTest extends TestCase
 {
@@ -110,6 +112,30 @@ final class EditorTest extends TestCase
         $this->assertSame(['core/paragraph'], $options['blocks']);
     }
 
+    #[DataProvider('nonArrayEditorConfigProvider')]
+    public function testRejectsAnEditorConfigThatIsNotAnArray(mixed $value, string $type): void
+    {
+        config(['blockberg.editor' => $value]);
+
+        // Blade wraps what a component throws while rendering in a ViewException; the message is kept.
+        $this->expectException(ViewException::class);
+        $this->expectExceptionMessage(
+            'Config blockberg.editor must be an array of Blockberg.init() options, got ' . $type . '.',
+        );
+
+        Blade::render('<x-blockberg::editor name="content" />');
+    }
+
+    /**
+     * @return iterable<string, array{mixed, string}>
+     */
+    public static function nonArrayEditorConfigProvider(): iterable
+    {
+        yield 'true' => [true, 'bool'];
+        yield 'string' => ['dark', 'string'];
+        yield 'int' => [1, 'int'];
+    }
+
     public function testOptionsPropOverridesConfigShallowly(): void
     {
         config(['blockberg.editor' => ['locale' => 'fr', 'blocks' => ['core/paragraph'], 'csrf' => ['header' => 'X-A']]]);
@@ -153,6 +179,40 @@ final class EditorTest extends TestCase
 
         $this->assertNotEmpty(csrf_token());
         $this->assertSame(['header' => 'X-CSRF-TOKEN', 'token' => csrf_token()], $options['csrf']);
+    }
+
+    #[DataProvider('stylesheetProvider')]
+    public function testLoadsTheStylesheetForTheDirection(string $locale, mixed $rtl, string $stylesheet): void
+    {
+        $this->app->setLocale($locale);
+        config(['blockberg.rtl' => $rtl]);
+
+        $html = Blade::render('<x-blockberg::editor name="content" />');
+
+        $this->assertStringContainsString('<link rel="stylesheet" href="' . asset('vendor/blockberg/' . $stylesheet) . '">', $html);
+        $this->assertSame(1, substr_count($html, '<link rel="stylesheet"'));
+        $this->assertStringContainsString('<script src="' . asset('vendor/blockberg/blockberg.js') . '"></script>', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed, string}>
+     */
+    public static function stylesheetProvider(): iterable
+    {
+        yield 'right-to-left locale follows the locale' => ['he', null, 'blockberg-rtl.css'];
+        yield 'left-to-right locale follows the locale' => ['en', null, 'blockberg.css'];
+        yield 'true forces right to left' => ['en', true, 'blockberg-rtl.css'];
+        yield 'false forces left to right' => ['ar', false, 'blockberg.css'];
+    }
+
+    public function testRejectsAnRtlConfigThatIsNotABooleanOrNull(): void
+    {
+        config(['blockberg.rtl' => 'yes']);
+
+        $this->expectException(ViewException::class);
+        $this->expectExceptionMessage('Config blockberg.rtl must be true, false or null, got string.');
+
+        Blade::render('<x-blockberg::editor name="content" />');
     }
 
     public function testAssetTagsArePrintedOnceBeforeTheFirstInitScript(): void

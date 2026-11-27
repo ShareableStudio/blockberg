@@ -30,6 +30,10 @@ return [
     // rendered (the cast's toHtml() and @blockberg). See docs/output-safety.md.
     'sanitizer' => null,
 
+    // Right-to-left stylesheets (blockberg-rtl.css): null follows the app locale (ar, he, fa, ur …),
+    // true or false forces them.
+    'rtl' => null,
+
     // Default options for Blockberg.init() in every <x-blockberg::editor>, e.g. ['blocks' => [...]].
     // The component's own :options override them.
     'editor' => [],

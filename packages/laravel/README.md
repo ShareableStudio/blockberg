@@ -137,6 +137,9 @@ your site. Include it where you show content:
 <link rel="stylesheet" href="{{ asset('vendor/blockberg/frontend.css') }}">
 ```
 
+For a right-to-left language include `frontend-rtl.css` instead. (The editor component picks `blockberg-rtl.css`
+by itself, see `rtl` below.)
+
 What it covers is described in [docs/frontend-css.md](../../docs/frontend-css.md).
 
 ## Media uploads
@@ -178,6 +181,7 @@ To store files elsewhere, bind your own `Blockberg\Core\Media\MediaStorageInterf
 | `max_width` | `10000` | Largest image width in pixels; `null` for no limit |
 | `max_height` | `10000` | Largest image height in pixels; `null` for no limit |
 | `sanitizer` | `null` | Class name (or instance) implementing `Blockberg\Core\Renderer\SanitizerInterface`, applied when content is rendered |
+| `rtl` | `null` | Right-to-left editor stylesheet (`blockberg-rtl.css`): `null` follows `app()->getLocale()` (`ar`, `he`, `fa`, `ur` …), `true` / `false` force it |
 | `editor` | `[]` | Default `Blockberg.init()` options for every editor component, e.g. `['blocks' => [...]]` |
 
 ## Output safety

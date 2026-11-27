@@ -1,5 +1,5 @@
 @once
-<link rel="stylesheet" href="{{ asset('vendor/blockberg/blockberg.css') }}">
+<link rel="stylesheet" href="{{ asset('vendor/blockberg/' . $stylesheet) }}">
 <script src="{{ asset('vendor/blockberg/blockberg.js') }}"></script>
 @endonce
 {{-- The newline after <textarea> is dropped by HTML parsers; it keeps a leading newline of the value. --}}

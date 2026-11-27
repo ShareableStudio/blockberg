@@ -12,8 +12,8 @@
         <label for="title">Title</label>
         <input type="text" name="title" id="title" value="{{ old('title', $post->title) }}" required>
         @error('title')<p class="error">{{ $message }}</p>@enderror
-        <label>Content</label>
-        <x-blockberg::editor name="content" :value="old('content', $post->content ?? '')" />
+        <label for="content">Content</label>
+        <x-blockberg::editor name="content" id="content" :value="old('content', $post->content ?? '')" />
         @error('content')<p class="error">{{ $message }}</p>@enderror
         <button type="submit" class="button">Save</button>
     </form>

@@ -11,6 +11,7 @@ use Blockberg\Core\Media\ValidatedMedia;
 use Blockberg\Laravel\Tests\Fixtures\Png;
 use Blockberg\Laravel\Tests\TestCase;
 use Illuminate\Foundation\Auth\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Exceptions;
@@ -166,12 +167,34 @@ final class MediaControllerTest extends TestCase
         yield 'an array' => [['a', 'b']];
     }
 
-    public function testRejectsAnInvalidUpload(): void
+    #[DataProvider('tooLargeErrorProvider')]
+    public function testRejectsAnUploadPhpRefusedForItsSize(int $error): void
     {
         $path = $this->tempFile(Png::bytes());
 
         $response = $this->actingAs(new User())->postJson('/blockberg/media', [
-            'file' => new UploadedFile($path, 'photo.png', 'image/png', \UPLOAD_ERR_INI_SIZE, true),
+            'file' => new UploadedFile($path, 'big.png', 'image/png', $error, true),
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertExactJson(['error' => 'The file big.png is larger than the server accepts. Upload a smaller file.']);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function tooLargeErrorProvider(): iterable
+    {
+        yield 'upload_max_filesize' => [\UPLOAD_ERR_INI_SIZE];
+        yield 'MAX_FILE_SIZE' => [\UPLOAD_ERR_FORM_SIZE];
+    }
+
+    public function testRejectsAnotherFailedUploadAsNoFile(): void
+    {
+        $path = $this->tempFile(Png::bytes());
+
+        $response = $this->actingAs(new User())->postJson('/blockberg/media', [
+            'file' => new UploadedFile($path, 'photo.png', 'image/png', \UPLOAD_ERR_PARTIAL, true),
         ]);
 
         $response->assertStatus(422);
@@ -191,7 +214,7 @@ final class MediaControllerTest extends TestCase
         $response = $this->actingAs(new User())->postJson('/blockberg/media', ['file' => $this->upload()]);
 
         $response->assertStatus(500);
-        $response->assertExactJson(['error' => 'The file could not be stored.']);
+        $response->assertExactJson(['error' => 'The file could not be stored. Try again later, or ask the site administrator.']);
         Exceptions::assertReported(MediaStorageException::class);
     }
 
@@ -199,6 +222,11 @@ final class MediaControllerTest extends TestCase
     {
         // Laravel skips the CSRF check while running unit tests; this subclass checks like production.
         $this->app->bind(ValidateCsrfToken::class, CheckingCsrfToken::class);
+
+        // Laravel 13 moved the check into PreventRequestForgery, which the "web" group uses directly.
+        if (class_exists(PreventRequestForgery::class)) {
+            $this->app->bind(PreventRequestForgery::class, CheckingCsrfToken::class);
+        }
     }
 
     private function upload(): UploadedFile

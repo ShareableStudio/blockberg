@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Laravel\View\Components;
 
+use Blockberg\Core\Asset\TextDirection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Component;
@@ -34,7 +35,25 @@ final class Editor extends Component
 
     public function render(): View
     {
-        return $this->view('blockberg::components.editor', ['initOptions' => $this->initOptions()]);
+        $rtl = TextDirection::resolve(self::rtlConfig(), app()->getLocale());
+
+        return $this->view('blockberg::components.editor', [
+            'initOptions' => $this->initOptions(),
+            'stylesheet' => $rtl ? 'blockberg-rtl.css' : 'blockberg.css',
+        ]);
+    }
+
+    private static function rtlConfig(): ?bool
+    {
+        $rtl = config('blockberg.rtl');
+        if ($rtl !== null && !is_bool($rtl)) {
+            throw new \InvalidArgumentException(sprintf(
+                'Config blockberg.rtl must be true, false or null, got %s.',
+                get_debug_type($rtl),
+            ));
+        }
+
+        return $rtl;
     }
 
     /**
@@ -52,7 +71,15 @@ final class Editor extends Component
             $defaults = ['uploadUrl' => route('blockberg.media')] + $defaults;
         }
 
-        return array_merge($defaults, (array) config('blockberg.editor', []), $this->options);
+        $editor = config('blockberg.editor', []);
+        if (!is_array($editor)) {
+            throw new \InvalidArgumentException(sprintf(
+                'Config blockberg.editor must be an array of Blockberg.init() options, got %s.',
+                get_debug_type($editor),
+            ));
+        }
+
+        return array_merge($defaults, $editor, $this->options);
     }
 
     /**
