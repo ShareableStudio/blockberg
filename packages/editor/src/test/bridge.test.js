@@ -1,5 +1,11 @@
-/* global describe, it, expect, jest, beforeAll, beforeEach, afterEach */
-import { hideTextarea, readBlocks, writeBlocks, writeValue } from '../bridge';
+/* global describe, it, expect, jest, beforeAll, beforeEach, afterEach, MouseEvent */
+import {
+	hideTextarea,
+	linkLabels,
+	readBlocks,
+	writeBlocks,
+	writeValue,
+} from '../bridge';
 import { registerBlocks } from '../blocks';
 
 const PARAGRAPH =
@@ -285,6 +291,146 @@ describe( 'bridge', () => {
 			restore();
 
 			expect( textarea.hidden ).toBe( true );
+		} );
+	} );
+
+	describe( 'linkLabels', () => {
+		const setup = ( { labelFor = [], wrap = false } = {} ) => {
+			const textarea = createTextarea();
+			textarea.id = 'content';
+			const labels = labelFor.map( ( text ) => {
+				const label = document.createElement( 'label' );
+				label.htmlFor = 'content';
+				label.textContent = text;
+				document.body.appendChild( label );
+				return label;
+			} );
+			if ( wrap ) {
+				const label = document.createElement( 'label' );
+				label.textContent = 'Wrapping';
+				document.body.appendChild( label );
+				label.appendChild( textarea );
+				labels.push( label );
+			}
+			const container = document.createElement( 'div' );
+			document.body.appendChild( container );
+			return { textarea, labels, container };
+		};
+
+		const click = ( element ) => {
+			const event = new MouseEvent( 'click', {
+				bubbles: true,
+				cancelable: true,
+			} );
+			element.dispatchEvent( event );
+			return event;
+		};
+
+		it( 'focuses the first contenteditable on a label click and prevents the default', () => {
+			const { textarea, labels, container } = setup( {
+				labelFor: [ 'Content' ],
+			} );
+			container.innerHTML =
+				'<div contenteditable="true" tabindex="0" id="a"></div><div contenteditable="true" tabindex="0" id="b"></div>';
+			linkLabels( textarea, container );
+
+			const event = click( labels[ 0 ] );
+
+			expect( event.defaultPrevented ).toBe( true );
+			expect( document.activeElement.id ).toBe( 'a' );
+		} );
+
+		it( 'falls back to the default block appender', () => {
+			const { textarea, labels, container } = setup( {
+				labelFor: [ 'Content' ],
+			} );
+			container.innerHTML =
+				'<div class="block-editor-default-block-appender__content" tabindex="0" id="appender"></div>';
+			linkLabels( textarea, container );
+
+			click( labels[ 0 ] );
+
+			expect( document.activeElement.id ).toBe( 'appender' );
+		} );
+
+		it( 'does nothing when there is nothing to focus', () => {
+			const { textarea, labels, container } = setup( {
+				labelFor: [ 'Content' ],
+			} );
+			linkLabels( textarea, container );
+
+			expect( () => click( labels[ 0 ] ) ).not.toThrow();
+			expect( document.activeElement ).toBe( document.body );
+		} );
+
+		it( 'works with a label that wraps the textarea', () => {
+			const { textarea, labels, container } = setup( { wrap: true } );
+			container.innerHTML =
+				'<div contenteditable="true" tabindex="0" id="a"></div>';
+			linkLabels( textarea, container );
+
+			const event = click( labels[ 0 ] );
+
+			expect( event.defaultPrevented ).toBe( true );
+			expect( document.activeElement.id ).toBe( 'a' );
+		} );
+
+		it( 'names the container group from the label text', () => {
+			const { textarea, container } = setup( {
+				labelFor: [ 'Content' ],
+			} );
+
+			linkLabels( textarea, container );
+
+			expect( container.getAttribute( 'role' ) ).toBe( 'group' );
+			expect( container.getAttribute( 'aria-label' ) ).toBe( 'Content' );
+		} );
+
+		it( 'joins several labels and ignores empty ones', () => {
+			const { textarea, container } = setup( {
+				labelFor: [ ' Body ', '   ', 'Required' ],
+			} );
+
+			linkLabels( textarea, container );
+
+			expect( container.getAttribute( 'aria-label' ) ).toBe(
+				'Body Required'
+			);
+		} );
+
+		it( 'sets no role or aria-label without a label', () => {
+			const { textarea, container } = setup();
+
+			linkLabels( textarea, container );
+
+			expect( container.hasAttribute( 'role' ) ).toBe( false );
+			expect( container.hasAttribute( 'aria-label' ) ).toBe( false );
+		} );
+
+		it( 'sets no role or aria-label when all labels are empty', () => {
+			const { textarea, container } = setup( { labelFor: [ '  ' ] } );
+
+			linkLabels( textarea, container );
+
+			expect( container.hasAttribute( 'role' ) ).toBe( false );
+			expect( container.hasAttribute( 'aria-label' ) ).toBe( false );
+		} );
+
+		it( 'cleanup removes the listener, role and aria-label', () => {
+			const { textarea, labels, container } = setup( {
+				labelFor: [ 'Content' ],
+			} );
+			container.innerHTML =
+				'<div contenteditable="true" tabindex="0" id="a"></div>';
+			const cleanup = linkLabels( textarea, container );
+
+			cleanup();
+			const event = click( labels[ 0 ] );
+
+			expect( event.defaultPrevented ).toBe( false );
+			expect( document.activeElement ).toBe( document.body );
+			expect( container.hasAttribute( 'role' ) ).toBe( false );
+			expect( container.hasAttribute( 'aria-label' ) ).toBe( false );
 		} );
 	} );
 

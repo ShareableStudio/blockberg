@@ -66,3 +66,45 @@ export function hideTextarea( textarea ) {
 		textarea.hidden = wasHidden;
 	};
 }
+
+/**
+ * Makes the field's labels point at the editor: a click on a `<label for>` of the hidden textarea focuses the
+ * editor instead (the first editable block, or the empty-content appender), and the editor region is named
+ * after the label for assistive technology.
+ *
+ * @param {HTMLTextAreaElement} textarea  The form field.
+ * @param {HTMLElement}         container The editor's root element.
+ * @return {function(): void} Removes the listeners and the name.
+ */
+export function linkLabels( textarea, container ) {
+	const labels = Array.from( textarea.labels ?? [] );
+	const onClick = ( event ) => {
+		event.preventDefault();
+		const target =
+			container.querySelector( '[contenteditable="true"]' ) ??
+			container.querySelector(
+				'.block-editor-default-block-appender__content'
+			);
+		if ( target ) {
+			target.focus();
+		}
+	};
+	labels.forEach( ( label ) => label.addEventListener( 'click', onClick ) );
+
+	const name = labels
+		.map( ( label ) => label.textContent.trim() )
+		.filter( Boolean )
+		.join( ' ' );
+	if ( name !== '' ) {
+		container.setAttribute( 'role', 'group' );
+		container.setAttribute( 'aria-label', name );
+	}
+
+	return () => {
+		labels.forEach( ( label ) =>
+			label.removeEventListener( 'click', onClick )
+		);
+		container.removeAttribute( 'role' );
+		container.removeAttribute( 'aria-label' );
+	};
+}

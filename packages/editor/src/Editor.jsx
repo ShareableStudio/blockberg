@@ -191,9 +191,36 @@ export default function Editor( {
 
 	// maxUploadSize and allowedMimeTypes are checked in media.js, so the block editor's own settings for
 	// them (a WordPress-style extension map) stay unset.
+	// While an upload runs, the image block has no URL yet: a submit then would save it without its image.
+	// The form's submit is cancelled with a notice until every upload has finished.
+	const uploading = useRef( 0 );
+	const onBusy = useCallback( ( change ) => {
+		uploading.current += change;
+	}, [] );
+	useEffect( () => {
+		const form = textarea.form;
+		if ( ! form ) {
+			return undefined;
+		}
+		const onSubmit = ( event ) => {
+			if ( uploading.current > 0 ) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				addNotice(
+					__(
+						'An image is still uploading. Save again when it has finished.'
+					)
+				);
+			}
+		};
+		form.addEventListener( 'submit', onSubmit, true );
+		return () => form.removeEventListener( 'submit', onSubmit, true );
+	}, [ textarea, addNotice ] );
+
 	const mediaUpload = useMemo(
-		() => createMediaUpload( { api, options, onNotice: addNotice } ),
-		[ api, options, addNotice ]
+		() =>
+			createMediaUpload( { api, options, onNotice: addNotice, onBusy } ),
+		[ api, options, addNotice, onBusy ]
 	);
 
 	const settings = useMemo(
@@ -205,6 +232,42 @@ export default function Editor( {
 		} ),
 		[ allowedBlockTypes, options.placeholder, mediaUpload ]
 	);
+
+	// Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, through Blockberg's history (the same steps as the
+	// toolbar). Captured on this editor's root, so other editors on the page and the host page are untouched,
+	// and the browser's own contenteditable undo never runs (it would bypass the history).
+	const toolbarRef = useRef( null );
+	const historyRef = useRef( {} );
+	historyRef.current = { undo, redo, hasUndo, hasRedo };
+	useEffect( () => {
+		const root = toolbarRef.current?.closest( '.blockberg' );
+		if ( ! root ) {
+			return undefined;
+		}
+		const onKeyDown = ( event ) => {
+			if ( ! ( event.ctrlKey || event.metaKey ) || event.altKey ) {
+				return;
+			}
+			const key = event.key.toLowerCase();
+			const isUndo = key === 'z' && ! event.shiftKey;
+			const isRedo =
+				( key === 'z' && event.shiftKey ) ||
+				( key === 'y' && event.ctrlKey && ! event.shiftKey );
+			if ( ! isUndo && ! isRedo ) {
+				return;
+			}
+			event.preventDefault();
+			event.stopPropagation();
+			const current = historyRef.current;
+			if ( isUndo && current.hasUndo ) {
+				current.undo();
+			} else if ( isRedo && current.hasRedo ) {
+				current.redo();
+			}
+		};
+		root.addEventListener( 'keydown', onKeyDown, true );
+		return () => root.removeEventListener( 'keydown', onKeyDown, true );
+	}, [] );
 
 	return (
 		<SlotFillProvider>
@@ -228,7 +291,7 @@ export default function Editor( {
 						) ) }
 					</div>
 				) }
-				<div className="blockberg__toolbar">
+				<div className="blockberg__toolbar" ref={ toolbarRef }>
 					<Inserter
 						rootClientId={ undefined }
 						position="bottom right"

@@ -51,6 +51,17 @@
 	overflow: auto;
 }
 
+// block-editor keeps "Skip to the selected block" off screen (top: -9999em)
+// even when it has focus; WordPress's editor layout brings it back. Without
+// that, a keyboard user's focus disappears for one Tab stop. Show it in place
+// in the sidebar while it is focused (BB-UX-05).
+.blockberg__sidebar .block-editor-skip-to-selected-block:focus {
+	position: relative;
+	top: auto;
+	display: block;
+	width: 100%;
+}
+
 @media (max-width: 782px) {
 
 	.blockberg__body {

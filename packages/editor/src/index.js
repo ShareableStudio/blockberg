@@ -3,7 +3,7 @@ import { createRoot } from '@wordpress/element';
 
 import { createApi } from './api';
 import { allowedBlockTypes, registerBlocks } from './blocks';
-import { hideTextarea, readBlocks } from './bridge';
+import { hideTextarea, linkLabels, readBlocks } from './bridge';
 import Editor from './Editor';
 import { loadTranslations } from './i18n';
 import { resolveOptions } from './options';
@@ -41,6 +41,7 @@ export function init( textarea, options = {} ) {
 	}
 	textarea.after( container );
 	const restoreTextarea = hideTextarea( textarea );
+	const unlinkLabels = linkLabels( textarea, container );
 
 	const root = createRoot( container );
 	root.render(
@@ -56,6 +57,7 @@ export function init( textarea, options = {} ) {
 	return {
 		destroy() {
 			root.unmount();
+			unlinkLabels();
 			container.remove();
 			restoreTextarea();
 		},

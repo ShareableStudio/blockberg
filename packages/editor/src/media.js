@@ -64,7 +64,9 @@ export function checkFile( file, options, allowedTypes = null ) {
 	if ( options.maxUploadSize !== null && file.size > options.maxUploadSize ) {
 		return sprintf(
 			/* translators: 1: file name, 2: largest allowed size, e.g. "2 MB". */
-			__( '%1$s is larger than the maximum upload size of %2$s.' ),
+			__(
+				'%1$s is larger than the maximum upload size of %2$s. Choose a smaller file.'
+			),
 			file.name,
 			formatSize( options.maxUploadSize )
 		);
@@ -74,9 +76,10 @@ export function checkFile( file, options, allowedTypes = null ) {
 		! options.allowedMimeTypes.includes( file.type )
 	) {
 		return sprintf(
-			/* translators: %s: file name. */
-			__( '%s: this file type is not allowed.' ),
-			file.name
+			/* translators: 1: file name, 2: comma-separated MIME types, e.g. "image/png, image/jpeg". */
+			__( '%1$s: this file type is not allowed. Allowed types: %2$s.' ),
+			file.name,
+			options.allowedMimeTypes.join( ', ' )
 		);
 	}
 	if (
@@ -89,7 +92,9 @@ export function checkFile( file, options, allowedTypes = null ) {
 	) {
 		return sprintf(
 			/* translators: %s: file name. */
-			__( '%s: this block does not accept this file type.' ),
+			__(
+				'%s: this block does not accept this file type. Choose another file.'
+			),
 			file.name
 		);
 	}
@@ -101,9 +106,10 @@ export function checkFile( file, options, allowedTypes = null ) {
  * @param {Object}                 deps.api      api.js wrapper (`request`).
  * @param {Object}                 deps.options  Resolved init() options.
  * @param {function(string): void} deps.onNotice Shows an error in the editor's notice area.
+ * @param {function(number): void} [deps.onBusy] Called with +1 when a file starts uploading and -1 when it ends.
  * @return {function(Object): Promise<void>|undefined} The `mediaUpload` setting, or undefined without `uploadUrl`.
  */
-export function createMediaUpload( { api, options, onNotice } ) {
+export function createMediaUpload( { api, options, onNotice, onBusy = null } ) {
 	if ( options.uploadUrl === null ) {
 		return undefined;
 	}
@@ -131,6 +137,7 @@ export function createMediaUpload( { api, options, onNotice } ) {
 
 			const body = new window.FormData();
 			body.append( 'file', file, file.name );
+			onBusy?.( 1 );
 			try {
 				const item = await api.request( options.uploadUrl, {
 					method: 'POST',
@@ -147,6 +154,8 @@ export function createMediaUpload( { api, options, onNotice } ) {
 						error.message
 					)
 				);
+			} finally {
+				onBusy?.( -1 );
 			}
 		}
 	};

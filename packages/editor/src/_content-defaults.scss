@@ -65,6 +65,17 @@ $blockberg-font-sizes: (
 		padding: var(--wp--style--block-background-padding, 1.25em 2.375em);
 	}
 
+	// List markers, as browsers and themes show them. A host reset such as
+	// Tailwind's preflight (ul, ol { list-style: none }) would otherwise remove
+	// them from the content (BB-UI-02).
+	ul.wp-block-list {
+		list-style-type: disc;
+	}
+
+	ol.wp-block-list {
+		list-style-type: decimal;
+	}
+
 	// Buttons: WordPress leaves their colours to the theme.
 	.wp-element-button,
 	.wp-block-button__link {

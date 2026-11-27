@@ -24,6 +24,15 @@ and never call it directly.
 
 `window.Blockberg.init( textarea, options )` is the only public entry point.
 
+### Behaviour inside the host page
+
+- **The field's label**: a `<label for>` of the textarea focuses the editor, and names the editor region
+- **Saving during an upload**: while an image is uploading, a submit of the textarea's form is cancelled (also for
+  the form's other `submit` listeners) and the editor shows "An image is still uploading. Save again when it has
+  finished." Submit again once the upload is done. A `form.submit()` call bypasses submit events and is not held
+- **Undo and redo**: Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, while the focus is inside the editor
+  (the same steps as the toolbar buttons). The page's other fields keep the browser's own undo
+
 ## Options
 
 Every option is optional. A wrong type throws a `TypeError` naming the option; an unknown option only logs a

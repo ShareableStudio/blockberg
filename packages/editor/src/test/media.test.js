@@ -128,8 +128,9 @@ describe( 'checkFile', () => {
 			{ ...OPTIONS, maxUploadSize: 5 * MB }
 		);
 
-		expect( message ).toContain( 'big.png' );
-		expect( message ).toContain( '5 MB' );
+		expect( message ).toBe(
+			'big.png is larger than the maximum upload size of 5 MB. Choose a smaller file.'
+		);
 	} );
 
 	it( 'passes a file exactly at the limit', () => {
@@ -168,6 +169,17 @@ describe( 'checkFile', () => {
 		expect( message ).toContain( 'a.gif' );
 	} );
 
+	it( 'lists the allowed types in the type message', () => {
+		const message = checkFile( createFile( 'a.gif', 'image/gif' ), {
+			...OPTIONS,
+			allowedMimeTypes: [ 'image/png', 'image/jpeg' ],
+		} );
+
+		expect( message ).toBe(
+			'a.gif: this file type is not allowed. Allowed types: image/png, image/jpeg.'
+		);
+	} );
+
 	it( 'accepts a type listed in allowedMimeTypes', () => {
 		expect(
 			checkFile( createFile( 'a.png', 'image/png' ), {
@@ -192,7 +204,9 @@ describe( 'checkFile', () => {
 			[ 'image' ]
 		);
 
-		expect( message ).toContain( 'a.pdf' );
+		expect( message ).toBe(
+			'a.pdf: this block does not accept this file type. Choose another file.'
+		);
 	} );
 
 	it( 'matches a full mime type in allowedTypes exactly', () => {
@@ -398,5 +412,110 @@ describe( 'createMediaUpload', () => {
 			} )
 		).resolves.toBeUndefined();
 		expect( onNotice ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
+describe( 'createMediaUpload onBusy', () => {
+	const setup = ( options = OPTIONS ) => {
+		const api = { request: jest.fn() };
+		const onBusy = jest.fn();
+		const mediaUpload = createMediaUpload( {
+			api,
+			options,
+			onNotice: jest.fn(),
+			onBusy,
+		} );
+		return { api, onBusy, mediaUpload };
+	};
+
+	it( 'reports +1 before the request and -1 after a success', async () => {
+		const { api, onBusy, mediaUpload } = setup();
+		const calls = [];
+		onBusy.mockImplementation( ( change ) => calls.push( change ) );
+		api.request.mockImplementation( () => {
+			calls.push( 'request' );
+			return Promise.resolve( RESPONSE );
+		} );
+
+		await mediaUpload( {
+			filesList: [ createFile( 'a.png', 'image/png' ) ],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( calls ).toEqual( [ 1, 'request', -1 ] );
+	} );
+
+	it( 'reports -1 after a failed request', async () => {
+		const { api, onBusy, mediaUpload } = setup();
+		api.request.mockRejectedValue( new Error( 'boom' ) );
+
+		await mediaUpload( {
+			filesList: [ createFile( 'a.png', 'image/png' ) ],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( onBusy.mock.calls ).toEqual( [ [ 1 ], [ -1 ] ] );
+	} );
+
+	it( 'reports -1 when the response is not valid media', async () => {
+		const { api, onBusy, mediaUpload } = setup();
+		api.request.mockResolvedValue( {} );
+
+		await mediaUpload( {
+			filesList: [ createFile( 'a.png', 'image/png' ) ],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( onBusy.mock.calls ).toEqual( [ [ 1 ], [ -1 ] ] );
+	} );
+
+	it( 'reports a pair for each file', async () => {
+		const { api, onBusy, mediaUpload } = setup();
+		api.request
+			.mockResolvedValueOnce( RESPONSE )
+			.mockRejectedValueOnce( new Error( 'boom' ) );
+
+		await mediaUpload( {
+			filesList: [
+				createFile( 'a.png', 'image/png' ),
+				createFile( 'b.png', 'image/png' ),
+			],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( onBusy.mock.calls ).toEqual( [ [ 1 ], [ -1 ], [ 1 ], [ -1 ] ] );
+	} );
+
+	it( 'is not called for a file rejected before the request', async () => {
+		const { api, onBusy, mediaUpload } = setup( {
+			...OPTIONS,
+			maxUploadSize: 10,
+		} );
+
+		await mediaUpload( {
+			filesList: [ createFile( 'big.png', 'image/png', 11 ) ],
+			onFileChange: jest.fn(),
+		} );
+
+		expect( api.request ).not.toHaveBeenCalled();
+		expect( onBusy ).not.toHaveBeenCalled();
+	} );
+
+	it( 'works without onBusy', async () => {
+		const api = { request: jest.fn().mockResolvedValue( RESPONSE ) };
+		const onFileChange = jest.fn();
+		const mediaUpload = createMediaUpload( {
+			api,
+			options: OPTIONS,
+			onNotice: jest.fn(),
+		} );
+
+		await expect(
+			mediaUpload( {
+				filesList: [ createFile( 'a.png', 'image/png' ) ],
+				onFileChange,
+			} )
+		).resolves.toBeUndefined();
+		expect( onFileChange ).toHaveBeenCalledTimes( 1 );
 	} );
 } );
