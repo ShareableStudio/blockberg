@@ -70,6 +70,14 @@ final class BlockbergBundle extends AbstractBundle
                     ->info('Service id of a Blockberg\Core\Renderer\SanitizerInterface applied when content is rendered.')
                     ->defaultNull()
                 ->end()
+                ->scalarNode('rtl')
+                    ->info('Right-to-left editor stylesheet: null follows the request locale (ar, he, fa, ur ...), true or false force it.')
+                    ->defaultNull()
+                    ->validate()
+                        ->ifTrue(static fn (mixed $value): bool => $value !== null && !is_bool($value))
+                        ->thenInvalid('Expected true, false or null, got %s.')
+                    ->end()
+                ->end()
                 ->variableNode('editor')
                     ->info('Default options for Blockberg.init() in every BlockbergType field.')
                     ->defaultValue([])
@@ -101,7 +109,8 @@ final class BlockbergBundle extends AbstractBundle
             ->set('blockberg.media.allowed_mime_types', array_values($config['media']['allowed_mime_types']))
             ->set('blockberg.media.max_width', $config['media']['max_width'])
             ->set('blockberg.media.max_height', $config['media']['max_height'])
-            ->set('blockberg.editor', $config['editor']);
+            ->set('blockberg.editor', $config['editor'])
+            ->set('blockberg.rtl', $config['rtl']);
 
         if ($config['sanitizer'] !== null) {
             $container->services()->get('blockberg.content_renderer')->arg(0, service($config['sanitizer']));

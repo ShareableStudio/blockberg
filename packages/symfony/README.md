@@ -80,7 +80,8 @@ The full list of options is in the editor's README (`@blockberg/editor`).
 
 `blockberg_render` renders the markup with Blockberg's core renderer inside a `<div class="blockberg-content">`
 and is marked HTML-safe. Empty content renders as an empty string. `frontend.css` (and `frontend-rtl.css`) styles
-only `.blockberg-content`, so it does not touch the rest of your page.
+only `.blockberg-content`, so it does not touch the rest of your page. For a right-to-left language link
+`frontend-rtl.css` instead; the form field picks `blockberg-rtl.css` by itself (config `rtl`).
 
 There is no Doctrine type: the content is a plain `text` column, and the filter renders it.
 
@@ -158,6 +159,7 @@ blockberg:
         max_width: 10000               # pixels; null for no limit
         max_height: 10000
     sanitizer: null                    # service id of a SanitizerInterface, see Output safety
+    rtl: null                          # RTL editor stylesheet: null follows the request locale; true/false force it
     editor: {}                         # default Blockberg.init() options for every field
 ```
 

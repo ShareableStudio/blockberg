@@ -1258,10 +1258,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         access?: scalar|Param|null, // Security attribute required to upload; null lets everyone upload. // Default: "IS_AUTHENTICATED"
  *         max_upload_size?: int|Param, // Default: 10485760
  *         allowed_mime_types?: list<scalar|Param|null>,
- *         max_width?: int|Param, // Default: 10000
- *         max_height?: int|Param, // Default: 10000
+ *         max_width?: scalar|Param|null, // In pixels; null means no limit. // Default: 10000
+ *         max_height?: scalar|Param|null, // In pixels; null means no limit. // Default: 10000
  *     },
  *     sanitizer?: scalar|Param|null, // Service id of a Blockberg\Core\Renderer\SanitizerInterface applied when content is rendered. // Default: null
+ *     rtl?: scalar|Param|null, // Right-to-left editor stylesheet: null follows the request locale (ar, he, fa, ur ...), true or false force it. // Default: null
  *     editor?: mixed, // Default options for Blockberg.init() in every BlockbergType field. // Default: []
  * }
  * @psalm-type ConfigType = array{

@@ -158,6 +158,39 @@ final class MediaControllerTest extends WebTestCase
         self::assertSame('No file was uploaded.', $this->json($client)['error']);
     }
 
+    #[DataProvider('tooLargeErrorProvider')]
+    public function testAnswers422WhenPhpRejectedTheUploadForItsSize(int $error): void
+    {
+        $client = $this->openClient();
+
+        $this->upload($client, Png::bytes(), $this->token($client), 'big.png', error: $error);
+
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+        self::assertSame(
+            'The file big.png is larger than the server accepts. Upload a smaller file.',
+            $this->json($client)['error'],
+        );
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function tooLargeErrorProvider(): iterable
+    {
+        yield 'upload_max_filesize' => [UPLOAD_ERR_INI_SIZE];
+        yield 'MAX_FILE_SIZE' => [UPLOAD_ERR_FORM_SIZE];
+    }
+
+    public function testAnswersNoFileUploadedForAnotherUploadError(): void
+    {
+        $client = $this->openClient();
+
+        $this->upload($client, Png::bytes(), $this->token($client), 'photo.png', error: UPLOAD_ERR_PARTIAL);
+
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+        self::assertSame('No file was uploaded.', $this->json($client)['error']);
+    }
+
     public function testAnswers422WithTheValidationMessageForADisallowedType(): void
     {
         $client = $this->openClient();
@@ -212,7 +245,7 @@ final class MediaControllerTest extends WebTestCase
         $this->upload($client, Png::bytes(), $this->token($client));
 
         self::assertSame(500, $client->getResponse()->getStatusCode());
-        self::assertSame('The file could not be stored.', $this->json($client)['error']);
+        self::assertSame('The file could not be stored. Try again later, or ask the site administrator.', $this->json($client)['error']);
         $logger = static::getContainer()->get('logger');
         self::assertInstanceOf(RecordingLogger::class, $logger);
         $errors = array_values(array_filter(
@@ -287,6 +320,7 @@ final class MediaControllerTest extends WebTestCase
         string $name = 'photo.png',
         string $clientMime = 'image/png',
         array $server = [],
+        int $error = UPLOAD_ERR_OK,
     ): void {
         $path = (string) tempnam(sys_get_temp_dir(), 'bbg');
         file_put_contents($path, $bytes);
@@ -296,7 +330,7 @@ final class MediaControllerTest extends WebTestCase
             'POST',
             '/blockberg/media',
             [],
-            ['file' => new UploadedFile($path, $name, $clientMime, null, true)],
+            ['file' => new UploadedFile($path, $name, $clientMime, $error, true)],
             ($token === null ? [] : ['HTTP_X_CSRF_TOKEN' => $token]) + $server,
         );
     }

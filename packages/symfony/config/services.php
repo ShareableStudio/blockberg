@@ -37,7 +37,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('twig.extension');
 
     $services->set('blockberg.twig.editor_assets_runtime', EditorAssetsRuntime::class)
-        ->args([service('assets.packages')->nullOnInvalid()])
+        ->args([
+            service('assets.packages')->nullOnInvalid(),
+            param('blockberg.rtl'),
+            service('request_stack')->nullOnInvalid(),
+        ])
         ->tag('twig.runtime')
         ->tag('kernel.reset', ['method' => 'reset']);
 

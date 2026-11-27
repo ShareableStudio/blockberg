@@ -48,7 +48,13 @@ final class MediaController
 
         $file = $request->files->get('file');
 
-        // Files over PHP's upload_max_filesize / post_max_size arrive here as invalid uploads.
+        if ($file instanceof UploadedFile && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return new JsonResponse(['error' => sprintf(
+                'The file %s is larger than the server accepts. Upload a smaller file.',
+                $file->getClientOriginalName(),
+            )], 422);
+        }
+        // Files over post_max_size arrive with no file at all.
         if (!$file instanceof UploadedFile || !$file->isValid()) {
             return new JsonResponse(['error' => 'No file was uploaded.'], 422);
         }
@@ -70,7 +76,7 @@ final class MediaController
                 'exception' => $e,
             ]);
 
-            return new JsonResponse(['error' => 'The file could not be stored.'], 500);
+            return new JsonResponse(['error' => 'The file could not be stored. Try again later, or ask the site administrator.'], 500);
         }
 
         return new JsonResponse($item->toArray());

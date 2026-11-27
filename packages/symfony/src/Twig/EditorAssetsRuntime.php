@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Blockberg\Symfony\Twig;
 
+use Blockberg\Core\Asset\TextDirection;
 use Symfony\Component\Asset\Packages;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Service\ResetInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -22,6 +24,8 @@ final class EditorAssetsRuntime implements RuntimeExtensionInterface, ResetInter
 
     public function __construct(
         private readonly ?Packages $packages = null,
+        private readonly ?bool $rtl = null,
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -34,7 +38,7 @@ final class EditorAssetsRuntime implements RuntimeExtensionInterface, ResetInter
 
         return sprintf(
             '<link rel="stylesheet" href="%s">' . "\n" . '<script src="%s"></script>' . "\n",
-            htmlspecialchars($this->url('blockberg.css'), ENT_QUOTES),
+            htmlspecialchars($this->url($this->isRightToLeft() ? 'blockberg-rtl.css' : 'blockberg.css'), ENT_QUOTES),
             htmlspecialchars($this->url('blockberg.js'), ENT_QUOTES),
         );
     }
@@ -42,6 +46,11 @@ final class EditorAssetsRuntime implements RuntimeExtensionInterface, ResetInter
     public function reset(): void
     {
         $this->printed = false;
+    }
+
+    private function isRightToLeft(): bool
+    {
+        return TextDirection::resolve($this->rtl, $this->requestStack?->getCurrentRequest()?->getLocale());
     }
 
     private function url(string $file): string
