@@ -74,6 +74,42 @@ final class BlockbergContentTest extends TestCase
         self::assertStringContainsString('<P>HELLO</P>', BlockbergContent::widget()->content(self::MARKUP)->render());
     }
 
+    public function testRegistersTheRtlContentStylesheetForARightToLeftEditorLocale(): void
+    {
+        $container = $this->container(['editor' => ['locale' => 'fa']]);
+
+        BlockbergContent::widget()->content(self::MARKUP)->render();
+
+        self::assertSame(['frontend-rtl.css'], self::cssFiles($container));
+    }
+
+    public function testRegistersTheLtrContentStylesheetForALeftToRightEditorLocale(): void
+    {
+        $container = $this->container(['editor' => ['locale' => 'de']]);
+
+        BlockbergContent::widget()->content(self::MARKUP)->render();
+
+        self::assertSame(['frontend.css'], self::cssFiles($container));
+    }
+
+    public function testRtlFalseForcesTheLtrContentStylesheet(): void
+    {
+        $container = $this->container(['rtl' => false, 'editor' => ['locale' => 'he']]);
+
+        BlockbergContent::widget()->content(self::MARKUP)->render();
+
+        self::assertSame(['frontend.css'], self::cssFiles($container));
+    }
+
+    public function testRtlTrueForcesTheRtlContentStylesheet(): void
+    {
+        $container = $this->container(['rtl' => true, 'editor' => ['locale' => 'en']]);
+
+        BlockbergContent::widget()->content(self::MARKUP)->render();
+
+        self::assertSame(['frontend-rtl.css'], self::cssFiles($container));
+    }
+
     public function testRegistersTheContentStylesheetOnly(): void
     {
         $container = $this->container();

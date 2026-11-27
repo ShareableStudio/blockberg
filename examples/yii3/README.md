@@ -32,11 +32,11 @@ tests and the home page are left as they are, but not used by this example).
 |------|--------|
 | `composer.json` | requires `blockberg/yii3` and `blockberg/core` (`@dev`) from the path repository `../../packages/*`, plus `yiisoft/db-sqlite`, `yiisoft/user` and `yiisoft/auth`; `minimum-stability: dev` with `prefer-stable` |
 | `.gitignore` | also ignores `/public/uploads/` |
-| `config/common/params.php` | `blockberg/yii3.route.middlewares`: CSRF and `Authentication`, so only logged-in users can upload |
+| `config/common/params.php` | `blockberg/yii3.route.middlewares`: `UploadAuthentication` after the package's CSRF check, so only logged-in users can upload |
 | `config/common/di/example.php` | the SQLite connection (`runtime/data.db`), the demo identity repository, the session for `CurrentUser` |
 | `config/common/routes.php` | `/` redirects to the posts; login, logout; the post pages behind `Authentication` |
 | `config/console/commands.php`, `src/Console/SetupCommand.php` | `./yii app:setup` creates the table |
-| `src/Auth/` | the demo user and its repository |
+| `src/Auth/` | the demo user and its repository; `UploadAuth` / `UploadAuthentication`: the session login for the upload route, answering guests with `401` JSON instead of a redirect |
 | `src/Post/PostRepository.php` | the post table through `yiisoft/db` |
 | `src/Web/Post/` | list, new, edit, show; `form.php` uses `BlockbergInput::widget()->name('content')->value(...)`, `show.php` uses `BlockbergContent::widget()->content(...)` |
 | `src/Web/Login/` | the login form |

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Blockberg\Yii3\Widget;
 
+use Blockberg\Core\Asset\TextDirection;
 use Blockberg\Yii3\Asset\BlockbergAsset;
+use Blockberg\Yii3\Asset\BlockbergRtlAsset;
 use Blockberg\Yii3\Settings;
 use Yiisoft\Assets\AssetManager;
 use Yiisoft\Csrf\CsrfMiddleware;
@@ -97,12 +99,15 @@ final class BlockbergInput extends Widget
             throw new \LogicException('BlockbergInput needs a field name: call name() before rendering.');
         }
 
-        $this->assetManager->register(BlockbergAsset::class);
-
         $id = $this->id ?? self::idFromName($this->name);
         $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES
             | JSON_THROW_ON_ERROR;
         $options = array_merge($this->defaults(), $this->settings->editorDefaults, $this->editorOptions);
+
+        $locale = is_string($options['locale'] ?? null) ? $options['locale'] : null;
+        $this->assetManager->register(
+            TextDirection::resolve($this->settings->rtl, $locale) ? BlockbergRtlAsset::class : BlockbergAsset::class,
+        );
 
         // The newline after <textarea> is dropped by HTML parsers; it keeps a leading newline of the value.
         $textarea = '<textarea' . Html::renderTagAttributes(['id' => $id, 'name' => $this->name] + $this->attributes)

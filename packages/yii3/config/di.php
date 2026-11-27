@@ -22,12 +22,28 @@ if (!is_array($blockberg['editor'])) {
     ));
 }
 
+if ($blockberg['rtl'] !== null && !is_bool($blockberg['rtl'])) {
+    throw new InvalidArgumentException(sprintf(
+        'Params blockberg/yii3.rtl must be true, false or null, got %s.',
+        get_debug_type($blockberg['rtl']),
+    ));
+}
+
+$mimeTypes = $media['allowedMimeTypes'];
+// Any integer key means a list item (an app's list merged into the default map), which would be ignored.
+if (!is_array($mimeTypes) || array_filter(array_keys($mimeTypes), 'is_int') !== []) {
+    throw new InvalidArgumentException(
+        'Params blockberg/yii3.media.allowedMimeTypes must be a map of MIME type => bool, e.g. [\'image/png\' => true].',
+    );
+}
+$allowedMimeTypes = array_keys(array_filter($mimeTypes, static fn (mixed $allowed): bool => $allowed === true));
+
 return [
     // Media: the core validator with the configured limits, and the local storage. Apps replace the storage by
     // defining MediaStorageInterface in their own config.
     MediaLimits::class => [
         '__construct()' => [
-            'allowedMimeTypes' => array_values($media['allowedMimeTypes']),
+            'allowedMimeTypes' => $allowedMimeTypes,
             'maxSize' => (int) $media['maxUploadSize'],
             'maxWidth' => $media['maxWidth'] === null ? null : (int) $media['maxWidth'],
             'maxHeight' => $media['maxHeight'] === null ? null : (int) $media['maxHeight'],
@@ -49,6 +65,7 @@ return [
         '__construct()' => [
             'editorDefaults' => $blockberg['editor'],
             'limits' => Reference::to(MediaLimits::class),
+            'rtl' => $blockberg['rtl'],
         ],
     ],
 

@@ -16,7 +16,7 @@ final class ParamsTest extends TestCase
         $params = TestApp::params()['blockberg/yii3'];
 
         self::assertSame('/blockberg', $params['route']['prefix']);
-        self::assertSame([CsrfTokenMiddleware::class], $params['route']['middlewares']);
+        self::assertSame(['csrf' => CsrfTokenMiddleware::class], $params['route']['middlewares']);
         self::assertSame('@public/uploads/blockberg', $params['media']['directory']);
         self::assertSame('@baseUrl/uploads/blockberg', $params['media']['url']);
         self::assertNull($params['sanitizer']);
@@ -28,7 +28,7 @@ final class ParamsTest extends TestCase
         $media = TestApp::params()['blockberg/yii3']['media'];
 
         self::assertSame(MediaLimits::DEFAULT_MAX_SIZE, $media['maxUploadSize']);
-        self::assertSame(MediaLimits::DEFAULT_MIME_TYPES, $media['allowedMimeTypes']);
+        self::assertSame(array_fill_keys(MediaLimits::DEFAULT_MIME_TYPES, true), $media['allowedMimeTypes']);
         self::assertSame(MediaLimits::DEFAULT_MAX_DIMENSION, $media['maxWidth']);
         self::assertSame(MediaLimits::DEFAULT_MAX_DIMENSION, $media['maxHeight']);
     }

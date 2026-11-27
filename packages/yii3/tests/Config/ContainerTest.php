@@ -11,6 +11,7 @@ use Blockberg\Yii3\ContentRenderer;
 use Blockberg\Yii3\Settings;
 use Blockberg\Yii3\Storage\YiiMediaStorage;
 use Blockberg\Yii3\Tests\Fixtures\UppercaseSanitizer;
+use Blockberg\Yii3\Tests\Support\TestApp;
 use Blockberg\Yii3\Tests\Support\TestCase;
 
 final class ContainerTest extends TestCase
@@ -29,7 +30,7 @@ final class ContainerTest extends TestCase
     {
         $container = $this->container(['media' => [
             'maxUploadSize' => 2048,
-            'allowedMimeTypes' => ['image/png'],
+            'allowedMimeTypes' => ['image/avif' => true, 'image/gif' => false],
             'maxWidth' => 640,
             'maxHeight' => 480,
         ]]);
@@ -37,9 +38,44 @@ final class ContainerTest extends TestCase
         $limits = $container->get(MediaValidator::class)->limits();
 
         self::assertSame(2048, $limits->maxSize);
-        self::assertSame(['image/png'], $limits->allowedMimeTypes);
+        // A map merges into the defaults: avif is added, gif is switched off.
+        self::assertSame(['image/jpeg', 'image/png', 'image/webp', 'image/avif'], $limits->allowedMimeTypes);
         self::assertSame(640, $limits->maxWidth);
         self::assertSame(480, $limits->maxHeight);
+    }
+
+    public function testAMimeTypeSwitchedOffIsNotAllowed(): void
+    {
+        $limits = $this->container(['media' => ['allowedMimeTypes' => ['image/gif' => false]]])->get(MediaLimits::class);
+
+        self::assertSame(['image/jpeg', 'image/png', 'image/webp'], $limits->allowedMimeTypes);
+    }
+
+    public function testOnlyTrueEntriesOfTheMimeMapAreAllowed(): void
+    {
+        $limits = $this->container(['media' => ['allowedMimeTypes' => ['image/avif' => 'yes', 'image/bmp' => true]]])
+            ->get(MediaLimits::class);
+
+        self::assertSame(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'], $limits->allowedMimeTypes);
+    }
+
+    public function testRejectsAMimeTypeListInsteadOfAMap(): void
+    {
+        $params = TestApp::params();
+        $params['blockberg/yii3']['media']['allowedMimeTypes'] = ['image/png'];
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('blockberg/yii3.media.allowedMimeTypes must be a map');
+
+        TestApp::packageDefinitions($params);
+    }
+
+    public function testRejectsAnAppMimeTypeListMergedIntoTheDefaultMap(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('blockberg/yii3.media.allowedMimeTypes must be a map');
+
+        $this->container(['media' => ['allowedMimeTypes' => ['image/png']]]);
     }
 
     public function testNullDimensionsMeanNoLimit(): void

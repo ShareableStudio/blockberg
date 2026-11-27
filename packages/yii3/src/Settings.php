@@ -15,10 +15,12 @@ final class Settings
 {
     /**
      * @param array<string, mixed> $editorDefaults default Blockberg.init() options (params `editor`)
+     * @param bool|null            $rtl            RTL stylesheets: null follows the editor's `locale` option
      */
     public function __construct(
         public readonly array $editorDefaults = [],
         public readonly MediaLimits $limits = new MediaLimits(),
+        public readonly ?bool $rtl = null,
     ) {
     }
 }

@@ -12,9 +12,12 @@ use Blockberg\Yii3\Action\MediaUploadAction;
 use Blockberg\Yii3\Tests\Fixtures\Png;
 use Blockberg\Yii3\Tests\Support\TestCase;
 use HttpSoft\Message\ServerRequest;
+use HttpSoft\Message\Stream;
 use HttpSoft\Message\UploadedFile;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Log\LoggerInterface;
 use Yiisoft\Test\Support\Log\SimpleLogger;
 
@@ -38,10 +41,35 @@ final class MediaUploadActionTest extends TestCase
         self::assertSame(422, $this->upload($this->container(), $request)->getStatusCode());
     }
 
-    public function testAnswers422WhenPhpRejectedTheUploadForItsSize(): void
+    #[DataProvider('tooLargeErrorProvider')]
+    public function testAnswers422WhenPhpRejectedTheUploadForItsSize(int $error): void
     {
         $request = (new ServerRequest())->withUploadedFiles([
-            'file' => new UploadedFile('', 0, UPLOAD_ERR_INI_SIZE, 'big.png', 'image/png'),
+            'file' => new UploadedFile('', 0, $error, 'big.png', 'image/png'),
+        ]);
+
+        $response = $this->upload($this->container(), $request);
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame(
+            ['error' => 'The file big.png is larger than the server accepts. Upload a smaller file.'],
+            $this->json($response),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function tooLargeErrorProvider(): iterable
+    {
+        yield 'upload_max_filesize' => [UPLOAD_ERR_INI_SIZE];
+        yield 'MAX_FILE_SIZE' => [UPLOAD_ERR_FORM_SIZE];
+    }
+
+    public function testAnswersNoFileUploadedForAnotherUploadError(): void
+    {
+        $request = (new ServerRequest())->withUploadedFiles([
+            'file' => new UploadedFile('', 0, UPLOAD_ERR_PARTIAL, 'photo.png', 'image/png'),
         ]);
 
         $response = $this->upload($this->container(), $request);
@@ -62,7 +90,11 @@ final class MediaUploadActionTest extends TestCase
 
     public function testTheTypeIsDetectedFromTheFileNotTheClaimedType(): void
     {
-        $container = $this->container(['media' => ['allowedMimeTypes' => ['image/jpeg']]]);
+        $container = $this->container(['media' => ['allowedMimeTypes' => [
+            'image/png' => false,
+            'image/gif' => false,
+            'image/webp' => false,
+        ]]]);
         $path = $this->tempFile(Png::bytes());
 
         $response = $this->upload($container, $this->request($path, 'photo.jpg', 'image/jpeg'));
@@ -132,7 +164,7 @@ final class MediaUploadActionTest extends TestCase
         $response = $this->upload($container, $this->request($path, 'a.png', 'image/png'));
 
         self::assertSame(500, $response->getStatusCode());
-        self::assertSame(['error' => 'The file could not be stored.'], $this->json($response));
+        self::assertSame(['error' => 'The file could not be stored. Try again later, or ask the site administrator.'], $this->json($response));
         self::assertStringNotContainsString('disk is full', (string) $response->getBody());
         $messages = $logger->getMessages();
         self::assertCount(1, $messages);
@@ -153,6 +185,162 @@ final class MediaUploadActionTest extends TestCase
         $path = $this->tempFile(Png::bytes());
 
         self::assertSame(500, $this->upload($container, $this->request($path, 'a.png', 'image/png'))->getStatusCode());
+    }
+
+    public function testStoresAnUploadThatHasOnlyAStream(): void
+    {
+        $before = $this->blockbergTempFiles();
+
+        $response = $this->upload($this->container(), $this->streamRequest(Png::bytes(2, 3), 'photo.png', 'image/png'));
+
+        self::assertSame(200, $response->getStatusCode());
+        $item = $this->json($response);
+        self::assertSame('image/png', $item['mime']);
+        self::assertSame(2, $item['width']);
+        self::assertSame(3, $item['height']);
+        self::assertSame(
+            Png::bytes(2, 3),
+            file_get_contents($this->directory . '/public/uploads/blockberg/' . $item['id']),
+        );
+        self::assertSame($before, $this->blockbergTempFiles());
+    }
+
+    public function testAnswers422ForAStreamOnlyUploadOfADisallowedType(): void
+    {
+        $before = $this->blockbergTempFiles();
+
+        $response = $this->upload($this->container(), $this->streamRequest("just some text\n", 'notes.png', 'image/png'));
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertStringContainsString('text/plain', $this->json($response)['error']);
+        self::assertSame($before, $this->blockbergTempFiles());
+    }
+
+    public function testRemovesTheTemporaryFileWhenTheStorageFails(): void
+    {
+        $container = $this->container(definitions: [
+            MediaStorageInterface::class => new class implements MediaStorageInterface {
+                public function store(ValidatedMedia $media): MediaItem
+                {
+                    throw new MediaStorageException('disk is full');
+                }
+            },
+        ]);
+        $before = $this->blockbergTempFiles();
+
+        $response = $this->upload($container, $this->streamRequest(Png::bytes(), 'a.png', 'image/png'));
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame($before, $this->blockbergTempFiles());
+    }
+
+    public function testAnswers422WhenTheUploadStreamCannotBeRead(): void
+    {
+        $stream = new class implements StreamInterface {
+            public function __toString(): string
+            {
+                return '';
+            }
+
+            public function close(): void
+            {
+            }
+
+            public function detach()
+            {
+                return null;
+            }
+
+            public function getSize(): ?int
+            {
+                return null;
+            }
+
+            public function tell(): int
+            {
+                return 0;
+            }
+
+            public function eof(): bool
+            {
+                return false;
+            }
+
+            public function isSeekable(): bool
+            {
+                return false;
+            }
+
+            public function seek(int $offset, int $whence = SEEK_SET): void
+            {
+            }
+
+            public function rewind(): void
+            {
+            }
+
+            public function isWritable(): bool
+            {
+                return false;
+            }
+
+            public function write(string $string): int
+            {
+                return 0;
+            }
+
+            public function isReadable(): bool
+            {
+                return true;
+            }
+
+            public function read(int $length): string
+            {
+                throw new \RuntimeException('stream is broken');
+            }
+
+            public function getContents(): string
+            {
+                return '';
+            }
+
+            public function getMetadata(?string $key = null)
+            {
+                return null;
+            }
+        };
+        $request = (new ServerRequest())->withUploadedFiles([
+            'file' => new UploadedFile($stream, 10, UPLOAD_ERR_OK, 'a.png', 'image/png'),
+        ]);
+        $before = $this->blockbergTempFiles();
+
+        $response = $this->upload($this->container(), $request);
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame(['error' => 'The uploaded file could not be read.'], $this->json($response));
+        self::assertSame($before, $this->blockbergTempFiles());
+    }
+
+    private function streamRequest(string $bytes, string $name, string $type): ServerRequest
+    {
+        $resource = fopen('php://temp', 'r+b');
+        fwrite($resource, $bytes);
+
+        return (new ServerRequest())->withUploadedFiles([
+            'file' => new UploadedFile(new Stream($resource), strlen($bytes), UPLOAD_ERR_OK, $name, $type),
+        ]);
+    }
+
+    /**
+     * @return list<string> the temporary files the action creates (the test's own directory is not among them
+     *                      when listed after setUp, as it is created before the first listing)
+     */
+    private function blockbergTempFiles(): array
+    {
+        $files = glob(sys_get_temp_dir() . '/blockberg*') ?: [];
+        sort($files);
+
+        return $files;
     }
 
     private function upload(ContainerInterface $container, ServerRequest $request): ResponseInterface

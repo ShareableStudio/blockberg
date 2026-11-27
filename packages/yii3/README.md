@@ -61,7 +61,9 @@ The options passed to `Blockberg.init()` are, later winning:
 2. the `editor` params
 3. `editorOptions()`
 
-The UI language is not picked up automatically: set `locale` in the `editor` params (or per field). The full
+The UI language is not picked up automatically: set `locale` in the `editor` params (or per field). A right-to-left
+locale (`ar`, `he`, `fa`, `ur` …) also switches the widgets to `blockberg-rtl.css` and `frontend-rtl.css`; the `rtl`
+param forces it either way. The full
 list of options is in the editor's README (`@blockberg/editor`).
 
 ## Showing content
@@ -90,13 +92,20 @@ anyone with a session could upload. Add the middleware that protects your admin 
 // config/common/params.php
 'blockberg/yii3' => [
     'route' => [
-        'middlewares' => [Authentication::class],
+        'middlewares' => ['auth' => Authentication::class],
     ],
 ],
 ```
 
-`yiisoft/config` merges params recursively, so this list is added after the default one: the route runs
-`CsrfTokenMiddleware`, then `Authentication`.
+`middlewares` is a map of name => middleware, merged with the default `['csrf' => CsrfTokenMiddleware::class]`:
+the route runs `csrf`, then `auth`. Set a key to `null` to switch a default off, or to another class to replace
+it. (It is a map because `yiisoft/config` appends list items, so a list could only grow.)
+
+Answer a guest with JSON, not a redirect: `yiisoft/user`'s `WebAuth` redirects to the login page even for the
+editor's `Accept: application/json` request, so the author only sees a generic upload error when the session has
+ended. Give the upload route an authentication method whose failure response is `401` with `{"error": "…"}`; the
+editor shows that message. `examples/yii3` does this with `App\Auth\UploadAuth` and
+`App\Auth\UploadAuthentication`.
 
 To store files elsewhere, implement `Blockberg\Core\Media\MediaStorageInterface` and define it in your DI config.
 
@@ -108,17 +117,19 @@ Every key of the `blockberg/yii3` params, with its default (`config/params.php` 
 'blockberg/yii3' => [
     'route' => [
         'prefix' => '/blockberg',
-        'middlewares' => [CsrfTokenMiddleware::class],
+        'middlewares' => ['csrf' => CsrfTokenMiddleware::class], // name => middleware; null switches one off
     ],
     'media' => [
         'directory' => '@public/uploads/blockberg',
         'url' => '@baseUrl/uploads/blockberg',
         'maxUploadSize' => 10485760,                 // bytes
-        'allowedMimeTypes' => ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+        // MIME type => allowed: add one with true, switch a default off with false
+        'allowedMimeTypes' => ['image/jpeg' => true, 'image/png' => true, 'image/gif' => true, 'image/webp' => true],
         'maxWidth' => 10000,                         // pixels; null for no limit
         'maxHeight' => 10000,
     ],
     'sanitizer' => null,                             // container id of a SanitizerInterface
+    'rtl' => null,                                   // RTL stylesheets: null follows editor['locale']; true/false force them
     'editor' => [],                                  // default Blockberg.init() options
 ],
 ```

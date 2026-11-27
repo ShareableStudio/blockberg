@@ -63,6 +63,8 @@ final class TestApp
                     'customizedBundles' => [
                         \Blockberg\Yii3\Asset\BlockbergAsset::class => ['sourcePath' => __DIR__ . '/../Fixtures/dist'],
                         \Blockberg\Yii3\Asset\BlockbergContentAsset::class => ['sourcePath' => __DIR__ . '/../Fixtures/dist'],
+                        \Blockberg\Yii3\Asset\BlockbergRtlAsset::class => ['sourcePath' => __DIR__ . '/../Fixtures/dist'],
+                        \Blockberg\Yii3\Asset\BlockbergContentRtlAsset::class => ['sourcePath' => __DIR__ . '/../Fixtures/dist'],
                     ],
                 ],
                 'withPublisher()' => [Reference::to(AssetPublisherInterface::class)],
@@ -83,8 +85,8 @@ final class TestApp
     }
 
     /**
-     * The `params.php` of the package with overrides applied. This is the test helper's own override: maps merge,
-     * lists and scalars are replaced (real yiisoft/config merges app params recursively and adds list items).
+     * The `params.php` of the package with overrides applied. This is the test helper's own override, merging like
+     * yiisoft/config does for app params (see merge()).
      *
      * @param array<string, mixed> $blockberg
      *
@@ -134,6 +136,11 @@ final class TestApp
     }
 
     /**
+     * The rule of yiisoft/config's Merger for the `params` group (recursive merge): a map key holding an array
+     * merges into an existing array; any other value replaces it; an integer key (a list item) is set when its
+     * index is free or holds the same value, and otherwise appended. So a list in the app's params adds items
+     * to the package's list and cannot remove any (that takes the RemoveFromVendor / ReverseMerge modifiers).
+     *
      * @param array<mixed> $base
      * @param array<mixed> $override
      *
@@ -142,10 +149,18 @@ final class TestApp
     private static function merge(array $base, array $override): array
     {
         foreach ($override as $key => $value) {
-            $isMap = is_array($value) && !array_is_list($value);
-            $baseValue = $base[$key] ?? null;
-            $base[$key] = $isMap && is_array($baseValue) && !array_is_list($baseValue)
-                ? self::merge($baseValue, $value)
+            if (is_int($key)) {
+                if (array_key_exists($key, $base) && $base[$key] !== $value) {
+                    $base[] = $value;
+                } else {
+                    $base[$key] = $value;
+                }
+
+                continue;
+            }
+
+            $base[$key] = is_array($value) && (!array_key_exists($key, $base) || is_array($base[$key]))
+                ? self::merge($base[$key] ?? [], $value)
                 : $value;
         }
 

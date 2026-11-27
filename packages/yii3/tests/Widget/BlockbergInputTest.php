@@ -145,12 +145,12 @@ final class BlockbergInputTest extends TestCase
 
     public function testLimitsComeFromTheConfiguredMediaParams(): void
     {
-        $this->container(['media' => ['maxUploadSize' => 1234, 'allowedMimeTypes' => ['image/png']]]);
+        $this->container(['media' => ['maxUploadSize' => 1234, 'allowedMimeTypes' => ['image/avif' => true, 'image/gif' => false]]]);
 
         $options = self::options(BlockbergInput::widget()->name('c')->render());
 
         self::assertSame(1234, $options['maxUploadSize']);
-        self::assertSame(['image/png'], $options['allowedMimeTypes']);
+        self::assertSame(['image/jpeg', 'image/png', 'image/webp', 'image/avif'], $options['allowedMimeTypes']);
     }
 
     public function testThereIsNoUploadUrlOrCsrfWithoutAUrlGeneratorAndToken(): void
@@ -238,6 +238,70 @@ final class BlockbergInputTest extends TestCase
 
         self::assertContains('blockberg.js', self::jsFiles($container));
         self::assertContains('blockberg.css', self::cssFiles($container));
+    }
+
+    public function testRegistersTheLtrStylesheetForALeftToRightLocale(): void
+    {
+        $container = $this->container();
+
+        BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'de'])->render();
+
+        self::assertSame(['blockberg.css'], self::cssFiles($container));
+        self::assertSame(['blockberg.js'], self::jsFiles($container));
+    }
+
+    public function testRegistersTheRtlStylesheetAndTheSameScriptForARightToLeftLocale(): void
+    {
+        $container = $this->container();
+
+        BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'he'])->render();
+
+        self::assertSame(['blockberg-rtl.css'], self::cssFiles($container));
+        self::assertSame(['blockberg.js'], self::jsFiles($container));
+    }
+
+    public function testTheLocaleFromTheEditorParamsDecidesWhenTheWidgetSetsNone(): void
+    {
+        $container = $this->container(['editor' => ['locale' => 'ar']]);
+
+        BlockbergInput::widget()->name('c')->render();
+
+        self::assertSame(['blockberg-rtl.css'], self::cssFiles($container));
+    }
+
+    public function testRtlFalseForcesLeftToRightForARightToLeftLocale(): void
+    {
+        $container = $this->container(['rtl' => false]);
+
+        BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'he'])->render();
+
+        self::assertSame(['blockberg.css'], self::cssFiles($container));
+    }
+
+    public function testRtlTrueForcesRightToLeftForALeftToRightLocale(): void
+    {
+        $container = $this->container(['rtl' => true]);
+
+        BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'en'])->render();
+
+        self::assertSame(['blockberg-rtl.css'], self::cssFiles($container));
+    }
+
+    public function testRtlTrueAppliesWithoutAnyLocale(): void
+    {
+        $container = $this->container(['rtl' => true]);
+
+        BlockbergInput::widget()->name('c')->render();
+
+        self::assertSame(['blockberg-rtl.css'], self::cssFiles($container));
+    }
+
+    public function testRejectsAnRtlParamThatIsNotABooleanOrNull(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('blockberg/yii3.rtl must be true, false or null, got string.');
+
+        $this->container(['rtl' => 'yes']);
     }
 
     /**

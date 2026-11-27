@@ -36,14 +36,25 @@ final class MediaUploadAction
     {
         $file = $request->getUploadedFiles()['file'] ?? null;
 
-        // Files over PHP's upload_max_filesize / post_max_size arrive here as failed uploads.
+        if ($file instanceof UploadedFileInterface && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            return $this->json(['error' => sprintf(
+                'The file %s is larger than the server accepts. Upload a smaller file.',
+                (string) $file->getClientFilename(),
+            )], 422);
+        }
+        // Files over post_max_size arrive with no file at all.
         if (!$file instanceof UploadedFileInterface || $file->getError() !== UPLOAD_ERR_OK) {
             return $this->json(['error' => 'No file was uploaded.'], 422);
         }
 
         $path = $this->localPath($file);
+        $temporary = null;
         if ($path === null) {
-            return $this->json(['error' => 'No file was uploaded.'], 422);
+            $temporary = $this->copyToTemporaryFile($file);
+            if ($temporary === null) {
+                return $this->json(['error' => 'The uploaded file could not be read.'], 422);
+            }
+            $path = $temporary;
         }
 
         try {
@@ -61,10 +72,50 @@ final class MediaUploadAction
                 'exception' => $e,
             ]);
 
-            return $this->json(['error' => 'The file could not be stored.'], 500);
+            return $this->json(['error' => 'The file could not be stored. Try again later, or ask the site administrator.'], 500);
+        } finally {
+            if ($temporary !== null) {
+                @unlink($temporary);
+            }
         }
 
         return $this->json($item->toArray(), 200);
+    }
+
+    /**
+     * Copies an upload that has no file on disk (a PSR-7 stream such as php://temp) to a temporary file, so
+     * core's validator can inspect it. The caller deletes the file.
+     */
+    private function copyToTemporaryFile(UploadedFileInterface $file): ?string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'blockberg');
+        if ($path === false) {
+            return null;
+        }
+
+        try {
+            $stream = $file->getStream();
+            if ($stream->isSeekable()) {
+                $stream->rewind();
+            }
+            $target = fopen($path, 'wb');
+            if ($target === false) {
+                throw new \RuntimeException('The temporary file could not be opened.');
+            }
+            try {
+                while (!$stream->eof()) {
+                    fwrite($target, $stream->read(65536));
+                }
+            } finally {
+                fclose($target);
+            }
+        } catch (\RuntimeException) {
+            @unlink($path);
+
+            return null;
+        }
+
+        return $path;
     }
 
     /**

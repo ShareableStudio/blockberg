@@ -6,15 +6,20 @@ use Blockberg\Core\Media\MediaLimits;
 use Yiisoft\Csrf\CsrfTokenMiddleware;
 
 // Blockberg for Yii3. Override any key in the app's params: ['blockberg/yii3' => ['media' => [...]]].
+// yiisoft/config merges params recursively and appends list items, so the settings an app must be able to
+// narrow are maps: set a key to null (middlewares) or false (MIME types) to switch it off.
 
 return [
     'blockberg/yii3' => [
         // The media upload endpoint: POST {prefix}/media, route name "blockberg/media". The middlewares run before
-        // the upload: CSRF by default (the editor sends the X-CSRF-Token header). Add the app's authentication
-        // middleware here so only logged-in users can upload.
+        // the upload, in key order: CSRF by default (the editor sends the X-CSRF-Token header). Add the app's
+        // authentication middleware under its own key so only logged-in users can upload, e.g.
+        // 'middlewares' => ['auth' => Authentication::class].
         'route' => [
             'prefix' => '/blockberg',
-            'middlewares' => [CsrfTokenMiddleware::class],
+            'middlewares' => [
+                'csrf' => CsrfTokenMiddleware::class,
+            ],
         ],
 
         // Where uploads are stored (a local directory) and the URL it is served at. Aliases are resolved.
@@ -22,7 +27,8 @@ return [
             'directory' => '@public/uploads/blockberg',
             'url' => '@baseUrl/uploads/blockberg',
             'maxUploadSize' => MediaLimits::DEFAULT_MAX_SIZE,
-            'allowedMimeTypes' => MediaLimits::DEFAULT_MIME_TYPES,
+            // MIME type => allowed. Add a type with true, switch a default off with false.
+            'allowedMimeTypes' => array_fill_keys(MediaLimits::DEFAULT_MIME_TYPES, true),
             'maxWidth' => MediaLimits::DEFAULT_MAX_DIMENSION,
             'maxHeight' => MediaLimits::DEFAULT_MAX_DIMENSION,
         ],
@@ -30,6 +36,10 @@ return [
         // Optional container id of a Blockberg\Core\Renderer\SanitizerInterface, applied by BlockbergContent.
         // See docs/output-safety.md.
         'sanitizer' => null,
+
+        // Right-to-left stylesheets (blockberg-rtl.css, frontend-rtl.css): null follows the `locale` of the editor
+        // options (ar, he, fa, ur …); true or false force them.
+        'rtl' => null,
 
         // Default options for Blockberg.init() in every BlockbergInput, e.g. ['locale' => 'de', 'blocks' => [...]].
         'editor' => [],

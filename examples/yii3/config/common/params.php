@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Auth\UploadAuthentication;
 use App\Shared\ApplicationParams;
 use Yiisoft\Aliases\Aliases;
 use Yiisoft\Assets\AssetManager;
-use Yiisoft\Auth\Middleware\Authentication;
 use Yiisoft\Definitions\Reference;
 use Yiisoft\Router\CurrentRoute;
 use Yiisoft\Router\UrlGeneratorInterface;
@@ -30,10 +30,11 @@ return [
     ],
 
     // Blockberg: uploads only for logged-in users. Params merge recursively, so this is added after the
-    // package's CsrfTokenMiddleware.
+    // package's CsrfTokenMiddleware. UploadAuthentication answers guests with 401 JSON (the editor shows it)
+    // instead of the redirect the pages use.
     'blockberg/yii3' => [
         'route' => [
-            'middlewares' => [Authentication::class],
+            'middlewares' => ['auth' => UploadAuthentication::class],
         ],
     ],
 
