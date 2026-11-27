@@ -12,7 +12,9 @@ FROM php:8.5-cli-alpine
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 RUN apk add --no-cache git unzip \
 	&& install-php-extensions intl zip xdebug \
-	&& echo "xdebug.mode=\${XDEBUG_MODE}" > /usr/local/etc/php/conf.d/zz-xdebug.ini
+	&& echo "xdebug.mode=\${XDEBUG_MODE}" > /usr/local/etc/php/conf.d/zz-xdebug.ini \
+	# The example apps run on this image: allow uploads up to Blockberg's default limit (10 MB).
+	&& printf "upload_max_filesize=12M\npost_max_size=16M\n" > /usr/local/etc/php/conf.d/zz-uploads.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 

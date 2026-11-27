@@ -56,6 +56,7 @@ src/
                 SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
   Exception/    one exception class per failure kind (block, block type, media, storage, validation)
+  Asset/        TextDirection (@internal): is a locale right to left, so adapters load the -rtl.css builds
   Blockberg.php facade: parse(), render()
 tests/
 ```
