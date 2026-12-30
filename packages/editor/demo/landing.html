@@ -23,8 +23,10 @@ or database, any web server can host it (it needs ../dist from `make editor-buil
 		.landing-bar > * { pointer-events: auto; }
 		.landing-logo { width: 56px; height: 56px; display: grid; place-items: center; background: #0b2239; }
 		.landing-title { position: absolute; left: 50%; transform: translateX(-50%); padding: 5px 20px; border-radius: 4px; background: #eef3f7; font-size: 13px; white-space: nowrap; }
-		.landing-bar button { height: 34px; padding: 0 12px; border: 1px solid #c3cfd9; border-radius: 4px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
-		.landing-bar button[aria-pressed="true"] { background: #0b2239; border-color: #0b2239; color: #fff; }
+		.landing-bar button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 1.5px solid #111; border-radius: 8px; background: #fff; color: #111; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; transition: background-color .15s, color .15s; }
+		.landing-bar button svg { width: 16px; height: 16px; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+		.landing-bar button:hover, .landing-bar button[aria-pressed="true"] { background: #111; color: #fff; }
+		.landing-bar button[aria-pressed="true"]:hover { background: #333; }
 		.landing-bar button:focus-visible { outline: 2px solid #3858e9; outline-offset: 2px; }
 		.landing-logo + .landing-title + button { margin-left: auto; }
 
@@ -33,6 +35,11 @@ or database, any web server can host it (it needs ../dist from `make editor-buil
 		.blockberg .blockberg__body { flex: 1; min-height: 0; flex-direction: row; }
 		.blockberg .blockberg__canvas { min-height: 0; padding: 0; overflow: auto; font-size: 18px; line-height: 1.6; color: #0b2239; }
 		.blockberg .blockberg__canvas h1, .blockberg .blockberg__canvas h2 { letter-spacing: -.025em; text-wrap: balance; }
+		/* The page's two buttons: black, and its inverse. Hovering swaps them. */
+		.blockberg .blockberg__canvas .wp-block-button .wp-block-button__link { padding: .7em 1.5em; border: 1.5px solid #111; border-radius: 10px; background: #111; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.4; transition: background-color .15s, color .15s; }
+		.blockberg .blockberg__canvas .wp-block-button.is-style-outline .wp-block-button__link { background: #fff; color: #111; }
+		.blockberg .blockberg__canvas .wp-block-button .wp-block-button__link:hover { background: #fff; color: #111; }
+		.blockberg .blockberg__canvas .wp-block-button.is-style-outline .wp-block-button__link:hover { background: #111; color: #fff; }
 		.blockberg .blockberg__canvas .wp-block-code { font-size: 15px; white-space: pre-wrap; }
 		body:not(.show-settings) .blockberg__sidebar { display: none; }
 
@@ -40,7 +47,7 @@ or database, any web server can host it (it needs ../dist from `make editor-buil
 		.landing-html[hidden] { display: none; }
 
 		@media (max-width: 900px) { .landing-title { display: none; } }
-		@media (max-width: 600px) { .show-settings .blockberg .blockberg__canvas { display: none; } .show-settings .blockberg .blockberg__sidebar { flex: 1; } }
+		@media (max-width: 600px) { .landing-bar button { padding: 0 9px; font-size: 0; gap: 0; } .show-settings .blockberg .blockberg__canvas { display: none; } .show-settings .blockberg .blockberg__sidebar { flex: 1; } }
 	</style>
 </head>
 <body>
@@ -52,9 +59,9 @@ or database, any web server can host it (it needs ../dist from `make editor-buil
 			</svg>
 		</div>
 		<div class="landing-title">Blockberg landing page</div>
-		<button type="button" id="reset">Reset</button>
-		<button type="button" id="html" aria-pressed="false">HTML</button>
-		<button type="button" id="settings" aria-pressed="false">Settings</button>
+		<button type="button" id="reset"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg>Reset</button>
+		<button type="button" id="html" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 1.8 8l3.7 4M10.5 4l3.7 4-3.7 4"/></svg>HTML</button>
+		<button type="button" id="settings" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M10 2.5v11"/></svg>Settings</button>
 	</header>
 
 	<textarea id="content" aria-label="Page content" hidden></textarea>
