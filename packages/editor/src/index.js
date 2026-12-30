@@ -6,23 +6,23 @@
  * @license   MIT (see LICENSE)
  */
 
+/**
+ * The entry script, kept small so it doesn't hold up the host page: it checks the options, shows a loading box and
+ * fetches the editor itself (mount.js and the WordPress packages) in the background.
+ */
 import './styles';
-import { createRoot } from '@wordpress/element';
-
-import { createApi } from './api';
-import { allowedBlockTypes, registerBlocks } from './blocks';
-import { hideTextarea, linkLabels, readBlocks } from './bridge';
-import Editor from './Editor';
-import { registerFormats } from './formats';
-import { loadTranslations } from './i18n';
 import { resolveOptions } from './options';
+import { hideTextarea } from './textarea';
 
 /**
  * Turns a textarea into a block editor. The only public entry point (window.Blockberg.init).
  *
+ * Returns before the editor is on screen. Until then the textarea keeps its value, so the form can be submitted at
+ * any time; if the editor can't be loaded, the textarea is shown again as a plain field.
+ *
  * @param {HTMLTextAreaElement} textarea The form field holding the serialized block HTML.
  * @param {Object}              options  Environment settings from the host app (see README.md, "Options").
- * @return {{ destroy: function(): void }} Unmounts the editor and shows the textarea again.
+ * @return {{ destroy: function(): void }} Unmounts the editor, or cancels its loading, and shows the textarea again.
  */
 export function init( textarea, options = {} ) {
 	if ( ! ( textarea instanceof window.HTMLTextAreaElement ) ) {
@@ -32,46 +32,43 @@ export function init( textarea, options = {} ) {
 	}
 	const resolved = resolveOptions( options );
 
-	// Before registering: block and format titles are translated when they are registered.
-	const { lang, dir } = loadTranslations( resolved );
-	registerBlocks();
-	registerFormats();
-
 	const container = document.createElement( 'div' );
-	container.className = 'blockberg';
-	container.lang = lang;
-	container.dir = dir;
-	if ( resolved.placeholder !== '' ) {
-		// A CSS string: JSON quoting escapes quotes and backslashes the same way.
-		container.classList.add( 'blockberg--has-placeholder' );
-		container.style.setProperty(
-			'--blockberg-placeholder',
-			JSON.stringify( resolved.placeholder )
-		);
-	}
+	container.className = 'blockberg blockberg--loading';
+	container.setAttribute( 'aria-busy', 'true' );
 	textarea.after( container );
 	const restoreTextarea = hideTextarea( textarea );
-	const unlinkLabels = linkLabels( textarea, container );
 
-	const root = createRoot( container );
-	root.render(
-		<Editor
-			textarea={ textarea }
-			initialBlocks={ readBlocks( textarea ) }
-			allowedBlockTypes={ allowedBlockTypes( resolved.blocks ) }
-			api={ createApi( resolved ) }
-			options={ resolved }
-		/>
-	);
-
-	return {
-		destroy() {
-			root.unmount();
-			unlinkLabels();
-			container.remove();
-			restoreTextarea();
-		},
+	let unmount = () => {};
+	let destroyed = false;
+	const destroy = () => {
+		if ( destroyed ) {
+			return;
+		}
+		destroyed = true;
+		unmount();
+		container.remove();
+		restoreTextarea();
 	};
+
+	import( /* webpackChunkName: "mount" */ './mount' )
+		.then( ( { mount } ) => {
+			if ( destroyed ) {
+				return;
+			}
+			unmount = mount( textarea, container, resolved );
+			container.classList.remove( 'blockberg--loading' );
+			container.removeAttribute( 'aria-busy' );
+		} )
+		.catch( ( error ) => {
+			// eslint-disable-next-line no-console
+			console.error(
+				'Blockberg: the editor could not be loaded; the field stays a plain textarea.',
+				error
+			);
+			destroy();
+		} );
+
+	return { destroy };
 }
 
 window.Blockberg = { init };

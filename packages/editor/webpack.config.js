@@ -9,8 +9,9 @@
 // The @wordpress/scripts webpack preset, changed for use outside WordPress:
 // - @wordpress/* packages are bundled, not mapped to the `wp.*` globals WordPress provides
 //   (DependencyExtractionWebpackPlugin removed), so host apps need nothing but dist/
-// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk, and lazy
-//   import() chunks merged in, so dist/ holds no numbered chunk files)
+// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk). blockberg.js is
+//   small and loads the editor from blockberg-*.js next to it: react, ui (WordPress's component libraries), vendor
+//   (the other packages) and mount (our code). Their URLs carry a content hash, so an upgrade isn't served stale
 // - .mjs files may import without a file extension: some @wordpress/* build-module files do
 //   (e.g. 'fast-deep-equal/es6'), which webpack rejects for strict ESM by default
 // - client-side media processing (wasm-vips, GIF to video) is left out: @wordpress/upload-media only loads
@@ -100,11 +101,33 @@ const editor = {
 		...defaultConfig.output,
 		path: path.resolve( __dirname, 'dist' ),
 		filename: '[name].js',
-		asyncChunks: false,
+		chunkFilename: 'blockberg-[name].js?v=[contenthash:8]',
 	},
 	optimization: {
 		...defaultConfig.optimization,
-		splitChunks: false,
+		splitChunks: {
+			chunks: 'async',
+			minSize: 0,
+			cacheGroups: {
+				default: false,
+				defaultVendors: false,
+				react: {
+					name: 'react',
+					test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+					priority: 30,
+				},
+				ui: {
+					name: 'ui',
+					test: /node_modules[\\/](@wordpress[\\/](components|ui|dataviews|icons|theme)|@base-ui|@ariakit|@react-spring|framer-motion|date-fns|react-day-picker|colorjs\.io)[\\/]/,
+					priority: 20,
+				},
+				vendor: {
+					name: 'vendor',
+					test: /node_modules[\\/]/,
+					priority: 10,
+				},
+			},
+		},
 	},
 	resolve: {
 		...defaultConfig.resolve,

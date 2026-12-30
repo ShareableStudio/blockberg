@@ -36,6 +36,21 @@ const CHANGED = '<!-- wp:paragraph -->\n<p>Changed</p>\n<!-- /wp:paragraph -->';
 const UPLOADING_NOTICE =
 	'An image is still uploading. Save again when it has finished.';
 
+const waitFor = async ( check, tries = 200 ) => {
+	for ( let i = 0; ; i++ ) {
+		await act( async () => {
+			await new Promise( ( resolve ) => setTimeout( resolve, 10 ) );
+		} );
+		try {
+			return check();
+		} catch ( error ) {
+			if ( i >= tries ) {
+				throw error;
+			}
+		}
+	}
+};
+
 describe( 'Editor', () => {
 	let handle;
 	let textarea;
@@ -53,6 +68,16 @@ describe( 'Editor', () => {
 		}
 		await act( async () => {
 			handle = init( textarea, { uploadUrl: '/upload' } );
+		} );
+		// init() returns at once; the editor is mounted when ./mount has loaded.
+		await waitFor( () => {
+			if (
+				textarea.nextElementSibling.classList.contains(
+					'blockberg--loading'
+				)
+			) {
+				throw new Error( 'not mounted' );
+			}
 		} );
 	};
 

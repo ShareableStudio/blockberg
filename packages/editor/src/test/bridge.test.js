@@ -1,12 +1,7 @@
 /* global describe, it, expect, jest, beforeAll, beforeEach, afterEach, MouseEvent */
-import {
-	hideTextarea,
-	linkLabels,
-	readBlocks,
-	writeBlocks,
-	writeValue,
-} from '../bridge';
+import { linkLabels, readBlocks, writeBlocks, writeValue } from '../bridge';
 import { registerBlocks } from '../blocks';
+import { hideTextarea } from '../textarea';
 
 const PARAGRAPH =
 	'<!-- wp:paragraph -->\n<p>Hello world</p>\n<!-- /wp:paragraph -->';

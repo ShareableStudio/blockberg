@@ -61,21 +61,6 @@ export function writeBlocks( textarea, blocks, onChange = null ) {
 }
 
 /**
- * Hides the textarea while the editor is mounted. It stays in the form, so its value is still submitted.
- *
- * @param {HTMLTextAreaElement} textarea The form field.
- * @return {function(): void} Restores the textarea as it was.
- */
-export function hideTextarea( textarea ) {
-	const wasHidden = textarea.hidden;
-	textarea.hidden = true;
-
-	return () => {
-		textarea.hidden = wasHidden;
-	};
-}
-
-/**
  * Makes the field's labels point at the editor: a click on a `<label for>` of the hidden textarea focuses the
  * editor instead (the first editable block, or the empty-content appender), and the editor region is named
  * after the label for assistive technology.

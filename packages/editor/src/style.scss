@@ -18,6 +18,31 @@
 	color: #1e1e1e;
 }
 
+// Shown by index.js while the editor's own files are loading.
+.blockberg.blockberg--loading {
+	min-height: 340px;
+
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		width: 28px;
+		height: 28px;
+		margin: auto;
+		border: 3px solid #ddd;
+		border-top-color: #3858e9;
+		border-radius: 50%;
+		animation: blockberg-loading 0.8s linear infinite;
+	}
+}
+
+@keyframes blockberg-loading {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 .blockberg__notices {
 	padding: 8px 8px 0;
 }

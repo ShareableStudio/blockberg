@@ -24,6 +24,21 @@ and never call it directly.
 
 `window.Blockberg.init( textarea, options )` is the only public entry point.
 
+### Files and loading
+
+`blockberg.js` is a few KB. The first `init()` loads the editor itself from the `blockberg-*.js` files **in the same
+folder**, so the page isn't held up by it:
+
+- Publish the whole `dist/` folder, and load `blockberg.js` with a normal `<script src>` tag: it finds the other files
+  from its own URL. Don't bundle it into another script or load it as a module
+- `init()` returns before the editor is on screen; a loading box shows meanwhile. The textarea keeps its value, so the
+  form can be submitted at any time, and `destroy()` cancels the loading
+- If a file can't be loaded, the textarea is shown again as a plain field and the reason is logged to the console
+
+**Turn on compression** for `.js` and `.css` on your web server. The scripts are about 5.2 MB uncompressed, 1.2 MB with
+gzip and less with Brotli. For nginx: `gzip on; gzip_types text/css application/javascript text/javascript;`. PHP's
+built-in server doesn't compress.
+
 ### Behaviour inside the host page
 
 - **The field's label**: a `<label for>` of the textarea focuses the editor, and names the editor region

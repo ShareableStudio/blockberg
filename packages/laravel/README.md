@@ -37,7 +37,7 @@ php artisan storage:link
 
 The service provider is registered by package discovery.
 
-- `blockberg-assets` copies the built editor files (`blockberg.js`, `blockberg.css`, `frontend.css`, and the
+- `blockberg-assets` copies the built editor files (`blockberg.js`, `blockberg-*.js`, `blockberg.css`, `frontend.css`, and the
   RTL stylesheets) to `public/vendor/blockberg`. Run it again after every update of the package
 - `storage:link` is needed for the default `public` disk, so uploaded images have a URL
 - Optional: `php artisan vendor:publish --tag=blockberg-config` copies `config/blockberg.php` into your app
@@ -200,5 +200,5 @@ interface. See [docs/output-safety.md](../../docs/output-safety.md).
 
 ## Licence
 
-The PHP code of this package is MIT. The editor files in `dist/` (`blockberg.js`, `blockberg.css`,
+The PHP code of this package is MIT. The editor files in `dist/` (`blockberg.js`, `blockberg-*.js`, `blockberg.css`,
 `frontend.css`, ...) contain `@wordpress/*` code and are distributed under GPL-2.0-or-later.

@@ -1,0 +1,60 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+/**
+ * Puts the editor on the page. Loaded on demand by index.js, with everything it imports.
+ */
+import { createRoot } from '@wordpress/element';
+
+import { createApi } from './api';
+import { allowedBlockTypes, registerBlocks } from './blocks';
+import { linkLabels, readBlocks } from './bridge';
+import Editor from './Editor';
+import { registerFormats } from './formats';
+import { loadTranslations } from './i18n';
+
+/**
+ * @param {HTMLTextAreaElement} textarea  The form field holding the serialized block HTML.
+ * @param {HTMLElement}         container The `.blockberg` element to render into.
+ * @param {Object}              options   Resolved init() options.
+ * @return {function(): void} Unmounts the editor.
+ */
+export function mount( textarea, container, options ) {
+	// Before registering: block and format titles are translated when they are registered.
+	const { lang, dir } = loadTranslations( options );
+	registerBlocks();
+	registerFormats();
+
+	container.lang = lang;
+	container.dir = dir;
+	if ( options.placeholder !== '' ) {
+		// A CSS string: JSON quoting escapes quotes and backslashes the same way.
+		container.classList.add( 'blockberg--has-placeholder' );
+		container.style.setProperty(
+			'--blockberg-placeholder',
+			JSON.stringify( options.placeholder )
+		);
+	}
+	const unlinkLabels = linkLabels( textarea, container );
+
+	const root = createRoot( container );
+	root.render(
+		<Editor
+			textarea={ textarea }
+			initialBlocks={ readBlocks( textarea ) }
+			allowedBlockTypes={ allowedBlockTypes( options.blocks ) }
+			api={ createApi( options ) }
+			options={ options }
+		/>
+	);
+
+	return () => {
+		root.unmount();
+		unlinkLabels();
+	};
+}
