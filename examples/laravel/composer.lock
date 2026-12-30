@@ -12,11 +12,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/core",
-                "reference": "d1fd10d2c275c2d1d3e05410302bff5c36114f53"
+                "reference": "97ca1eee13b4537cddc999bb12c77b5d114bcbd3"
             },
             "require": {
                 "ext-fileinfo": "*",
-                "php": ">=8.2 <8.7"
+                "php": ">=8.4.1 <8.7"
             },
             "type": "library",
             "autoload": {
@@ -32,7 +32,14 @@
             "license": [
                 "MIT"
             ],
+            "authors": [
+                {
+                    "name": "Yang",
+                    "email": "yang@shareable.studio"
+                }
+            ],
             "description": "Framework-agnostic parser, block registry and renderer for Gutenberg block content.",
+            "homepage": "https://blockberg.dev",
             "keywords": [
                 "block-editor",
                 "blocks",
@@ -50,20 +57,20 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/laravel",
-                "reference": "213035d719afe24a0b99386bc189c76b18f9416e"
+                "reference": "4c736b90c1de00f5b510a7d5e0d673d9de2b008b"
             },
             "require": {
                 "blockberg/core": "@dev",
-                "illuminate/database": "^11.0 || ^12.0 || ^13.0",
-                "illuminate/filesystem": "^11.0 || ^12.0 || ^13.0",
-                "illuminate/http": "^11.0 || ^12.0 || ^13.0",
-                "illuminate/routing": "^11.0 || ^12.0 || ^13.0",
-                "illuminate/support": "^11.0 || ^12.0 || ^13.0",
-                "illuminate/view": "^11.0 || ^12.0 || ^13.0",
-                "php": ">=8.2 <8.7"
+                "illuminate/database": "^13.0",
+                "illuminate/filesystem": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/routing": "^13.0",
+                "illuminate/support": "^13.0",
+                "illuminate/view": "^13.0",
+                "php": ">=8.4.1 <8.7"
             },
             "require-dev": {
-                "orchestra/testbench": "^9.0 || ^10.0 || ^11.0"
+                "orchestra/testbench": "^11.0"
             },
             "type": "library",
             "extra": {
@@ -86,7 +93,14 @@
             "license": [
                 "MIT"
             ],
+            "authors": [
+                {
+                    "name": "Yang",
+                    "email": "yang@shareable.studio"
+                }
+            ],
             "description": "Gutenberg block editor for Laravel: Blade component, media upload, Eloquent cast and rendering.",
+            "homepage": "https://blockberg.dev",
             "keywords": [
                 "blade",
                 "block-editor",

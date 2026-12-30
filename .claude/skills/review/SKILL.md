@@ -45,7 +45,7 @@ This is review-only: **edit no files**.
 routes and storage; environment data reaches `editor` only via `init()` options; adapter + example updated with
 an editor change
 
-**PHP** — `declare(strict_types=1)`, `Blockberg\` namespaces, `final` / `readonly`, PHP 8.2-compatible syntax
+**PHP** — `declare(strict_types=1)`, `Blockberg\` namespaces, `final` / `readonly`, PHP 8.4-compatible syntax
 (nothing 8.3+), interfaces over concrete adapter classes, no static per-request state, no debug output
 
 **JS** — function components, no globals beyond `window.Blockberg.init`, `@wordpress/element` not `react`,

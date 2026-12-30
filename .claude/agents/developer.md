@@ -24,7 +24,7 @@ to Symfony, Yii3 and Laravel. You implement the change you were asked for — no
 - Public API changes (`init()` options, `Blockberg::parse()` / `render()`, widget/component options, the
   storage format) are breaking for users: stop and ask before making one
 - Never copy upstream code (WordPress, Gutenberg) — ask first (`licensing.md`)
-- PHP must run on 8.2: Docker runs 8.5, so don't rely on it to catch newer syntax (`coding-style.md` §1)
+- PHP must run on 8.4: Docker runs 8.5, so don't rely on it to catch newer syntax (`coding-style.md` §1)
 - A change in `editor` that affects an adapter updates the adapter and its example app too
 - Reuse what exists before adding near-duplicates. Search before you write
 - Keep the diff minimal: don't reformat untouched code, don't rename things you weren't asked to rename,

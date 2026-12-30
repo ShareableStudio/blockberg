@@ -9,23 +9,8 @@ inside this package: you never need Node.
 
 ## Requirements
 
-- PHP 8.2 - 8.6
-- Laravel 11, 12 or 13 (Laravel 13 needs PHP 8.3 or newer)
-
-### Laravel 11
-
-Laravel 11 is supported, but it is end of life: every 11.x release of `laravel/framework` has open security
-advisories, and none will be fixed in 11.x. They are in the framework, not in this adapter (which uses none of
-the affected features). Composer blocks installing 11.x by default (`policy.advisories`), so a project still on
-11 already deals with this. We recommend Laravel 12 or newer.
-
-| Severity | Advisory | Title | Fixed in |
-|----------|----------|-------|----------|
-| high | PKSA-3r5d-mb8f-1qw9 ([GHSA-5vg9-5847-vvmq](https://github.com/advisories/GHSA-5vg9-5847-vvmq)) | CRLF injection in default email rule | 12.60.0, 13.10.0 |
-| — (not rated) | PKSA-mdq4-51ck-6kdq (CVE-2026-48019, same GHSA) | CRLF injection in default email rule | 12.60.0, 13.10.0 |
-| medium | PKSA-m5cs-t1y6-qpcs ([GHSA-crmm-hgp2-wgrp](https://github.com/advisories/GHSA-crmm-hgp2-wgrp)) | Temporary signed URL path confusion | 12.61.1, 13.12.0 |
-| low | PKSA-d5tc-s1qs-h781 ([GHSA-jh5r-qr3c-85q8](https://github.com/advisories/GHSA-jh5r-qr3c-85q8), CVE-2026-102279) | XSS in debug page information | 12.69.0, 13.30.0 |
-| low | PKSA-yxbx-3c9s-cjt9 ([GHSA-63hm-g96r-2m2q](https://github.com/advisories/GHSA-63hm-g96r-2m2q), CVE-2026-128083) | Task output injection (Concurrency process) | 12.71.0, 13.40.0 |
+- PHP 8.4 - 8.6
+- Laravel 13
 
 ## Installation
 

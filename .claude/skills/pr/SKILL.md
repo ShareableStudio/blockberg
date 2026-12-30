@@ -31,7 +31,7 @@ Follow `.claude/rules/git-commit-and-pr.md` §4.
    - **Breaking changes** — each one with what users must do, or "None"
    - **How it was verified** — only what was actually run in this session or stated by the user (`make test`
      output, `make editor-build`, an example app checked by hand). Nothing verified → say so
-   - **Checklist** — tick only items you actually checked: tests pass · PHP 8.2-compatible · editor CSS scoped
+   - **Checklist** — tick only items you actually checked: tests pass · PHP 8.4-compatible · editor CSS scoped
      under `.blockberg` · adapters and examples updated · no upstream code copied
 6. **Output** the title and description in separate fenced blocks.
 7. **Open** — ask before `git push -u origin <branch>` and before `gh pr create --base <target> --title … --body-file …`.

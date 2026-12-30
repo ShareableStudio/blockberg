@@ -8,7 +8,7 @@ inside this package: you never need Node.
 
 ## Requirements
 
-- PHP 8.2 - 8.5 (`yiisoft/assets` does not allow PHP 8.6 yet)
+- PHP 8.4 - 8.5 (`yiisoft/assets` does not allow PHP 8.6 yet)
 - A Yii3 application using `yiisoft/config` (such as `yiisoft/app`), with a router implementation (for example
   `yiisoft/router-fastroute`), sessions and `yiisoft/csrf`
 

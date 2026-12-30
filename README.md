@@ -18,7 +18,7 @@ with no fork, and adds a framework-agnostic PHP parser and renderer plus a thin 
 | `blockberg/yii3` | Composer | Yii3 widget, asset and media upload action |
 | `blockberg/laravel` | Composer | Laravel Blade component, media upload, Eloquent cast |
 
-PHP 8.2 – 8.6. PHP users never need Node: the built editor ships inside each adapter.
+PHP 8.4 – 8.6, with the newest major of each framework: Laravel 13, Symfony 8, Yii3 (Yii3 up to PHP 8.5). PHP users never need Node: the built editor ships inside each adapter.
 
 ## Development
 

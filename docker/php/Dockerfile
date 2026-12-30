@@ -5,7 +5,7 @@
 # @license   MIT (see LICENSE)
 
 # PHP CLI for developing and testing the Composer packages. Not a runtime image: host apps bring their own.
-# Developed on PHP 8.5; the packages support PHP 8.2-8.6 (composer.json `>=8.2 <8.7`), which CI checks.
+# Developed on PHP 8.5; the packages support PHP 8.4-8.6 (composer.json `>=8.4.1 <8.7`), which CI checks.
 # Not 8.6 here yet: Xdebug and pcov don't build on it (Nov 2026). Move up when they do.
 FROM php:8.5-cli-alpine
 

@@ -1,6 +1,6 @@
 # Blockberg Symfony example
 
-A fresh Symfony 7.4 app (`symfony/skeleton`) that uses the `blockberg/symfony` bundle: a `Post` entity whose
+A fresh Symfony 8.2 app (`symfony/skeleton`) that uses the `blockberg/symfony` bundle: a `Post` entity whose
 `content` is a plain text column, a form with `BlockbergType` and a page that renders the content with the
 `blockberg_render` Twig filter. Plain Twig and a little inline CSS: no AssetMapper or Encore, nothing to build.
 

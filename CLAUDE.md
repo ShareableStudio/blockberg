@@ -88,15 +88,16 @@ These live in `.claude/rules/` so they load where they apply — read them, they
 | `architecture.md` | always | The five boundary rules (core knows no framework, adapters no block logic, editor no PHP framework, PHP users never need Node, never copy/patch Gutenberg), public API, storage format, dynamic blocks |
 | `licensing.md` | always | GPL of `@wordpress/*` and of the built editor files (our source MIT), GPL if WordPress PHP is copied, **ask before copying any upstream code**, no "WordPress" in names |
 | `wordpress-packages.md` | `packages/editor/**`, `package.json` | Usable vs avoided packages, `blocks.js` only (no unfiltered `registerCoreBlocks()`), exact pins, upgrade all together in a dedicated PR |
-| `coding-style.md` | `**/*.php` | PSR-12, strict types, `Blockberg\` namespace, PHP 8.2–8.6 compatibility, errors, comments |
+| `coding-style.md` | `**/*.php` | PSR-12, strict types, `Blockberg\` namespace, PHP 8.4–8.6 compatibility, errors, comments |
 | `js-style.md` | `packages/editor/**` | ES modules, function components, one global, `.blockberg` CSS scoping |
 | `git-commit-and-pr.md` | always | Commit subject `[Area] Feature \| What changed`, GitHub PRs |
 
 ## Conventions
 
 - PHP: PSR-12, strict types, namespace root `Blockberg\`. Each package has its own `composer.json` and tests.
-- **Supported PHP: 8.2 – 8.6** (`"php": ">=8.2 <8.7"`). Docker develops on 8.5 (Xdebug and pcov don't build on
-  8.6 yet); CI must also run 8.2 to catch newer syntax.
+- **Supported frameworks: only the newest major** — Laravel 13, Symfony 8, Yii3. Older majors are not supported.
+- **Supported PHP: 8.4 – 8.6** (`"php": ">=8.4.1 <8.7"`; Symfony 8 needs 8.4.1; Yii3 allows up to 8.5). Docker develops on 8.5 (Xdebug and pcov don't build on
+  8.6 yet); CI must also run 8.4 to catch newer syntax.
 - JS: ES modules, React function components, no globals other than `window.Blockberg.init`.
 - Editor CSS must be scoped under a `.blockberg` wrapper so it cannot clash with a host admin theme.
 - All packages share one version number and are released together.
@@ -141,19 +142,19 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
 - `packages/editor/dist/` is git-ignored; CI builds it and copies it into each adapter's release
 - JS formatting: `@wordpress/prettier-config` (tabs), ESLint: `@wordpress/scripts` flat config (`eslint.config.cjs`)
 - Caches (Composer, npm, PHPUnit, php-cs-fixer) live in `runtime/cache/`
-- Root `composer.json` sets `config.platform.php` to `8.2.0`, so `composer.lock` always resolves for the lowest
-  supported PHP (Docker runs 8.5 and would otherwise lock versions 8.2 can't install). Keep it when updating
+- Root `composer.json` sets `config.platform.php` to `8.4.1`, so `composer.lock` always resolves for the lowest
+  supported PHP (Docker runs 8.5 and would otherwise lock versions 8.4 can't install). Keep it when updating
 
 ## Testing
 
-- PHP: **PHPUnit 11** (the last major that runs on PHP 8.2), one `tests/` folder per package, suites in the root
+- PHP: **PHPUnit 11**, one `tests/` folder per package, suites in the root
   `phpunit.xml.dist`, run through `make test`. Tests are written by the `test-generator` agent (conventions in
   `.claude/agents/test-generator.md`)
 - JS: Jest 30 (plan decision D7) in `packages/editor` — `make npm test`; `jest.config.js` (jsdom, Babel with the WordPress preset); tests in `src/**/test/*.test.js`, written by the `test-generator` agent like the PHP tests
-- CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.2–8.6 with the locked
-  dependencies, plus lowest dependencies on 8.2 and highest on 8.6; `style` (php-cs-fixer dry run); `editor`
+- CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.4–8.6 with the locked
+  dependencies, plus lowest dependencies on 8.4 and highest on 8.5; `style` (php-cs-fixer dry run); `editor`
   (npm lint + build, bundle sizes in the job summary); `composer` (`composer validate`, and every package's
-  `require.php` must be `>=8.2 <8.7`). Adapter jobs per framework version: TODO (plan M1.5, with each adapter)
+  `require.php` must be `>=8.4.1 <8.7`); each adapter on its own with the newest framework major, on the lowest and highest PHP
 - Line endings: `.gitattributes` checks out every text file with LF, also on Windows
 
 ## Publishing

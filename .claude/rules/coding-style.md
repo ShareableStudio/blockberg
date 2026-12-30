@@ -41,9 +41,9 @@ final class Renderer
 
 - Every file starts with `declare(strict_types=1);`
 - Namespace root `Blockberg\`: `Blockberg\Core\…`, `Blockberg\Symfony\…`, `Blockberg\Yii3\…`, `Blockberg\Laravel\…`
-- **Supported PHP: 8.2 – 8.6** (`"php": ">=8.2 <8.7"` in every `composer.json`). Don't use syntax or functions
-  newer than 8.2 (no property hooks, asymmetric visibility, `array_find()`, pipe operator …). Docker runs 8.5,
-  so it won't catch this; CI on 8.2 will
+- **Supported PHP: 8.4 – 8.6** (`"php": ">=8.4.1 <8.7"` in every `composer.json`). Don't use syntax or functions
+  newer than 8.4 (no pipe operator, `array_first()`, `clone()` with properties …). Docker runs 8.5,
+  so it won't catch this; CI on 8.4 will
 - `final` classes by default; `readonly` properties for value objects (`Block`, `MediaItem`); promoted
   constructor properties
 - Depend on interfaces from `core` (`MediaStorageInterface`, `BlockTypeInterface`), never on an adapter class

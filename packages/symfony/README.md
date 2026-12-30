@@ -8,8 +8,8 @@ inside this bundle: you never need Node.
 
 ## Requirements
 
-- PHP 8.2 - 8.6
-- Symfony 6.4, 7.4 or 8 (Symfony 8 needs PHP 8.4 or newer), with FrameworkBundle and TwigBundle
+- PHP 8.4 - 8.6 (8.4.1 or newer)
+- Symfony 8, with FrameworkBundle and TwigBundle
 - SecurityBundle for the default upload access check (see [Media uploads](#media-uploads))
 
 ## Installation

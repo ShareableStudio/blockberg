@@ -4,11 +4,12 @@
 # @author    Yang <yang@shareable.studio>
 # @license   MIT (see LICENSE)
 
-# PHPUnit on every supported PHP version (8.2-8.6), PHP code style, the editor lint, unit tests and build,
+# PHPUnit on every supported PHP version (8.4-8.6), PHP code style, the editor lint, unit tests and build,
 # Composer files, and the Laravel adapter per framework version.
-# - locked:  composer.lock as committed (resolved for PHP 8.2 via config.platform.php), on every version
+# - locked:  composer.lock as committed (resolved for PHP 8.4 via config.platform.php), on every version
 # - lowest:  the lowest versions our constraints allow, on the lowest PHP
-# - highest: the newest versions, resolved for the newest PHP, so new releases break here before users see them
+# - highest: the newest versions, so new releases break here before users see them. On PHP 8.5: the Yii3 packages
+#   don't allow 8.6 yet; the Laravel and Symfony jobs cover their newest versions on 8.6
 name: CI
 
 on:
@@ -30,12 +31,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        php: ['8.4', '8.5', '8.6']
         dependencies: [locked]
         include:
-          - php: '8.2'
+          - php: '8.4'
             dependencies: lowest
-          - php: '8.6'
+          - php: '8.5'
             dependencies: highest
 
     steps:
@@ -160,7 +161,7 @@ jobs:
     name: Composer files
     runs-on: ubuntu-latest
     env:
-      PHP_RANGE: '>=8.2 <8.7'
+      PHP_RANGE: '>=8.4.1 <8.7'
     steps:
       - uses: actions/checkout@v7
 
@@ -199,7 +200,7 @@ jobs:
           exit "$status"
 
   # The Laravel adapter on its own (core as a path repository), per supported Laravel major and PHP version
-  # (matrix from plan task 1.5: each major up to the PHP versions it supports)
+  # (only the newest major is supported, on the lowest and highest PHP)
   laravel:
     name: Laravel ${{ matrix.laravel }} · PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
@@ -207,11 +208,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { laravel: '11', testbench: '9', php: '8.2' }
-          - { laravel: '11', testbench: '9', php: '8.6' }
-          - { laravel: '12', testbench: '10', php: '8.2' }
-          - { laravel: '12', testbench: '10', php: '8.6' }
-          - { laravel: '13', testbench: '11', php: '8.3' }
+          - { laravel: '13', testbench: '11', php: '8.4' }
           - { laravel: '13', testbench: '11', php: '8.6' }
     defaults:
       run:
@@ -236,16 +233,6 @@ jobs:
           key: composer-laravel-${{ matrix.laravel }}-${{ matrix.php }}-${{ hashFiles('packages/laravel/composer.json', 'packages/core/composer.json') }}
           restore-keys: composer-laravel-${{ matrix.laravel }}-${{ matrix.php }}-
 
-      # Laravel 11 is end of life: every 11.x release has open advisories (laravel/framework, listed in the
-      # adapter README). Ignore exactly these IDs on this job only, so a new advisory still fails it.
-      - name: Allow the known Laravel 11 advisories
-        if: matrix.laravel == '11'
-        run: |
-          jq '.config.policy.advisories["ignore-id"] = [
-                "PKSA-3r5d-mb8f-1qw9", "PKSA-mdq4-51ck-6kdq", "PKSA-m5cs-t1y6-qpcs",
-                "PKSA-d5tc-s1qs-h781", "PKSA-yxbx-3c9s-cjt9"
-              ]' composer.json > composer.tmp && mv composer.tmp composer.json
-
       - name: Install dependencies
         run: |
           composer config repositories.core path ../core
@@ -257,7 +244,7 @@ jobs:
         run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
 
   # The Symfony bundle on its own (core as a path repository), per supported Symfony major and PHP version
-  # (plan task 1.5: the lowest and highest PHP each major supports; Symfony 8 needs PHP 8.4)
+  # (only the newest major is supported, on the lowest and highest PHP)
   symfony:
     name: Symfony ${{ matrix.symfony }} · PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
@@ -265,10 +252,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { symfony: '6.4', constraint: '6.4.*', php: '8.2' }
-          - { symfony: '6.4', constraint: '6.4.*', php: '8.6' }
-          - { symfony: '7.4', constraint: '7.4.*', php: '8.2' }
-          - { symfony: '7.4', constraint: '7.4.*', php: '8.6' }
           - { symfony: '8', constraint: '^8.0', php: '8.4' }
           - { symfony: '8', constraint: '^8.0', php: '8.6' }
     defaults:
@@ -307,7 +290,7 @@ jobs:
         run: vendor/bin/phpunit --bootstrap vendor/autoload.php tests
 
   # The Yii3 adapter on its own (core as a path repository), on the current Yii3 releases. yiisoft/assets allows
-  # PHP 8.1-8.5 only, so there is no 8.6 row until it does; lowest dependencies on 8.2 check the declared ranges.
+  # PHP 8.1-8.5 only, so there is no 8.6 row until it does; lowest dependencies on 8.4 check the declared ranges.
   yii3:
     name: Yii3 · PHP ${{ matrix.php }}${{ matrix.lowest && ' · lowest' || '' }}
     runs-on: ubuntu-latest
@@ -315,8 +298,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { php: '8.2', lowest: true }
-          - { php: '8.2', lowest: false }
+          - { php: '8.4', lowest: true }
+          - { php: '8.4', lowest: false }
           - { php: '8.5', lowest: false }
     defaults:
       run:
