@@ -1,3 +1,11 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
 import './styles';
 import { createRoot } from '@wordpress/element';
 

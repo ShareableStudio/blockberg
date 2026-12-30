@@ -1,4 +1,12 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * Keeps the textarea the source of truth for the form: its value is parsed into blocks when the editor
  * starts, and the serialized blocks are written back after every change, so a plain form submit saves them.
  *

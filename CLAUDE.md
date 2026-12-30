@@ -37,9 +37,9 @@ src/
   options.js    validates init() options (docs/editor-options.md)
   Editor.jsx    BlockEditorProvider shell
   bridge.js     parse/serialize between blocks and the textarea value
-  blocks.js     which core blocks are registered (D2), plus the core/missing and classic fallbacks
-  classic.jsx   blockberg/classic: holds HTML stored without block comments, byte-for-byte
-  rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids
+  blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
+  classic.jsx   blockberg/classic: holds HTML stored without block comments, byte-for-byte (not wired in since the dev merge)
+  rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids (not wired in)
   media.js      mediaUpload adapter
   api.js        fetch wrapper (base URL, CSRF token)
   style.scss    scoped editor styles

@@ -30,7 +30,7 @@ Blockberg.init( document.querySelector( '#post_content' ), {
 | `csrf` | `{ header: string, token: string }` | none | Header added to every request to `uploadUrl`, for example `{ header: 'X-CSRF-Token', token: '…' }` |
 | `locale` | string | `'en'` | Editor language: `'de'`, `'de_DE'` and `'de-DE'` are all accepted |
 | `translations` | object | none: English | Jed locale data, the object `@wordpress/i18n`'s `setLocaleData()` takes: `{ "": { "domain": "default", "lang": "de" }, "Original": [ "Translation" ] }` |
-| `blocks` | string[] | every supported block | Which blocks the editor offers to insert (`'core/paragraph'`); content using other blocks still opens and saves unchanged. Inner blocks are added automatically (`core/list` brings `core/list-item`, `core/buttons` `core/button`, `core/columns` `core/column`, `core/gallery` `core/image`). Supported: `core/paragraph`, `heading`, `list`, `list-item`, `quote`, `image`, `gallery`, `buttons`, `button`, `columns`, `column`, `group`, `separator`, `spacer`, `code`, `preformatted`, `table`, `html`, `details` (all `core/`); any other name throws |
+| `blocks` | string[] | every supported block | Which blocks the editor offers to insert (`'core/paragraph'`); content using other blocks still opens and saves unchanged. List inner blocks too (`core/list` needs `core/list-item`, `core/buttons` `core/button`, `core/columns` `core/column`, `core/gallery` `core/image`). Supported: `core/paragraph`, `heading`, `list`, `list-item`, `quote`, `image`, `gallery`, `buttons`, `button`, `columns`, `column`, `group`, `separator`, `spacer`, `code`, `preformatted`, `table`, `html` (all `core/`); any other name is ignored with a console warning |
 | `maxUploadSize` | integer, bytes | none: no browser check | Larger files are refused in the browser, before they are sent |
 | `allowedMimeTypes` | string[] | none: no browser check | Exact lowercase MIME types (`'image/png'`, no `image/*`) accepted in the browser |
 | `placeholder` | string | Gutenberg's default | Text shown in an empty editor |
@@ -52,8 +52,8 @@ and a failed one with HTTP 4xx and `{ "error": "<message>" }`, shown in the edit
 
 ## Invalid options
 
-`init()` checks its arguments before anything else. A wrong type or value (an empty `uploadUrl`, a MIME type
-with a wildcard, `maxUploadSize: '10M'` …) throws a `TypeError` whose message names the option, and the
-textarea is left untouched, so the form still works as a plain text field. Leave out an option you don't
-set: `null` is not the same as absent, and is rejected like any other wrong type. An option name `init()`
+`init()` checks its arguments before anything else. A wrong type or value (an empty `uploadUrl`,
+`maxUploadSize: '10M'` …) throws a `TypeError` whose message names the option, and the
+textarea is left untouched, so the form still works as a plain text field. `null` means the
+same as leaving the option out. An option name `init()`
 doesn't know (a typo such as `uploadURL`) is ignored with a console warning.

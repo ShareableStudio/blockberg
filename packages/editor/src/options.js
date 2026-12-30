@@ -1,4 +1,12 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The options contract of Blockberg.init(): every environment setting the host app passes in.
  * All options are optional; resolveOptions() fills in the defaults and rejects wrong types.
  */

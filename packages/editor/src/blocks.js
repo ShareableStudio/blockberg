@@ -1,4 +1,12 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The blocks Blockberg ships (plan decision D2). Each one is imported on its own, never through
  * registerCoreBlocks(), so the bundle holds only these and none that need WordPress (embeds, dynamic blocks).
  */

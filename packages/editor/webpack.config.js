@@ -9,7 +9,8 @@
 // The @wordpress/scripts webpack preset, changed for use outside WordPress:
 // - @wordpress/* packages are bundled, not mapped to the `wp.*` globals WordPress provides
 //   (DependencyExtractionWebpackPlugin removed), so host apps need nothing but dist/
-// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk)
+// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk, and lazy
+//   import() chunks merged in, so dist/ holds no numbered chunk files)
 // - .mjs files may import without a file extension: some @wordpress/* build-module files do
 //   (e.g. 'fast-deep-equal/es6'), which webpack rejects for strict ESM by default
 // - client-side media processing (wasm-vips, GIF to video) is left out: @wordpress/upload-media only loads
@@ -96,25 +97,6 @@ const editor = {
 		path: path.resolve( __dirname, 'dist' ),
 		filename: '[name].js',
 		asyncChunks: false,
-	},
-	resolve: {
-		...defaultConfig.resolve,
-		alias: {
-			...defaultConfig.resolve.alias,
-			'@wordpress/vips/worker': false,
-			'@wordpress/video-conversion/worker': false,
-		},
-	},
-	module: {
-		...defaultConfig.module,
-		rules: [
-			...defaultConfig.module.rules,
-			{
-				test: /\.mjs$/,
-				include: /node_modules/,
-				resolve: { fullySpecified: false },
-			},
-		],
 	},
 	optimization: {
 		...defaultConfig.optimization,
