@@ -29,7 +29,7 @@ final class EditorAssetsRuntimeTest extends KernelTestCase
 
         self::assertStringContainsString('<link rel="stylesheet" href="/bundles/blockberg/' . $stylesheet . '">', $html);
         self::assertSame(1, substr_count($html, '<link rel="stylesheet"'));
-        self::assertStringContainsString('<script src="/bundles/blockberg/blockberg.js"></script>', $html);
+        self::assertStringContainsString('<script src="/bundles/blockberg/blockberg.min.js"></script>', $html);
     }
 
     /**

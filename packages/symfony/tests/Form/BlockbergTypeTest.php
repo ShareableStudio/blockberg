@@ -198,7 +198,7 @@ final class BlockbergTypeTest extends KernelTestCase
         $html = $this->twig('{{ form_widget(form.intro) }}{{ form_widget(form.body) }}', ['form' => $form->createView()]);
 
         self::assertSame(1, substr_count($html, '<link rel="stylesheet" href="/bundles/blockberg/blockberg.css">'));
-        self::assertSame(1, substr_count($html, '<script src="/bundles/blockberg/blockberg.js"></script>'));
+        self::assertSame(1, substr_count($html, '<script src="/bundles/blockberg/blockberg.min.js"></script>'));
         self::assertSame(2, substr_count($html, 'Blockberg.init('));
     }
 
@@ -211,9 +211,9 @@ final class BlockbergTypeTest extends KernelTestCase
         static::getContainer()->get('test.assets_runtime')->reset();
         $third = $this->render($this->form());
 
-        self::assertStringContainsString('blockberg.js', $first);
-        self::assertStringNotContainsString('blockberg.js', $second);
-        self::assertStringContainsString('blockberg.js', $third);
+        self::assertStringContainsString('blockberg.min.js', $first);
+        self::assertStringNotContainsString('blockberg.min.js', $second);
+        self::assertStringContainsString('blockberg.min.js', $third);
     }
 
     /**
@@ -270,7 +270,7 @@ final class BlockbergTypeTest extends KernelTestCase
 
         self::assertStringContainsString("<textarea id=\"post_content\" name=\"post[content]\">\n</textarea>", $html);
         self::assertStringContainsString('Blockberg.init(document.getElementById("post_content")', $html);
-        self::assertStringContainsString('<script src="/bundles/blockberg/blockberg.js"></script>', $html);
+        self::assertStringContainsString('<script src="/bundles/blockberg/blockberg.min.js"></script>', $html);
         self::assertStringContainsString('<link rel="stylesheet" href="/bundles/blockberg/blockberg.css">', $html);
     }
 

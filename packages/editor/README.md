@@ -11,7 +11,7 @@ and never call it directly.
 
 ```html
 <link rel="stylesheet" href="dist/blockberg.css">
-<script src="dist/blockberg.js"></script>
+<script src="dist/blockberg.min.js"></script>
 
 <textarea id="content" name="content"></textarea>
 <script>
@@ -26,16 +26,23 @@ and never call it directly.
 
 ### Files and loading
 
-`blockberg.js` is a few KB. The first `init()` loads the editor itself from the `blockberg-*.js` files **in the same
+The editor comes in two forms. Load one of them, with `blockberg.css`; both are used the same way.
+
+| Script | Size (gzip) | Use it when |
+|--------|-------------|-------------|
+| `blockberg.min.js` | 3 KB, then 1.2 MB in the background | Normal pages: the page isn't held up. The framework adapters use it. Needs the `blockberg-*.min.js` files next to it |
+| `blockberg.full.min.js` | 1.2 MB | You want a single file to copy or host, or you bundle the editor into your own script (it is the npm package's `main`). Add `defer` so it doesn't block the page |
+
+`blockberg.min.js` is a few KB. The first `init()` loads the editor itself from the `blockberg-*.min.js` files **in the same
 folder**, so the page isn't held up by it:
 
-- Publish the whole `dist/` folder, and load `blockberg.js` with a normal `<script src>` tag: it finds the other files
-  from its own URL. Don't bundle it into another script or load it as a module
-- `init()` returns before the editor is on screen; a loading box shows meanwhile. The textarea keeps its value, so the
+- Publish the whole `dist/` folder, and load `blockberg.min.js` with a normal `<script src>` tag: it finds the other files
+  from its own URL. To bundle the editor or load it as a module, use `blockberg.full.min.js`
+- With both files, `init()` returns before the editor is on screen; a loading box shows meanwhile. The textarea keeps its value, so the
   form can be submitted at any time, and `destroy()` cancels the loading
 - If a file can't be loaded, the textarea is shown again as a plain field and the reason is logged to the console
 
-**Turn on compression** for `.js` and `.css` on your web server. The scripts are about 5.2 MB uncompressed, 1.2 MB with
+**Turn on compression** for `.js` and `.css` on your web server. The editor is about 5.4 MB uncompressed, 1.2 MB with
 gzip and less with Brotli. For nginx: `gzip on; gzip_types text/css application/javascript text/javascript;`. PHP's
 built-in server doesn't compress.
 

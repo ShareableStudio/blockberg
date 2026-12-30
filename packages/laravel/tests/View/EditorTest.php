@@ -191,7 +191,7 @@ final class EditorTest extends TestCase
 
         $this->assertStringContainsString('<link rel="stylesheet" href="' . asset('vendor/blockberg/' . $stylesheet) . '">', $html);
         $this->assertSame(1, substr_count($html, '<link rel="stylesheet"'));
-        $this->assertStringContainsString('<script src="' . asset('vendor/blockberg/blockberg.js') . '"></script>', $html);
+        $this->assertStringContainsString('<script src="' . asset('vendor/blockberg/blockberg.min.js') . '"></script>', $html);
     }
 
     /**
@@ -220,7 +220,7 @@ final class EditorTest extends TestCase
         $html = Blade::render('<x-blockberg::editor name="a" /><x-blockberg::editor name="b" />');
 
         $css = '<link rel="stylesheet" href="' . asset('vendor/blockberg/blockberg.css') . '">';
-        $js = '<script src="' . asset('vendor/blockberg/blockberg.js') . '"></script>';
+        $js = '<script src="' . asset('vendor/blockberg/blockberg.min.js') . '"></script>';
 
         $this->assertSame(1, substr_count($html, $css));
         $this->assertSame(1, substr_count($html, $js));

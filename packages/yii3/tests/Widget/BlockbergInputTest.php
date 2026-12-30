@@ -236,7 +236,7 @@ final class BlockbergInputTest extends TestCase
 
         BlockbergInput::widget()->name('c')->render();
 
-        self::assertContains('blockberg.js', self::jsFiles($container));
+        self::assertContains('blockberg.min.js', self::jsFiles($container));
         self::assertContains('blockberg.css', self::cssFiles($container));
     }
 
@@ -247,7 +247,7 @@ final class BlockbergInputTest extends TestCase
         BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'de'])->render();
 
         self::assertSame(['blockberg.css'], self::cssFiles($container));
-        self::assertSame(['blockberg.js'], self::jsFiles($container));
+        self::assertSame(['blockberg.min.js'], self::jsFiles($container));
     }
 
     public function testRegistersTheRtlStylesheetAndTheSameScriptForARightToLeftLocale(): void
@@ -257,7 +257,7 @@ final class BlockbergInputTest extends TestCase
         BlockbergInput::widget()->name('c')->editorOptions(['locale' => 'he'])->render();
 
         self::assertSame(['blockberg-rtl.css'], self::cssFiles($container));
-        self::assertSame(['blockberg.js'], self::jsFiles($container));
+        self::assertSame(['blockberg.min.js'], self::jsFiles($container));
     }
 
     public function testTheLocaleFromTheEditorParamsDecidesWhenTheWidgetSetsNone(): void

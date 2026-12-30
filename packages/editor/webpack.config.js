@@ -9,17 +9,18 @@
 // The @wordpress/scripts webpack preset, changed for use outside WordPress:
 // - @wordpress/* packages are bundled, not mapped to the `wp.*` globals WordPress provides
 //   (DependencyExtractionWebpackPlugin removed), so host apps need nothing but dist/
-// - one entry, written as dist/blockberg.js and dist/blockberg.css (no separate style-*.css chunk). blockberg.js is
-//   small and loads the editor from blockberg-*.js next to it: react, ui (WordPress's component libraries), vendor
+// - one entry, written as dist/blockberg.min.js and dist/blockberg.css (no separate style-*.css chunk). The script is
+//   small and loads the editor from blockberg-*.min.js next to it: react, ui (WordPress's component libraries), vendor
 //   (the other packages) and mount (our code). Their URLs carry a content hash, so an upgrade isn't served stale
 // - .mjs files may import without a file extension: some @wordpress/* build-module files do
 //   (e.g. 'fast-deep-equal/es6'), which webpack rejects for strict ESM by default
 // - client-side media processing (wasm-vips, GIF to video) is left out: @wordpress/upload-media only loads
 //   its workers when window.__clientSideMediaProcessing is set, which Blockberg never does; bundled, they
 //   added 15 MB of lazy chunks to dist/
+// - a second build of the same entry writes everything into one file, blockberg.full.min.js
 // - every CSS rule is put under .blockberg (postcss/scope.js), added to the preset's own PostCSS plugins
 //   (before cssnano) so the WordPress stylesheets can't reach the host page
-// - a second build writes frontend.css (+ -rtl) for rendered content, scoped under .blockberg-content
+// - a last build writes frontend.css (+ -rtl) for rendered content, scoped under .blockberg-content
 //   (docs/frontend-css.md); it runs after the editor build, which cleans dist/, and drops its empty JS
 const path = require( 'path' );
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
@@ -100,8 +101,8 @@ const editor = {
 	output: {
 		...defaultConfig.output,
 		path: path.resolve( __dirname, 'dist' ),
-		filename: '[name].js',
-		chunkFilename: 'blockberg-[name].js?v=[contenthash:8]',
+		filename: '[name].min.js',
+		chunkFilename: 'blockberg-[name].min.js?v=[contenthash:8]',
 	},
 	optimization: {
 		...defaultConfig.optimization,
@@ -151,6 +152,34 @@ const editor = {
 	},
 	module: moduleWith( scope( { wrapperFor: () => '.blockberg' } ) ),
 	plugins,
+};
+
+// The same editor in one file, for pages that want a single script and for apps that bundle it. It uses the
+// stylesheet of the build above.
+const full = {
+	...editor,
+	name: 'full',
+	dependencies: [ 'editor' ],
+	entry: {
+		'blockberg.full': path.resolve( __dirname, 'src/index.js' ),
+	},
+	output: {
+		...editor.output,
+		asyncChunks: false,
+		publicPath: '',
+		clean: false,
+	},
+	optimization: {
+		...defaultConfig.optimization,
+		splitChunks: false,
+	},
+	resolve: {
+		...editor.resolve,
+		alias: {
+			...editor.resolve.alias,
+			[ path.resolve( __dirname, 'src/styles.js' ) ]: false,
+		},
+	},
 };
 
 // Removes the JS a CSS-only entry produces.
@@ -205,4 +234,4 @@ const frontend = {
 	plugins: [ ...plugins, new DropEntryScript( 'frontend' ) ],
 };
 
-module.exports = [ editor, frontend ];
+module.exports = [ editor, full, frontend ];

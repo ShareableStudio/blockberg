@@ -47,7 +47,7 @@ final class EditorAssetsRuntime implements RuntimeExtensionInterface, ResetInter
         return sprintf(
             '<link rel="stylesheet" href="%s">' . "\n" . '<script src="%s"></script>' . "\n",
             htmlspecialchars($this->url($this->isRightToLeft() ? 'blockberg-rtl.css' : 'blockberg.css'), ENT_QUOTES),
-            htmlspecialchars($this->url('blockberg.js'), ENT_QUOTES),
+            htmlspecialchars($this->url('blockberg.min.js'), ENT_QUOTES),
         );
     }
 

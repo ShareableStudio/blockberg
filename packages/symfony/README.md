@@ -198,5 +198,5 @@ See [docs/output-safety.md](../../docs/output-safety.md).
 
 ## Licence
 
-The PHP code of this bundle is MIT. The editor files in `public/` (`blockberg.js`, `blockberg-*.js`, `blockberg.css`,
+The PHP code of this bundle is MIT. The editor files in `public/` (`blockberg.min.js`, `blockberg-*.min.js`, `blockberg.css`,
 `frontend.css`, ...) contain `@wordpress/*` code and are distributed under GPL-2.0-or-later.

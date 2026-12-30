@@ -148,5 +148,5 @@ open http://localhost:8101.
 
 ## Licence
 
-The PHP code of this package is MIT. The editor files in `dist/` (`blockberg.js`, `blockberg-*.js`, `blockberg.css`,
+The PHP code of this package is MIT. The editor files in `dist/` (`blockberg.min.js`, `blockberg-*.min.js`, `blockberg.css`,
 `frontend.css`, ...) contain `@wordpress/*` code and are distributed under GPL-2.0-or-later.

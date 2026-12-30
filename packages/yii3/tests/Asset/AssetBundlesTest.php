@@ -15,7 +15,7 @@ final class AssetBundlesTest extends TestCase
     {
         $bundle = new BlockbergAsset();
 
-        self::assertSame(['blockberg.js'], $bundle->js);
+        self::assertSame(['blockberg.min.js'], $bundle->js);
         self::assertSame(['blockberg.css'], $bundle->css);
     }
 
@@ -49,7 +49,7 @@ final class AssetBundlesTest extends TestCase
         [$js] = array_keys($container->get(AssetManager::class)->getJsFiles());
         [$css] = array_keys($container->get(AssetManager::class)->getCssFiles());
         self::assertStringStartsWith('/assets/', $js);
-        self::assertStringEndsWith('/blockberg.js', $js);
+        self::assertStringEndsWith('/blockberg.min.js', $js);
         self::assertStringEndsWith('/blockberg.css', $css);
         self::assertFileExists($this->directory . '/public' . $js);
         self::assertFileExists($this->directory . '/public' . $css);

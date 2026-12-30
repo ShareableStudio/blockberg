@@ -32,7 +32,7 @@ paths:
 - `react` / `react-dom` match the version the pinned `@wordpress/element` expects
 - Upgrade **all** `@wordpress/*` packages together, in a dedicated PR, and only after the user approves the
   plan. No other change in that PR
-- Check bundle size (`dist/blockberg.js`) before and after adding a package or block; report the difference
+- Check bundle size (`dist/blockberg.full.min.js`) before and after adding a package or block; report the difference
 
 ## Extending
 

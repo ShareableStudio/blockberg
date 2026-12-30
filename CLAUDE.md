@@ -47,7 +47,8 @@ src/
   media.js      mediaUpload adapter
   api.js        fetch wrapper (base URL, CSRF token)
   style.scss    scoped editor styles
-dist/           blockberg.js (entry), blockberg-*.js (the editor, loaded by the entry), blockberg.css, frontend.css
+dist/           blockberg.min.js (entry) + blockberg-*.min.js (the editor, loaded by the entry), blockberg.full.min.js
+                (all in one file), blockberg.css, frontend.css
 ```
 
 ### packages/core
@@ -115,7 +116,7 @@ make test packages/core             # core tests only
 make test-coverage                  # HTML coverage in runtime/coverage
 make cs-fix [files]                 # php-cs-fixer (.php-cs-fixer.php: PSR-12 + strict types)
 make npm install                    # root package.json, npm workspaces (packages/editor)
-make editor-build                   # wp-scripts build → packages/editor/dist/blockberg.js, blockberg.css
+make editor-build                   # wp-scripts build → packages/editor/dist/blockberg.min.js, blockberg.css
 make npm run dev                    # wp-scripts watch mode
 make npm run lint                   # ESLint + stylelint (@wordpress/scripts configs)
 make shell                          # sh in the PHP container
@@ -135,7 +136,7 @@ Make treats `-x` flags as its own, so commands with flags run through compose di
   constraint at the first release (release tooling decision)
 - `packages/editor/webpack.config.js` changes the wp-scripts preset: `@wordpress/*` are **bundled** (the
   dependency-extraction plugin, which maps them to WordPress's `wp.*` globals, is removed) and the output is one
-  `blockberg.js` + `blockberg.css` (+ `-rtl.css`), where `blockberg.js` loads the editor from `blockberg-*.js` next to it. The in-browser media workers (`@wordpress/vips/worker`, `video-conversion/worker`,
+  `blockberg.min.js` + `blockberg.css` (+ `-rtl.css`), where `blockberg.min.js` loads the editor from `blockberg-*.min.js` next to it; `blockberg.full.min.js` is the same editor in one file. The in-browser media workers (`@wordpress/vips/worker`, `video-conversion/worker`,
   ~15 MB) are aliased to empty modules: they only run when WordPress sets `window.__clientSideMediaProcessing`
 - `packages/editor/dist/` is git-ignored; CI builds it and copies it into each adapter's release
 - JS formatting: `@wordpress/prettier-config` (tabs), ESLint: `@wordpress/scripts` flat config (`eslint.config.cjs`)

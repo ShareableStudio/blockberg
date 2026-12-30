@@ -28,5 +28,5 @@ final class BlockbergRtlAsset extends AssetBundle
 
     public array $css = ['blockberg-rtl.css'];
 
-    public array $js = ['blockberg.js'];
+    public array $js = ['blockberg.min.js'];
 }

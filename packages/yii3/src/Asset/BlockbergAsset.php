@@ -27,5 +27,5 @@ final class BlockbergAsset extends AssetBundle
 
     public array $css = ['blockberg.css'];
 
-    public array $js = ['blockberg.js'];
+    public array $js = ['blockberg.min.js'];
 }

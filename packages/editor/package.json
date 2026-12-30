@@ -10,7 +10,7 @@
 		"block-editor",
 		"blocks"
 	],
-	"main": "dist/blockberg.js",
+	"main": "dist/blockberg.full.min.js",
 	"files": [
 		"dist"
 	],
