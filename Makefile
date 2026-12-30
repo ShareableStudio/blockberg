@@ -114,7 +114,7 @@ laravel-example-setup: ## Install the Laravel example app (run make editor-build
 endif
 
 ifeq ($(PRIMARY_GOAL),laravel-example)
-laravel-example: ## Serve the Laravel example on http://localhost:8099 (demo@example.test / demo).
+laravel-example: ## Serve the Laravel example on http://localhost:8099.
 	docker compose up laravel-example
 endif
 

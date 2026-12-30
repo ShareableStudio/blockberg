@@ -14,8 +14,7 @@ make laravel-example-setup  # composer install, .env, key, SQLite, migrate --see
 make laravel-example        # serves http://localhost:8099
 ```
 
-Log in with the seeded demo user `demo@example.test` / `demo` (test credentials for this local example only),
-then open **New post**.
+http://localhost:8099 opens the full-screen page builder with a new post. The demo has no login, and image uploads are open too: run it locally only.
 
 `make laravel-example-setup` copies `packages/editor/dist` into `packages/laravel/dist` and publishes it with
 `php artisan vendor:publish --tag=blockberg-assets` to `public/vendor/blockberg`. The adapter is required
@@ -35,10 +34,10 @@ Everything not listed here is the untouched Laravel skeleton.
 | `.gitignore` | also ignores `/public/vendor` (the published editor assets) |
 | `app/Models/Post.php`, `database/migrations/*_create_posts_table.php` | the post: `title`, `content` (cast with `Blockberg\Laravel\Casts\BlockContent`) |
 | `app/Http/Controllers/PostController.php` | index, create, store, show, edit, update |
-| `app/Http/Controllers/LoginController.php` | a tiny login form with `Auth::attempt` (no Breeze or Jetstream) |
-| `routes/web.php` | `login` route and the posts resource behind `auth`; the adapter's upload route also needs `auth` |
-| `database/seeders/DatabaseSeeder.php` | the demo user |
-| `resources/views/layouts`, `auth`, `posts` | the pages; the post form uses `<x-blockberg::editor name="content" :value="$post->content ?? ''" />`, the show page outputs `{{ $post->content }}` and loads `vendor/blockberg/frontend.css` |
+| `routes/web.php` | `/` opens the page builder with a new post; the posts resource, without a login |
+| `config/blockberg.php` | removes `auth` from the adapter's upload route, because the demo has no login |
+| `database/seeders/DatabaseSeeder.php` | seeds nothing: the demo starts empty |
+| `resources/views/layouts`, `posts` | the pages; the post form uses `<x-blockberg::editor name="content" :value="$post->content ?? ''" />`, the show page outputs `{{ $post->content }}` and loads `vendor/blockberg/frontend.css` |
 
 The skeleton's `CLAUDE.md` and `AGENTS.md` were removed (they would shadow this repository's), and uploads go
 to the `public` disk (`php artisan storage:link`).
