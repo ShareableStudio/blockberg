@@ -7,6 +7,8 @@ import '@wordpress/components/build-style/style.css';
 import '@wordpress/block-editor/build-style/style.css';
 import '@wordpress/block-editor/build-style/content.css';
 import '@wordpress/block-library/build-style/common.css';
+// eslint-disable-next-line import/no-unresolved -- aliased in webpack.config.js, the package doesn't export it
+import '@wordpress/format-library/build-style/style.css';
 
 import '@wordpress/block-library/build-style/paragraph/style.css';
 import '@wordpress/block-library/build-style/paragraph/editor.css';

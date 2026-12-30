@@ -87,7 +87,8 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
    only (about 54 KB unminified for the D2 set), plus `build-style/common.css` (`has-text-align-*`, `aligncenter`,
    legacy preset classes). Rules for features we don't support are left out (the image lightbox, its
    `--wp--lightbox-*` variables)
-2. **Layout base styles**: written by us (not copied), from the layout definitions in `@wordpress/block-editor`:
+2. **Layout base styles**: written by us (not copied), from the layout definitions in `@wordpress/block-editor`
+   (`src/_layout-defaults.scss`, shared with the editor canvas):
 
    | Selector | Rules |
    |----------|-------|
@@ -116,7 +117,7 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
    | `--wp--preset--color--<slug>`, `has-<slug>-color`, `has-<slug>-background-color` | colour presets | the editor's palette |
    | `--wp--preset--font-size--<slug>`, `has-<slug>-font-size` | font-size presets | the editor's font sizes |
 
-   The palette, font sizes and spacing scale are the editor's settings (task 3.2 options): whatever presets the
+   The palette and font sizes are the editor's settings (`src/features.js`); it offers custom spacing only, no spacing presets: whatever presets the
    editor offers, `frontend.css` must define the same slugs. Hosts that change the presets override these
    variables and classes in their own CSS.
 

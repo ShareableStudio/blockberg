@@ -24,6 +24,10 @@ const path = require( 'path' );
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const scope = require( './postcss/scope' );
 
+const formatLibrary = path.dirname(
+	require.resolve( '@wordpress/format-library/package.json' )
+);
+
 /**
  * Adds the scope plugin to every postcss-loader in the preset's rules, before cssnano when present.
  *
@@ -108,6 +112,18 @@ const editor = {
 			...defaultConfig.resolve?.alias,
 			'@wordpress/vips/worker': false,
 			'@wordpress/video-conversion/worker': false,
+			'@wordpress/latex-to-mathml': false,
+			// formats.js loads it with require(), which would pick the package's CommonJS build and, through it, second
+			// copies of block-editor and rich-text.
+			'@wordpress/format-library$': path.join(
+				formatLibrary,
+				'build-module/index.mjs'
+			),
+			// Its stylesheet isn't in the package's exports.
+			'@wordpress/format-library/build-style': path.join(
+				formatLibrary,
+				'build-style'
+			),
 		},
 	},
 	module: moduleWith( scope( { wrapperFor: () => '.blockberg' } ) ),

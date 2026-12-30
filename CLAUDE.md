@@ -38,6 +38,8 @@ src/
   Editor.jsx    BlockEditorProvider shell
   bridge.js     parse/serialize between blocks and the textarea value
   blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
+  formats.js    inline formats (bold, italic, link ...) from @wordpress/format-library, minus those needing WordPress
+  features.js   colour, font size and spacing settings the block sidebar offers
   classic.jsx   blockberg/classic: holds HTML stored without block comments, byte-for-byte (not wired in since the dev merge)
   rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids (not wired in)
   media.js      mediaUpload adapter

@@ -1,0 +1,122 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
+// The layout base styles, written by us from the layout definitions the
+// renderer outputs (core's LayoutSupport). Used by frontend.css and by the
+// editor canvas, so containers look the same in both.
+@mixin blockberg-layout-defaults {
+	// Each container's values apply to its own children only.
+	:is(.is-layout-flow, .is-layout-constrained) > * {
+		--blockberg-block-gap: initial;
+		--blockberg-content-size: initial;
+		--blockberg-wide-size: initial;
+		margin-block-start: var(--blockberg-gap, var(--wp--style--block-gap));
+		margin-block-end: 0;
+	}
+
+	// The container turns its inputs (inline --blockberg-* from the renderer) into
+	// the values its children read; the children reset the inputs above, so a
+	// nested container starts from the defaults again.
+	:is(.is-layout-flow, .is-layout-constrained) {
+		--blockberg-gap: var(--blockberg-block-gap, var(--wp--style--block-gap));
+		--blockberg-max: var(--blockberg-content-size, 650px);
+		--blockberg-max-wide: var(--blockberg-wide-size, 1000px);
+	}
+
+	:is(.is-layout-flow, .is-layout-constrained) > :first-child {
+		margin-block-start: 0;
+	}
+
+	.is-layout-constrained > :not(.alignleft, .alignright, .alignfull) {
+		max-width: var(--blockberg-max);
+		margin-right: auto;
+		margin-left: auto;
+	}
+
+	.is-layout-constrained > .alignwide {
+		max-width: var(--blockberg-max-wide);
+	}
+
+	:is(.is-layout-flow, .is-layout-constrained) > .alignleft {
+		float: left;
+		margin-inline-start: 0;
+		margin-inline-end: 2em;
+	}
+
+	:is(.is-layout-flow, .is-layout-constrained) > .alignright {
+		float: right;
+		margin-inline-start: 2em;
+		margin-inline-end: 0;
+	}
+
+	:is(.is-layout-flow, .is-layout-constrained) > .aligncenter {
+		margin-right: auto !important; // beats block-library's own auto margins on some blocks
+		margin-left: auto !important;
+	}
+
+	.is-layout-flex {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--wp--style--block-gap);
+	}
+
+	.is-layout-flex > * {
+		margin: 0;
+	}
+
+	.is-layout-flex.is-vertical {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.is-layout-flex.is-nowrap {
+		flex-wrap: nowrap;
+	}
+
+	.is-layout-flex:not(.is-vertical).is-content-justification-left {
+		justify-content: flex-start;
+	}
+
+	.is-layout-flex:not(.is-vertical).is-content-justification-center {
+		justify-content: center;
+	}
+
+	.is-layout-flex:not(.is-vertical).is-content-justification-right {
+		justify-content: flex-end;
+	}
+
+	.is-layout-flex:not(.is-vertical).is-content-justification-space-between {
+		justify-content: space-between;
+	}
+
+	.is-layout-flex.is-vertical.is-content-justification-left {
+		align-items: flex-start;
+	}
+
+	.is-layout-flex.is-vertical.is-content-justification-center {
+		align-items: center;
+	}
+
+	.is-layout-flex.is-vertical.is-content-justification-right {
+		align-items: flex-end;
+	}
+
+	.is-layout-flex.is-vertical.is-content-justification-stretch {
+		align-items: stretch;
+	}
+
+	.is-layout-grid {
+		display: grid;
+		gap: var(--wp--style--block-gap);
+	}
+
+	.is-layout-grid > * {
+		margin: 0;
+	}
+}

@@ -13,6 +13,7 @@ import { createApi } from './api';
 import { allowedBlockTypes, registerBlocks } from './blocks';
 import { hideTextarea, linkLabels, readBlocks } from './bridge';
 import Editor from './Editor';
+import { registerFormats } from './formats';
 import { loadTranslations } from './i18n';
 import { resolveOptions } from './options';
 
@@ -31,9 +32,10 @@ export function init( textarea, options = {} ) {
 	}
 	const resolved = resolveOptions( options );
 
-	// Before registering: block titles are translated when a block is registered.
+	// Before registering: block and format titles are translated when they are registered.
 	const { lang, dir } = loadTranslations( resolved );
 	registerBlocks();
+	registerFormats();
 
 	const container = document.createElement( 'div' );
 	container.className = 'blockberg';

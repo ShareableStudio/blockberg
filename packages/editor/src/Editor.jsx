@@ -3,6 +3,9 @@
  * inside the `.blockberg` wrapper that index.js mounts after the textarea.
  */
 import {
+	// The only way to output the generated block CSS in our own scope; the package version is pinned.
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__unstableEditorStyles as EditorStyles,
 	BlockEditorKeyboardShortcuts,
 	BlockEditorProvider,
 	BlockInspector,
@@ -31,6 +34,7 @@ import { serialize } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 
 import { writeBlocks, writeValue } from './bridge';
+import { BLOCK_FEATURES } from './features';
 import { createMediaUpload } from './media';
 
 // Our own icons: the Dashicons font the `icon="undo"` shorthand needs is a WordPress core asset, not in npm.
@@ -229,6 +233,7 @@ export default function Editor( {
 			bodyPlaceholder: options.placeholder || undefined,
 			hasFixedToolbar: false,
 			mediaUpload,
+			__experimentalFeatures: BLOCK_FEATURES,
 		} ),
 		[ allowedBlockTypes, options.placeholder, mediaUpload ]
 	);
@@ -313,6 +318,8 @@ export default function Editor( {
 						size="compact"
 					/>
 				</div>
+				{ /* The CSS the block editor generates per block: content width, gaps, columns. */ }
+				<EditorStyles scope=".blockberg .blockberg__canvas" />
 				<div className="blockberg__body">
 					<div className="blockberg__canvas editor-styles-wrapper">
 						<BlockTools>

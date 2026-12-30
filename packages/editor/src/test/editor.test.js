@@ -1,8 +1,11 @@
 /* global describe, it, expect, jest, beforeEach, afterEach, KeyboardEvent */
 import { act } from 'react';
 import { createBlock } from '@wordpress/blocks';
+import { select } from '@wordpress/data';
+import { store as richTextStore } from '@wordpress/rich-text';
 
 import { init } from '../index';
+import { BLOCK_FEATURES } from '../features';
 
 // The block editor's provider is replaced by a thin wrapper that hands its onChange to the test, so edits
 // (and so undo steps) can be made without typing into a contenteditable, which jsdom doesn't support well.
@@ -154,6 +157,29 @@ describe( 'Editor', () => {
 			await mount( { withForm: false } );
 
 			await expect( busy( 1 ) ).resolves.toBeUndefined();
+		} );
+	} );
+
+	describe( 'init', () => {
+		it( 'registers the inline formats', async () => {
+			await mount();
+
+			expect(
+				select( richTextStore ).getFormatType( 'core/bold' )
+			).toBeDefined();
+			expect(
+				select( richTextStore ).getFormatType( 'core/math' )
+			).toBeUndefined();
+		} );
+	} );
+
+	describe( 'settings', () => {
+		it( 'passes BLOCK_FEATURES to the provider as __experimentalFeatures', async () => {
+			await mount();
+
+			expect( mockProviderProps.settings.__experimentalFeatures ).toBe(
+				BLOCK_FEATURES
+			);
 		} );
 	} );
 
