@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 // Mock upload endpoint for the demo page, run by PHP's built-in server (make demo). It stores nothing: the
