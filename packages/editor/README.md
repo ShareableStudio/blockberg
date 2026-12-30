@@ -82,6 +82,10 @@ make editor-build
 make demo            # http://localhost:8098/demo/
 ```
 
+`demo/landing.html` (http://localhost:8098/demo/landing.html) is a full-screen landing page about Blockberg, opened
+in the editor. It is plain HTML with no PHP, framework or database: any web server that also serves `dist/` can
+host it. Uploads are off and nothing is saved.
+
 ## Licence
 
 The built files in `dist/` contain `@wordpress/*` code and are distributed under GPL-2.0-or-later.
