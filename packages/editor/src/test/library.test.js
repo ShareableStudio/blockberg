@@ -217,9 +217,9 @@ describe( 'createLibrary with the address of a Blockberg Media library', () => {
 			'http://localhost/blockberg-media?r=picker.js',
 		],
 		[
-			'an absolute address',
-			'https://files.example.test/media.php',
-			'https://files.example.test/media.php?r=picker.js',
+			'an absolute address on the same origin',
+			'http://localhost/media.php',
+			'http://localhost/media.php?r=picker.js',
 		],
 		[
 			'an address with a query',
@@ -245,6 +245,63 @@ describe( 'createLibrary with the address of a Blockberg Media library', () => {
 			await pending;
 		}
 	);
+
+	it.each( [
+		[ 'another origin', 'https://files.example.test/media.php' ],
+		[ 'another port', 'http://localhost:8080/media.php' ],
+		[ 'another scheme', 'https://localhost/media.php' ],
+		[ 'another subdomain', 'http://cdn.localhost/media.php' ],
+		[ 'a protocol-relative address', '//files.example.test/media.php' ],
+		[ 'a javascript: address', 'javascript:alert(1)' ],
+	] )(
+		'refuses %s with a notice and adds no script',
+		async ( name, address ) => {
+			window.BlockbergMedia = undefined;
+			const { library, onNotice } = make( address );
+
+			expect( await library( ask ) ).toEqual( [] );
+			await flush();
+
+			expect( scripts ).toHaveLength( 0 );
+			expect( onNotice ).toHaveBeenCalledTimes( 1 );
+			expect( onNotice.mock.calls[ 0 ][ 0 ] ).toContain(
+				'The media library failed:'
+			);
+			expect( onNotice.mock.calls[ 0 ][ 0 ] ).toContain(
+				'has to be on the same site as the page'
+			);
+		}
+	);
+
+	it( 'refuses an address of another origin on every click', async () => {
+		const { library, onNotice } = make(
+			'https://files.example.test/m.php'
+		);
+
+		await library( ask );
+		await library( ask );
+
+		expect( onNotice ).toHaveBeenCalledTimes( 2 );
+		expect( scripts ).toHaveLength( 0 );
+	} );
+
+	it( 'still loads a same-origin address after another editor refused its own', async () => {
+		const refused = make( 'https://files.example.test/m.php' ).library;
+		const { library } = make( '/blockberg-media' );
+
+		await refused( ask );
+		const pending = library( ask );
+		await flush();
+
+		expect( scripts ).toHaveLength( 1 );
+		expect( scripts[ 0 ].src ).toBe(
+			'http://localhost/blockberg-media?r=picker.js'
+		);
+
+		window.BlockbergMedia = { open: jest.fn().mockResolvedValue( null ) };
+		fire( scripts[ 0 ], 'load' );
+		await pending;
+	} );
 
 	it( 'loads one script for two clicks', async () => {
 		const { library } = make( '/blockberg-media' );

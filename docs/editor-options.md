@@ -70,8 +70,8 @@ In Laravel, Symfony and Yii3 this is one line in the `editor` settings of the pa
 'editor' => [ 'mediaLibrary' => '/blockberg-media' ],
 ```
 
-The editor loads the library's script on the first click. The library has to be on the same site as the page, and shows
-the language of the editor when it has it.
+The editor loads the library's script on the first click. The library has to be on the same site as the page (scheme,
+host and port); another address is refused. It shows the language of the editor when it has it.
 
 ### Your own library
 

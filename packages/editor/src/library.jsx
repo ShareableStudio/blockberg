@@ -42,6 +42,14 @@ function loadPicker( address ) {
 	}
 
 	const url = new URL( address, document.baseURI );
+	if ( url.origin !== window.location.origin ) {
+		return Promise.reject(
+			new Error(
+				'Blockberg: mediaLibrary has to be on the same site as the page.'
+			)
+		);
+	}
+
 	url.searchParams.set( 'r', 'picker.js' );
 	if ( ! pickers.has( url.href ) ) {
 		const picker = new Promise( ( resolve, reject ) => {
