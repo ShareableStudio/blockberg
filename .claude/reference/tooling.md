@@ -7,8 +7,7 @@
 - Root `composer.json` (`blockberg/monorepo`, not published) requires `blockberg/core` from `packages/*` and the
   dev tools. An adapter is added to it (and its suite to `phpunit.xml.dist`) when the adapter gets code, so the
   root install doesn't pull Symfony, Yii3 and Laravel before they are needed
-- Packages require each other as `"blockberg/core": "@dev"` for now. TODO: replace with the shared version
-  constraint at the first release (release tooling decision)
+- Packages require each other as `"blockberg/core": "@dev"`. The release writes the version there
 - `packages/editor/webpack.config.js` changes the wp-scripts preset: `@wordpress/*` are **bundled** (the
   dependency-extraction plugin, which maps them to WordPress's `wp.*` globals, is removed) and the output is one
   `blockberg.min.js` + `blockberg.css` (+ `-rtl.css`), where `blockberg.min.js` loads the editor from `blockberg-*.min.js` next to it; `blockberg.full.min.js` is the same editor in one file. The in-browser media workers (`@wordpress/vips/worker`, `video-conversion/worker`,
@@ -34,6 +33,30 @@
 ## Publishing
 
 - Development, issues and PRs happen only in this monorepo.
-- Composer packages are published through read-only split repositories (one per package), pushed by a GitHub
-  Action on every commit and tag. Packagist points at the split repos.
-- `@blockberg/editor` is published to npm directly from `packages/editor`.
+- Composer packages are published through read-only repositories, one per package, named `blockberg-core`,
+  `blockberg-laravel`, `blockberg-symfony` and `blockberg-yii3`.
+- `@blockberg/editor` goes to npm from `packages/editor`; the release workflow does not do that yet.
+
+## Releasing
+
+All packages have one version. The tag is the version: nothing in the repository has to be raised.
+
+1. Cut `release/vX.Y.Z` from `main`. Fixes for the release go there
+2. Write what changed in `CHANGELOG.md`
+3. Tag test versions on that branch: `v0.1.0-alpha.1`, `.2` …, then `-rc.1`
+4. When it is good, bring the branch to `main` and tag `vX.Y.Z` there
+
+`.github/workflows/release.yml` does the rest: it refuses a tag on the wrong branch, runs CI, builds the packages
+(`tools/release/build.mjs`), sends them to the read-only repositories (`tools/release/push.sh`) and makes the GitHub
+release. Packagist reads those repositories. Started by hand (Actions → Release → Run workflow) it only builds.
+
+In a built package `@dev` is replaced by `^` and the version, tests are left out, and links to other folders lead to this
+repository.
+
+**Before the first release**, once:
+
+- A fine-grained token of the organisation for the read-only repositories, with *Contents: read and write*, as the
+  secret `SPLIT_TOKEN` of this repository
+- After the first tag: submit each read-only repository on packagist.org
+
+A tag that was published is never moved or used again: make the next one.
