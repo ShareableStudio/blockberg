@@ -15,7 +15,7 @@ inside this bundle: you never need Node.
 ## Installation
 
 ```
-composer require blockberg/symfony:^0.1@alpha blockberg/core:^0.1@alpha
+composer require blockberg/symfony
 ```
 
 Register the bundle if Flex did not (`config/bundles.php`):

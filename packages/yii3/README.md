@@ -15,7 +15,7 @@ inside this package: you never need Node.
 ## Installation
 
 ```
-composer require blockberg/yii3:^0.1@alpha blockberg/core:^0.1@alpha
+composer require blockberg/yii3
 ```
 
 The config plugin merges the package's `params`, `di` and `routes` into your app. The layout must output the

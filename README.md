@@ -6,13 +6,11 @@ Blockberg turns a plain `<textarea>` into the block editor and stores content as
 same format WordPress uses, in a normal text column. It uses the `@wordpress/*` npm packages as dependencies,
 with no fork, and adds a framework-agnostic PHP parser and renderer plus a thin adapter per framework.
 
-> **Status: alpha.** It works and is tested, but options and file names may still change before 1.0.
-
 ## Packages
 
 | Package | Registry | What |
 |---------|----------|------|
-| `@blockberg/editor` | npm | The editor bundle: `Blockberg.init(textarea, options)` |
+| `@blockberg/editor` | not on npm yet | The editor bundle: `Blockberg.init(textarea, options)` |
 | `blockberg/core` | Composer | Parser, block registry and renderer, no framework |
 | `blockberg/symfony` | Composer | Symfony bundle: form type, Twig filter, media upload |
 | `blockberg/yii3` | Composer | Yii3 widget, asset and media upload action |
@@ -22,10 +20,8 @@ PHP 8.4 – 8.6, with the newest major of each framework: Laravel 13, Symfony 8,
 
 ## Install
 
-While the packages are alpha, Composer wants every one of them named:
-
 ```
-composer require blockberg/laravel:^0.1@alpha blockberg/core:^0.1@alpha
+composer require blockberg/laravel
 ```
 
 The same for `blockberg/symfony` and `blockberg/yii3`. Then follow the README of the package:

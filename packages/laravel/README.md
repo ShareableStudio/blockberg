@@ -15,7 +15,7 @@ inside this package: you never need Node.
 ## Installation
 
 ```bash
-composer require blockberg/laravel:^0.1@alpha blockberg/core:^0.1@alpha
+composer require blockberg/laravel
 php artisan vendor:publish --tag=blockberg-assets
 php artisan storage:link
 ```

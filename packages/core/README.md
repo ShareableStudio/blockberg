@@ -8,7 +8,7 @@ For the editor itself take the package of your framework, which brings this one 
 [`blockberg/yii3`](../yii3/README.md).
 
 ```
-composer require blockberg/core:^0.1@alpha
+composer require blockberg/core
 ```
 
 PHP 8.4.1 – 8.6.

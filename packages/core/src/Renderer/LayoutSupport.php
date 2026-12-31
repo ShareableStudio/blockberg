@@ -29,7 +29,7 @@ use Blockberg\Core\Parser\Block;
 final class LayoutSupport
 {
     /**
-     * Layout support of the 0.1.0 block set, from each block's block.json in @wordpress/block-library (version
+     * Layout support of the block set, from each block's block.json in @wordpress/block-library (version
      * pinned in packages/editor). The value is the default layout; [] means flow.
      */
     public const CORE_BLOCKS = [

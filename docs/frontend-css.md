@@ -42,7 +42,7 @@ CSS. Preset references inside styles look like `var(--wp--preset--color--<slug>)
 
 WordPress adds layout classes when it renders a page, not when the editor saves, and block-library's CSS
 selects them. `Blockberg\Core\Renderer\LayoutSupport` adds them to the block's first tag, for the blocks with
-layout support in the 0.1.0 set:
+layout support in the 1.0 set:
 
 | Block | Default layout |
 |-------|----------------|
@@ -72,7 +72,7 @@ Per-block values become inline styles on the same tag:
 Only allow-listed values become classes, and only plain lengths (`1.5rem`, `640px`, `0`) or spacing presets
 become styles; anything else in saved content is ignored. `new LayoutSupport([])` turns this off.
 
-**Not supported in 0.1.0** (falls back to the layout's default look): `layout.verticalAlignment`, the
+**Not supported in 1.0** (falls back to the layout's default look): `layout.verticalAlignment`, the
 `has-global-padding` class (needs root padding settings), per-viewport layout overrides, and gallery's
 per-instance `wp-block-gallery-<n>` class.
 
@@ -83,7 +83,7 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
 
 ## 3. What frontend.css contains
 
-1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for the 0.1.0 block set
+1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for the 1.0 block set
    only (about 54 KB unminified for the D2 set), plus `build-style/common.css` (`has-text-align-*`, `aligncenter`,
    legacy preset classes). Rules for features we don't support are left out (the image lightbox, its
    `--wp--lightbox-*` variables)
