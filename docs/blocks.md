@@ -1,7 +1,7 @@
 # Blocks
 
 These come with Blockberg. Offer fewer with the option [`blocks`](editor-options.md), add your own with
-[Floes](floes.md).
+[Blockberg Floes](floes.md).
 
 | Kind | Blocks |
 |---|---|

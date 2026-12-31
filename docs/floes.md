@@ -1,4 +1,4 @@
-# Floes: blocks of your own
+# Blockberg Floes: blocks of your own
 
 A **Floe** is a plugin of Blockberg: a piece of ice next to the big one. It adds a block to the editor, renders a block
 on the page, or both.

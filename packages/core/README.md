@@ -30,7 +30,7 @@ foreach (Blockberg::parse($post->content) as $block) {
 
 A block whose output is not saved, such as a list of latest posts, is a class that implements
 `Blockberg\Core\Renderer\DynamicBlockInterface`. Give a `Blockberg\Core\Registry\BlockRegistry` that holds it as the second argument of
-`render()`. To give the block an editor side too, make it a Floe: see [Floes](../../docs/floes.md).
+`render()`. To give the block an editor side too, make it a Floe: see [Blockberg Floes](../../docs/floes.md).
 
 ## Uploads
 

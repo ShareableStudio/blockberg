@@ -184,7 +184,7 @@ blockberg/media-laravel`), the image and gallery blocks can choose from the file
 
 The value is the address of the library; add your prefix if you moved it.
 
-## Floes
+## Blockberg Floes
 
 Blocks of your own, for the editor and the page. List their classes under `floes` in `config/blockberg.php`; the container
 makes them, so they can ask for your services. See

@@ -150,7 +150,7 @@ blockberg/media-yii3`), the image and gallery blocks can choose from the files t
 
 The value is the address of the library; add your prefix if you moved it.
 
-## Floes
+## Blockberg Floes
 
 Blocks of your own, for the editor and the page. List their classes under `floes` in the params of `blockberg/yii3`; the
 container makes them. See

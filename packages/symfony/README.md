@@ -178,7 +178,7 @@ blockberg:
 
 The value is the address of the library; add your prefix if you moved it.
 
-## Floes
+## Blockberg Floes
 
 Blocks of your own, for the editor and the page. A service that implements one of the Floe interfaces is
 found by itself; without autoconfiguration, tag it `blockberg.floe`. See
