@@ -23,6 +23,8 @@ This file is part of Blockberg.
 		body { margin: 0 auto; max-width: 1100px; padding: 16px; font: 14px/1.5 system-ui, sans-serif; background: #f0f0f1; }
 		h1 { font-size: 20px; }
 		.demo-actions { margin: 12px 0; display: flex; gap: 8px; }
+		.wp-block-floe-callout { padding: 12px 16px; border-radius: 8px; background: #e4f1fa; }
+		.wp-block-floe-callout.is-warning { background: #ffe9d6; }
 		.demo-output { background: #fff; border: 1px solid #ddd; padding: 12px; white-space: pre-wrap; font: 12px/1.4 monospace; max-height: 320px; overflow: auto; }
 	</style>
 </head>
@@ -56,6 +58,10 @@ This file is part of Blockberg.
 <p>Content saved by Blockberg opens in WordPress and vice versa.</p>
 <!-- /wp:paragraph --></blockquote>
 <!-- /wp:quote -->
+
+<!-- wp:floe/callout -->
+<aside class="wp-block-floe-callout is-info"><p>This block is a Floe: <strong>demo/floes/callout.js</strong>.</p></aside>
+<!-- /wp:floe/callout -->
 
 <!-- wp:my-plugin/unknown {"answer":42} -->
 <div class="unknown">A block this editor does not know: kept unchanged.</div>
@@ -116,6 +122,7 @@ This file is part of Blockberg.
 			locale,
 			translations,
 			placeholder: 'Start writing…',
+			floes: [ 'floes/callout.js' ],
 			// upload.php is the mock endpoint (stores nothing); it needs PHP's built-in server: make demo.
 			uploadUrl: 'upload.php',
 			csrf: { header: 'X-CSRF-Token', token: 'demo-token' },

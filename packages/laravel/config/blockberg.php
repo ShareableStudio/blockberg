@@ -39,6 +39,10 @@ return [
     // rendered (the cast's toHtml() and @blockberg). See docs/output-safety.md.
     'sanitizer' => null,
 
+    // Floes: classes implementing Blockberg\Core\Floe\FloeInterface, made by the container. They add blocks to
+    // the editor and render them. See docs/floes.md.
+    'floes' => [],
+
     // Right-to-left stylesheets (blockberg-rtl.css): null follows the app locale (ar, he, fa, ur …),
     // true or false forces them.
     'rtl' => null,

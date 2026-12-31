@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Laravel;
 
+use Blockberg\Core\Floe\FloeList;
 use Blockberg\Core\Media\MediaLimits;
 use Blockberg\Core\Media\MediaStorageInterface;
 use Blockberg\Core\Media\MediaValidator;
@@ -84,14 +85,20 @@ final class BlockbergServiceProvider extends ServiceProvider
     }
 
     /**
-     * Rendering services: core's renderer with the configured sanitizer.
+     * Rendering services: the Floes, and core's renderer with their blocks and the configured sanitizer.
      */
     private function registerRendering(): void
     {
+        $this->app->singleton(FloeList::class, static fn (Application $app): FloeList => new FloeList(array_map(
+            static fn (mixed $floe): mixed => is_string($floe) ? $app->make($floe) : $floe,
+            $app->make('config')->get('blockberg.floes', []),
+        )));
+
         $this->app->singleton(ContentRenderer::class, function (Application $app): ContentRenderer {
+            $registry = $app->make(FloeList::class)->registry();
             $sanitizer = $app['config']->get('blockberg.sanitizer');
             if ($sanitizer === null) {
-                return new ContentRenderer();
+                return new ContentRenderer(null, $registry);
             }
 
             $instance = is_string($sanitizer) ? $app->make($sanitizer) : $sanitizer;
@@ -103,7 +110,7 @@ final class BlockbergServiceProvider extends ServiceProvider
                 ));
             }
 
-            return new ContentRenderer($instance);
+            return new ContentRenderer($instance, $registry);
         });
     }
 

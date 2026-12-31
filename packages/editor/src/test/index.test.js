@@ -11,8 +11,10 @@
 import { init } from '../index';
 
 const mockMount = jest.fn();
+const mockLoadFloes = jest.fn();
 jest.mock( '../mount', () => ( {
 	mount: ( ...args ) => mockMount( ...args ),
+	loadFloes: ( ...args ) => mockLoadFloes( ...args ),
 } ) );
 
 const VALUE =
@@ -53,6 +55,8 @@ describe( 'init', () => {
 		unmount = jest.fn();
 		mockMount.mockReset();
 		mockMount.mockReturnValue( unmount );
+		mockLoadFloes.mockReset();
+		mockLoadFloes.mockResolvedValue( undefined );
 		errorSpy = jest
 			.spyOn( console, 'error' )
 			.mockImplementation( () => {} );
@@ -174,6 +178,99 @@ describe( 'init', () => {
 			handle.destroy();
 
 			expect( textarea.hidden ).toBe( true );
+		} );
+	} );
+
+	describe( 'floes', () => {
+		it( 'does not load floes without the option', async () => {
+			const textarea = createTextarea();
+
+			init( textarea );
+			await loaded( [ textarea ] );
+
+			expect( mockLoadFloes ).not.toHaveBeenCalled();
+			expect( mockMount ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'loads the floes with the resolved options', async () => {
+			const textarea = createTextarea();
+			const floe = () => {};
+
+			init( textarea, { floes: [ '/floes/a.js', floe ] } );
+			await loaded( [ textarea ] );
+
+			expect( mockLoadFloes ).toHaveBeenCalledTimes( 1 );
+			expect( mockLoadFloes.mock.calls[ 0 ][ 0 ].floes ).toEqual( [
+				'/floes/a.js',
+				floe,
+			] );
+			expect( mockLoadFloes.mock.calls[ 0 ][ 0 ] ).toBe(
+				mockMount.mock.calls[ 0 ][ 2 ]
+			);
+		} );
+
+		it( 'waits for the floes before it mounts', async () => {
+			const textarea = createTextarea();
+			let finish = null;
+			mockLoadFloes.mockReturnValue(
+				new Promise( ( resolve ) => {
+					finish = resolve;
+				} )
+			);
+
+			init( textarea, { floes: [ '/floes/a.js' ] } );
+			await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+
+			expect( mockLoadFloes ).toHaveBeenCalledTimes( 1 );
+			expect( mockMount ).not.toHaveBeenCalled();
+			expect( box( textarea ).className ).toBe(
+				'blockberg blockberg--loading'
+			);
+
+			finish();
+			await loaded( [ textarea ] );
+
+			expect( mockMount ).toHaveBeenCalledTimes( 1 );
+			expect( box( textarea ).className ).toBe( 'blockberg' );
+		} );
+
+		it( 'leaves no editor when destroy() is called while floes load', async () => {
+			const textarea = createTextarea();
+			let finish = null;
+			mockLoadFloes.mockReturnValue(
+				new Promise( ( resolve ) => {
+					finish = resolve;
+				} )
+			);
+
+			const handle = init( textarea, { floes: [ '/floes/a.js' ] } );
+			await new Promise( ( resolve ) => setTimeout( resolve, 100 ) );
+			handle.destroy();
+			finish();
+			await loaded();
+
+			expect( mockMount ).not.toHaveBeenCalled();
+			expect( box( textarea ) ).toBeNull();
+			expect( textarea.hidden ).toBe( false );
+			expect( textarea.value ).toBe( VALUE );
+			expect( errorSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'falls back to the textarea when loading the floes fails as a whole', async () => {
+			const textarea = createTextarea();
+			mockLoadFloes.mockRejectedValue( new Error( 'broken' ) );
+
+			init( textarea, { floes: [ '/floes/a.js' ] } );
+			await loaded( [ textarea ] );
+
+			expect( mockMount ).not.toHaveBeenCalled();
+			expect( errorSpy ).toHaveBeenCalledTimes( 1 );
+			expect( errorSpy.mock.calls[ 0 ][ 0 ] ).toMatch(
+				new RegExp( '^' + FAILED )
+			);
+			expect( box( textarea ) ).toBeNull();
+			expect( textarea.hidden ).toBe( false );
+			expect( textarea.value ).toBe( VALUE );
 		} );
 	} );
 

@@ -22,6 +22,7 @@ const DEFAULTS = Object.freeze( {
 	maxUploadSize: null,
 	allowedMimeTypes: null,
 	placeholder: '',
+	floes: null,
 	onChange: null,
 } );
 
@@ -51,6 +52,13 @@ const CHECKS = {
 	maxUploadSize: ( value ) => Number.isInteger( value ) && value > 0,
 	allowedMimeTypes: isStringList,
 	placeholder: ( value ) => typeof value === 'string',
+	floes: ( value ) =>
+		Array.isArray( value ) &&
+		value.every(
+			( item ) =>
+				typeof item === 'function' ||
+				( typeof item === 'string' && item !== '' )
+		),
 	onChange: ( value ) => typeof value === 'function',
 };
 
@@ -64,6 +72,7 @@ const EXPECTED = {
 	maxUploadSize: 'a positive integer (bytes)',
 	allowedMimeTypes: 'an array of MIME types',
 	placeholder: 'a string',
+	floes: 'an array of functions and addresses of script modules',
 	onChange: 'a function',
 };
 

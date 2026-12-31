@@ -31,10 +31,11 @@ Blockberg.init( document.querySelector( '#post_content' ), {
 | `csrf` | `{ header: string, token: string }` | none | Header added to every request to `uploadUrl`, for example `{ header: 'X-CSRF-Token', token: '…' }` |
 | `locale` | string | `'en'` | Editor language: `'de'`, `'de_DE'` and `'de-DE'` are all accepted |
 | `translations` | object | none: English | Jed locale data, the object `@wordpress/i18n`'s `setLocaleData()` takes: `{ "": { "domain": "default", "lang": "de" }, "Original": [ "Translation" ] }` |
-| `blocks` | string[] | every supported block | Which blocks the editor offers to insert (`'core/paragraph'`); content using other blocks still opens and saves unchanged. List inner blocks too (`core/list` needs `core/list-item`, `core/buttons` `core/button`, `core/columns` `core/column`, `core/gallery` `core/image`). Supported: `core/paragraph`, `heading`, `list`, `list-item`, `quote`, `image`, `gallery`, `buttons`, `button`, `columns`, `column`, `group`, `separator`, `spacer`, `code`, `preformatted`, `table`, `html` (all `core/`); any other name is ignored with a console warning |
+| `blocks` | string[] | every supported block | Which blocks the editor offers to insert (`'core/paragraph'`); content using other blocks still opens and saves unchanged. List inner blocks too (`core/list` needs `core/list-item`, `core/buttons` `core/button`, `core/columns` `core/column`, `core/gallery` `core/image`). Supported: `core/paragraph`, `heading`, `list`, `list-item`, `quote`, `image`, `gallery`, `buttons`, `button`, `columns`, `column`, `group`, `separator`, `spacer`, `code`, `preformatted`, `table`, `html` (all `core/`), and the blocks of your `floes`; any other name is ignored with a console warning |
 | `maxUploadSize` | integer, bytes | none: no browser check | Larger files are refused in the browser, before they are sent |
 | `allowedMimeTypes` | string[] | none: no browser check | Exact lowercase MIME types (`'image/png'`, no `image/*`) accepted in the browser |
 | `placeholder` | string | Gutenberg's default | Text shown in an empty editor |
+| `floes` | list of strings and functions | none | [Floes](floes.md): blocks of your own. A string is the address of a script module on the same site |
 | `onChange` | `function (html: string)` | none | Called with the serialized block HTML after every change, once the textarea has been updated |
 
 `maxUploadSize` and `allowedMimeTypes` only give users an early error message. Your server always checks

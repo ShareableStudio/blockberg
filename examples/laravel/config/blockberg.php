@@ -18,4 +18,7 @@ return [
         'prefix' => 'blockberg',
         'middleware' => ['web'],
     ],
+
+    // A block of this app: links to the newest posts.
+    'floes' => [App\Floes\NewestPosts::class],
 ];

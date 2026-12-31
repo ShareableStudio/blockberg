@@ -46,6 +46,10 @@ return [
         // See docs/output-safety.md.
         'sanitizer' => null,
 
+        // Floes: container ids (class names) of Blockberg\Core\Floe\FloeInterface. They add blocks to the editor and
+        // render them. See docs/floes.md.
+        'floes' => [],
+
         // Right-to-left stylesheets (blockberg-rtl.css, frontend-rtl.css): null follows the `locale` of the editor
         // options (ar, he, fa, ur …); true or false force them.
         'rtl' => null,

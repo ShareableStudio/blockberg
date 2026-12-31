@@ -14,6 +14,7 @@ src/
   options.js    validates init() options (docs/editor-options.md)
   Editor.jsx    BlockEditorProvider shell
   bridge.js     parse/serialize between blocks and the textarea value
+  floes.js      floes option: loads Floes (plugins with blocks of their own) and gives them their tools (docs/floes.md)
   blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
   formats.js    inline formats (bold, italic, link ...) from @wordpress/format-library, minus those needing WordPress
   library.jsx   mediaLibrary option (function, or address of Blockberg Media): the button of the image and gallery blocks
@@ -35,6 +36,7 @@ src/
   Registry/     BlockRegistry, BlockTypeInterface
   Renderer/     Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
                 SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
+  Floe/         FloeInterface, EditorScriptInterface, RenderedBlocksInterface: plugins of an app; FloeList (@internal)
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
   Exception/    one exception class per failure kind (block, block type, media, storage, validation)
   Asset/        TextDirection (@internal): is a locale right to left, so adapters load the -rtl.css builds

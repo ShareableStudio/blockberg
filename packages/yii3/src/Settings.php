@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Yii3;
 
+use Blockberg\Core\Floe\FloeList;
 use Blockberg\Core\Media\MediaLimits;
 
 /**
@@ -30,6 +31,7 @@ final class Settings
         public readonly array $editorDefaults = [],
         public readonly MediaLimits $limits = new MediaLimits(),
         public readonly ?bool $rtl = null,
+        public readonly FloeList $floes = new FloeList(),
     ) {
     }
 }

@@ -35,7 +35,8 @@ Everything not listed here is the untouched Laravel skeleton.
 | `app/Models/Post.php`, `database/migrations/*_create_posts_table.php` | the post: `title`, `content` (cast with `Blockberg\Laravel\Casts\BlockContent`) |
 | `app/Http/Controllers/PostController.php` | index, create, store, show, edit, update |
 | `routes/web.php` | `/` opens the page builder with a new post; the posts resource, without a login |
-| `config/blockberg.php` | removes `auth` from the adapter's upload route, because the demo has no login |
+| `config/blockberg.php` | removes `auth` from the adapter's upload route, because the demo has no login; switches on the Floe |
+| `app/Floes/NewestPosts.php`, `public/floes/newest-posts.js` | a [Floe](../../docs/floes.md): a block that lists the newest posts, rendered by PHP |
 | `database/seeders/DatabaseSeeder.php` | seeds nothing: the demo starts empty |
 | `resources/views/layouts`, `posts` | the pages; the post form uses `<x-blockberg::editor name="content" :value="$post->content ?? ''" />`, the show page outputs `{{ $post->content }}` and loads `vendor/blockberg/frontend.css` |
 

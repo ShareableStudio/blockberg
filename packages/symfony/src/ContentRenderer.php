@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Blockberg\Symfony;
 
 use Blockberg\Core\Blockberg;
+use Blockberg\Core\Registry\BlockRegistry;
 use Blockberg\Core\Renderer\SanitizerInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
@@ -27,6 +28,7 @@ final class ContentRenderer implements RuntimeExtensionInterface
 {
     public function __construct(
         private readonly ?SanitizerInterface $sanitizer = null,
+        private readonly ?BlockRegistry $registry = null,
     ) {
     }
 
@@ -36,6 +38,6 @@ final class ContentRenderer implements RuntimeExtensionInterface
             return '';
         }
 
-        return '<div class="blockberg-content">' . Blockberg::render($markup, null, $this->sanitizer) . '</div>';
+        return '<div class="blockberg-content">' . Blockberg::render($markup, $this->registry, $this->sanitizer) . '</div>';
     }
 }

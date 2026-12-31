@@ -88,15 +88,17 @@ export function registerBlocks() {
 
 /**
  * @param {string[]|null} allowList The `blocks` option.
+ * @param {string[]}      floeNames Blocks added by Floes.
  * @return {string[]} Block names the inserter offers: the whole set, or its intersection with the option.
  */
-export function allowedBlockTypes( allowList ) {
+export function allowedBlockTypes( allowList, floeNames = [] ) {
+	const available = [ ...BLOCK_NAMES, ...floeNames ];
 	if ( allowList === null ) {
-		return [ ...BLOCK_NAMES ];
+		return available;
 	}
 
 	const unknown = allowList.filter(
-		( name ) => ! BLOCK_NAMES.includes( name )
+		( name ) => ! available.includes( name )
 	);
 	if ( unknown.length > 0 ) {
 		// eslint-disable-next-line no-console
@@ -105,5 +107,5 @@ export function allowedBlockTypes( allowList ) {
 		);
 	}
 
-	return BLOCK_NAMES.filter( ( name ) => allowList.includes( name ) );
+	return available.filter( ( name ) => allowList.includes( name ) );
 }

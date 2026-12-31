@@ -91,5 +91,57 @@ describe( 'blocks', () => {
 			);
 			expect( warnSpy.mock.calls[ 0 ][ 0 ] ).toContain( 'core/missing' );
 		} );
+
+		describe( 'with blocks of floes', () => {
+			it( 'adds them after the built-in blocks without an allow list', () => {
+				expect( allowedBlockTypes( null, [ 'acme/callout' ] ) ).toEqual(
+					[ ...BLOCK_NAMES, 'acme/callout' ]
+				);
+				expect( warnSpy ).not.toHaveBeenCalled();
+			} );
+
+			it( 'returns only the built-in blocks for an empty list of Floe blocks', () => {
+				expect( allowedBlockTypes( null, [] ) ).toEqual( [
+					...BLOCK_NAMES,
+				] );
+			} );
+
+			it( 'keeps a Floe block that the allow list names', () => {
+				expect(
+					allowedBlockTypes(
+						[ 'acme/callout', 'core/paragraph' ],
+						[ 'acme/callout' ]
+					)
+				).toEqual( [ 'core/paragraph', 'acme/callout' ] );
+				expect( warnSpy ).not.toHaveBeenCalled();
+			} );
+
+			it( 'leaves out a Floe block that the allow list does not name', () => {
+				expect(
+					allowedBlockTypes(
+						[ 'core/paragraph' ],
+						[ 'acme/callout' ]
+					)
+				).toEqual( [ 'core/paragraph' ] );
+				expect( warnSpy ).not.toHaveBeenCalled();
+			} );
+
+			it( 'still warns about a name that neither the set nor a Floe has', () => {
+				const result = allowedBlockTypes(
+					[ 'acme/callout', 'acme/nope' ],
+					[ 'acme/callout' ]
+				);
+
+				expect( result ).toEqual( [ 'acme/callout' ] );
+				expect( warnSpy ).toHaveBeenCalledTimes( 1 );
+				expect( warnSpy.mock.calls[ 0 ][ 0 ] ).toContain( 'acme/nope' );
+			} );
+
+			it( 'warns about a Floe block name when no Floe gave it', () => {
+				allowedBlockTypes( [ 'acme/callout' ] );
+
+				expect( warnSpy ).toHaveBeenCalledTimes( 1 );
+			} );
+		} );
 	} );
 } );

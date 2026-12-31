@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Symfony\Form;
 
+use Blockberg\Core\Floe\FloeList;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormInterface;
@@ -45,6 +46,7 @@ final class BlockbergType extends AbstractType
         private readonly ?UrlGeneratorInterface $urlGenerator = null,
         private readonly ?CsrfTokenManagerInterface $csrfTokenManager = null,
         private readonly ?RequestStack $requestStack = null,
+        private readonly FloeList $floes = new FloeList(),
     ) {
     }
 
@@ -100,6 +102,10 @@ final class BlockbergType extends AbstractType
         }
         $defaults['maxUploadSize'] = $this->maxUploadSize;
         $defaults['allowedMimeTypes'] = $this->allowedMimeTypes;
+        $floes = $this->floes->editorScripts();
+        if ($floes !== []) {
+            $defaults['floes'] = $floes;
+        }
 
         return $defaults;
     }

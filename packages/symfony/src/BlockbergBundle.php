@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Symfony;
 
+use Blockberg\Core\Floe\FloeInterface;
 use Blockberg\Core\Media\MediaLimits;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -108,6 +109,7 @@ final class BlockbergBundle extends AbstractBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $builder->registerForAutoconfiguration(FloeInterface::class)->addTag('blockberg.floe');
         $container->import('../config/services.php');
 
         $container->parameters()

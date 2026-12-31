@@ -14,6 +14,8 @@ declare(strict_types=1);
 use Blockberg\Core\Media\MediaLimits;
 use Blockberg\Core\Media\MediaStorageInterface;
 use Blockberg\Core\Media\MediaValidator;
+use Blockberg\Core\Floe\FloeList;
+use Blockberg\Core\Registry\BlockRegistry;
 use Blockberg\Symfony\ContentRenderer;
 use Blockberg\Symfony\Controller\MediaController;
 use Blockberg\Symfony\Form\BlockbergType;
@@ -24,11 +26,17 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 // Imported by BlockbergBundle::loadExtension(); the blockberg.* parameters come from the bundle configuration.
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
+
+    // Floes: every service implementing FloeInterface (BlockbergBundle adds the tag)
+    $services->set('blockberg.floes', FloeList::class)
+        ->args([tagged_iterator('blockberg.floe')]);
 
     // Form: BlockbergType, its theme and the editor assets
     $services->set('blockberg.form.type', BlockbergType::class)
@@ -39,6 +47,7 @@ return static function (ContainerConfigurator $container): void {
             service('router')->nullOnInvalid(),
             service('security.csrf.token_manager')->nullOnInvalid(),
             service('request_stack')->nullOnInvalid(),
+            service('blockberg.floes'),
         ])
         ->tag('form.type');
 
@@ -87,6 +96,9 @@ return static function (ContainerConfigurator $container): void {
 
     // Rendering: blockberg_render filter; BlockbergBundle sets the sanitizer from the configuration
     $services->set('blockberg.content_renderer', ContentRenderer::class)
-        ->args([null])
+        ->args([
+            null,
+            inline_service(BlockRegistry::class)->factory([service('blockberg.floes'), 'registry']),
+        ])
         ->tag('twig.runtime');
 };

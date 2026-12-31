@@ -19,6 +19,9 @@ import Editor from './Editor';
 import { registerFormats } from './formats';
 import { loadTranslations } from './i18n';
 import { registerLibrary } from './library';
+import { floeBlockNames } from './floes';
+
+export { loadFloes } from './floes';
 
 /**
  * @param {HTMLTextAreaElement} textarea  The form field holding the serialized block HTML.
@@ -50,7 +53,10 @@ export function mount( textarea, container, options ) {
 		<Editor
 			textarea={ textarea }
 			initialBlocks={ readBlocks( textarea ) }
-			allowedBlockTypes={ allowedBlockTypes( options.blocks ) }
+			allowedBlockTypes={ allowedBlockTypes(
+				options.blocks,
+				floeBlockNames( options.floes )
+			) }
 			api={ createApi( options ) }
 			options={ options }
 		/>

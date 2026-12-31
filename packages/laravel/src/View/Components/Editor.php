@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Blockberg\Laravel\View\Components;
 
 use Blockberg\Core\Asset\TextDirection;
+use Blockberg\Core\Floe\FloeList;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Component;
@@ -78,6 +79,11 @@ final class Editor extends Component
         ];
         if (Route::has('blockberg.media')) {
             $defaults = ['uploadUrl' => route('blockberg.media')] + $defaults;
+        }
+
+        $floes = app(FloeList::class)->editorScripts();
+        if ($floes !== []) {
+            $defaults['floes'] = $floes;
         }
 
         $editor = config('blockberg.editor', []);

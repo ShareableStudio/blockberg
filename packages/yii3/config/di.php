@@ -14,10 +14,14 @@ declare(strict_types=1);
 use Blockberg\Core\Media\MediaLimits;
 use Blockberg\Core\Media\MediaStorageInterface;
 use Blockberg\Core\Media\MediaValidator;
+use Blockberg\Core\Floe\FloeList;
+use Blockberg\Core\Registry\BlockRegistry;
 use Blockberg\Yii3\ContentRenderer;
 use Blockberg\Yii3\Settings;
 use Blockberg\Yii3\Storage\YiiMediaStorage;
+use Yiisoft\Definitions\DynamicReference;
 use Yiisoft\Definitions\Reference;
+use Yiisoft\Definitions\ReferencesArray;
 
 /** @var array $params */
 
@@ -75,13 +79,20 @@ return [
             'editorDefaults' => $blockberg['editor'],
             'limits' => Reference::to(MediaLimits::class),
             'rtl' => $blockberg['rtl'],
+            'floes' => Reference::to(FloeList::class),
         ],
     ],
 
-    // Rendering: core's renderer with the configured sanitizer.
+    // Floes: made by the container.
+    FloeList::class => [
+        '__construct()' => ['floes' => ReferencesArray::from($blockberg['floes'])],
+    ],
+
+    // Rendering: core's renderer with the blocks of the Floes and the configured sanitizer.
     ContentRenderer::class => [
         '__construct()' => [
             'sanitizer' => $blockberg['sanitizer'] === null ? null : Reference::to($blockberg['sanitizer']),
+            'registry' => DynamicReference::to(static fn (FloeList $floes): BlockRegistry => $floes->registry()),
         ],
     ],
 ];

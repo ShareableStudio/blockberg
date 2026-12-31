@@ -20,6 +20,7 @@ const DEFAULTS = {
 	maxUploadSize: null,
 	allowedMimeTypes: null,
 	placeholder: '',
+	floes: null,
 	onChange: null,
 };
 
@@ -70,6 +71,7 @@ describe( 'resolveOptions', () => {
 			maxUploadSize: 1048576,
 			allowedMimeTypes: [ 'image/png', 'image/jpeg' ],
 			placeholder: 'Write something',
+			floes: [ '/floes/callout.js', () => {} ],
 			onChange,
 		};
 
@@ -120,6 +122,14 @@ describe( 'resolveOptions', () => {
 			[ 'allowedMimeTypes', [ 1 ] ],
 			[ 'allowedMimeTypes', 'image/png' ],
 			[ 'placeholder', 3 ],
+			[ 'floes', '/floes/callout.js' ],
+			[ 'floes', [ '' ] ],
+			[ 'floes', [ '/floes/callout.js', '' ] ],
+			[ 'floes', [ 5 ] ],
+			[ 'floes', [ {} ] ],
+			[ 'floes', [ null ] ],
+			[ 'floes', {} ],
+			[ 'floes', true ],
 			[ 'onChange', 'fn' ],
 		];
 
@@ -158,6 +168,31 @@ describe( 'resolveOptions', () => {
 				);
 			}
 		);
+	} );
+
+	describe( 'floes', () => {
+		it( 'accepts an empty list', () => {
+			expect( resolveOptions( { floes: [] } ).floes ).toEqual( [] );
+		} );
+
+		it( 'keeps the order of functions and addresses', () => {
+			const floe = () => {};
+			const resolved = resolveOptions( {
+				floes: [ '/a.js', floe, 'https://example.com/b.js' ],
+			} );
+
+			expect( resolved.floes ).toEqual( [
+				'/a.js',
+				floe,
+				'https://example.com/b.js',
+			] );
+		} );
+
+		it( 'names what it expects in the TypeError', () => {
+			expect( () => resolveOptions( { floes: [ '' ] } ) ).toThrow(
+				/"floes".*functions and addresses of script modules/
+			);
+		} );
 	} );
 
 	describe( 'null and undefined', () => {

@@ -150,6 +150,10 @@ final class BlockbergInput extends Widget
         }
         $defaults['maxUploadSize'] = $this->settings->limits->maxSize;
         $defaults['allowedMimeTypes'] = $this->settings->limits->allowedMimeTypes;
+        $floes = $this->settings->floes->editorScripts();
+        if ($floes !== []) {
+            $defaults['floes'] = $floes;
+        }
 
         return $defaults;
     }

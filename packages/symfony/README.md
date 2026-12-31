@@ -178,6 +178,12 @@ blockberg:
 
 The value is the address of the library; add your prefix if you moved it.
 
+## Floes
+
+Blocks of your own, for the editor and the page. A service that implements one of the Floe interfaces is
+found by itself; without autoconfiguration, tag it `blockberg.floe`. See
+[docs/floes.md](../../docs/floes.md).
+
 ## Output safety
 
 Rendering outputs the saved HTML exactly as stored, like WordPress does for its administrators. That is fine

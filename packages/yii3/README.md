@@ -129,6 +129,7 @@ Every key of the `blockberg/yii3` params, with its default (`config/params.php` 
         'maxWidth' => 10000,                         // pixels; null for no limit
         'maxHeight' => 10000,
     ],
+    'floes' => [],                                   // container ids of your Floes, see below
     'sanitizer' => null,                             // container id of a SanitizerInterface
     'rtl' => null,                                   // RTL stylesheets: null follows editor['locale']; true/false force them
     'editor' => [],                                  // default Blockberg.init() options
@@ -148,6 +149,12 @@ blockberg/media-yii3`), the image and gallery blocks can choose from the files t
 ```
 
 The value is the address of the library; add your prefix if you moved it.
+
+## Floes
+
+Blocks of your own, for the editor and the page. List their classes under `floes` in the params of `blockberg/yii3`; the
+container makes them. See
+[docs/floes.md](../../docs/floes.md).
 
 ## Output safety
 

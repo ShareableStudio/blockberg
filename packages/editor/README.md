@@ -67,6 +67,7 @@ warning.
 | `locale` | `string` | `'en'` | Locale of the editor UI, e.g. `'de_DE'` |
 | `translations` | `object` | `null` | Jed-format locale data for `locale` |
 | `blocks` | `string[]` | `null` | Allow-list of block names on top of the built-in set, e.g. `['core/paragraph', 'core/image']`. `null` allows the whole set |
+| `floes` | `array` | `null` | Blocks of your own: functions and addresses of script modules, see [Floes](../../docs/floes.md) |
 | `maxUploadSize` | `number` | `null` | Largest upload in bytes, checked before sending. `null`: only the server checks |
 | `allowedMimeTypes` | `string[]` | `null` | MIME types the upload accepts. `null`: only the server checks |
 | `placeholder` | `string` | `''` | Text shown in an empty editor |

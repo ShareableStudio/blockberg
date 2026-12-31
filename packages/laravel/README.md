@@ -167,6 +167,7 @@ To store files elsewhere, bind your own `Blockberg\Core\Media\MediaStorageInterf
 | `allowed_mime_types` | `image/jpeg`, `image/png`, `image/gif`, `image/webp` | Accepted MIME types (exact, no wildcards); also passed to the editor |
 | `max_width` | `10000` | Largest image width in pixels; `null` for no limit |
 | `max_height` | `10000` | Largest image height in pixels; `null` for no limit |
+| `floes` | `[]` | Class names of your Floes, see below |
 | `sanitizer` | `null` | Class name (or instance) implementing `Blockberg\Core\Renderer\SanitizerInterface`, applied when content is rendered |
 | `rtl` | `null` | Right-to-left editor stylesheet (`blockberg-rtl.css`): `null` follows `app()->getLocale()` (`ar`, `he`, `fa`, `ur` …), `true` / `false` force it |
 | `editor` | `[]` | Default `Blockberg.init()` options for every editor component, e.g. `['blocks' => [...]]` |
@@ -182,6 +183,12 @@ blockberg/media-laravel`), the image and gallery blocks can choose from the file
 ```
 
 The value is the address of the library; add your prefix if you moved it.
+
+## Floes
+
+Blocks of your own, for the editor and the page. List their classes under `floes` in `config/blockberg.php`; the container
+makes them, so they can ask for your services. See
+[docs/floes.md](../../docs/floes.md).
 
 ## Output safety
 

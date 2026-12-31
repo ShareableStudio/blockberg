@@ -36,7 +36,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  *  - routes: bool       import the bundle's routes (default true)
  *  - csrf: bool         framework.csrf_protection (default true)
  *  - framework: array   extra framework configuration, merged over the defaults
- *  - services: array    id => class, or id => [class, [args]]; an arg starting with "@" is a service reference
+ *  - services: array    id => class, or id => [class, [args]] or id => [class, [args], [flags]]; an arg starting with
+ *                       "@" is a service reference; the flags are 'autoconfigure' => true and 'tags' => [names]
  *  - twig: array        extra twig configuration (for example form_themes, paths), merged over the defaults
  *  - aliases: array     alias => service id, to replace a bundle service
  */
@@ -110,8 +111,14 @@ final class TestKernel extends Kernel
         }
 
         foreach ($this->options['services'] ?? [] as $id => $definition) {
-            [$class, $args] = is_array($definition) ? $definition : [$definition, []];
+            [$class, $args, $flags] = is_array($definition) ? $definition + [1 => [], 2 => []] : [$definition, [], []];
             $service = $services->set($id, $class)->public();
+            if ($flags['autoconfigure'] ?? false) {
+                $service->autoconfigure();
+            }
+            foreach ($flags['tags'] ?? [] as $tag) {
+                $service->tag($tag);
+            }
             if ($args !== []) {
                 $service->args(array_map(
                     static fn (mixed $arg): mixed => is_string($arg) && str_starts_with($arg, '@') ? service(substr($arg, 1)) : $arg,
