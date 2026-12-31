@@ -58,13 +58,14 @@ final class LayoutSupportTest extends TestCase
     {
         $support = new LayoutSupport();
 
-        foreach (['core/buttons', 'core/column', 'core/columns', 'core/gallery', 'core/group', 'core/quote'] as $name) {
+        $names = [
+            'core/accordion', 'core/accordion-item', 'core/accordion-panel', 'core/buttons', 'core/column',
+            'core/columns', 'core/cover', 'core/details', 'core/gallery', 'core/group', 'core/quote',
+        ];
+        foreach ($names as $name) {
             self::assertTrue($support->supports($name), $name);
         }
-        self::assertSame(
-            ['core/buttons', 'core/column', 'core/columns', 'core/gallery', 'core/group', 'core/quote'],
-            array_keys(LayoutSupport::CORE_BLOCKS),
-        );
+        self::assertSame($names, array_keys(LayoutSupport::CORE_BLOCKS));
     }
 
     #[DataProvider('unsupportedBlockProvider')]

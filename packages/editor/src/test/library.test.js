@@ -787,3 +787,89 @@ describe( 'the Media Library button in an editor', () => {
 		} );
 	} );
 } );
+
+describe( 'createLibrary titles', () => {
+	const choose = async ( item ) => {
+		const library = createLibrary( {
+			options: resolveOptions( { mediaLibrary: () => item } ),
+			onNotice: jest.fn(),
+		} );
+		return library( { multiple: false, types: [] } );
+	};
+
+	it( 'gives a file that is no picture its name as title', async () => {
+		const [ file ] = await choose( {
+			url: 'https://example.test/files/report.pdf',
+			mime: 'application/pdf',
+		} );
+
+		expect( file.title ).toBe( 'report.pdf' );
+	} );
+
+	it( 'takes the name from the path, not from the query or the fragment', async () => {
+		const [ file ] = await choose( {
+			url: 'https://example.test/a/b/talk.mp4?token=1&x=/y#t=5',
+			mime: 'video/mp4',
+		} );
+
+		expect( file.title ).toBe( 'talk.mp4' );
+	} );
+
+	it( 'decodes the name', async () => {
+		const [ file ] = await choose( {
+			url: 'https://example.test/files/B%C3%A1o%20c%C3%A1o%20n%C4%83m.pdf',
+			mime: 'application/pdf',
+		} );
+
+		expect( file.title ).toBe( 'Báo cáo năm.pdf' );
+	} );
+
+	it( 'keeps the name as it is when it cannot be decoded', async () => {
+		const [ file ] = await choose( {
+			url: 'https://example.test/files/100%.pdf',
+			mime: 'application/pdf',
+		} );
+
+		expect( file.title ).toBe( '100%.pdf' );
+	} );
+
+	it( 'takes the name of a file at a path without a host', async () => {
+		const [ file ] = await choose( {
+			url: '/uploads/song.mp3',
+			mime: 'audio/mpeg',
+		} );
+
+		expect( file.title ).toBe( 'song.mp3' );
+	} );
+
+	it( 'gives a picture no title', async () => {
+		const [ file ] = await choose( {
+			url: 'https://example.test/files/a.jpg',
+			mime: 'image/jpeg',
+		} );
+
+		expect( file ).not.toHaveProperty( 'title' );
+	} );
+
+	it( 'gives each file of a list its own title', async () => {
+		const library = createLibrary( {
+			options: resolveOptions( {
+				mediaLibrary: () => [
+					{
+						url: 'https://example.test/a.pdf',
+						mime: 'application/pdf',
+					},
+					{ url: 'https://example.test/b.jpg', mime: 'image/jpeg' },
+				],
+			} ),
+			onNotice: jest.fn(),
+		} );
+
+		const files = await library( { multiple: true, types: [] } );
+
+		expect( files.map( ( file ) => file.title ) ).toEqual( [
+			'a.pdf',
+			undefined,
+		] );
+	} );
+} );

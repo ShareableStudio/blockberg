@@ -33,9 +33,14 @@ final class LayoutSupport
      * pinned in packages/editor). The value is the default layout; [] means flow.
      */
     public const CORE_BLOCKS = [
+        'core/accordion' => [],
+        'core/accordion-item' => [],
+        'core/accordion-panel' => [],
         'core/buttons' => ['type' => 'flex'],
         'core/column' => [],
         'core/columns' => ['type' => 'flex', 'flexWrap' => 'nowrap'],
+        'core/cover' => [],
+        'core/details' => [],
         'core/gallery' => ['type' => 'flex'],
         'core/group' => [],
         'core/quote' => [],

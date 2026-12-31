@@ -21,7 +21,7 @@ import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { addFilter, hasFilter } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 
-import { toBlockMedia } from './media';
+import { toBlockMedia, withTitle } from './media';
 
 const HOOK = 'editor.MediaUpload';
 const NAMESPACE = 'blockberg/media-library';
@@ -100,6 +100,19 @@ function openerFor( address, locale ) {
 }
 
 /**
+ * @param {string} url Address of a file.
+ * @return {string} Its name, the last part of the path.
+ */
+function fileName( url ) {
+	const last = new URL( url, document.baseURI ).pathname.split( '/' ).pop();
+	try {
+		return decodeURIComponent( last );
+	} catch {
+		return last;
+	}
+}
+
+/**
  * @param {Object}                 deps          Dependencies.
  * @param {Object}                 deps.options  Resolved init() options.
  * @param {function(string): void} deps.onNotice Shows an error in the editor's notice area.
@@ -119,7 +132,10 @@ export function createLibrary( { options, onNotice } ) {
 	return async ( { multiple, types } ) => {
 		try {
 			const chosen = await choose( { multiple, types } );
-			return [ chosen ?? [] ].flat().map( toBlockMedia );
+			return [ chosen ?? [] ].flat().map( ( item ) => {
+				const media = toBlockMedia( item );
+				return withTitle( media, fileName( media.url ) );
+			} );
 		} catch ( error ) {
 			onNotice(
 				sprintf(

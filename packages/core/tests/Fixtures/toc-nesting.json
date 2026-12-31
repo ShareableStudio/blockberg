@@ -1,0 +1,352 @@
+[
+ {
+  "name": "flat",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    2,
+    "B"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": []
+   },
+   {
+    "text": "B",
+    "children": []
+   }
+  ]
+ },
+ {
+  "name": "one level down",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    3,
+    "B"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "back up",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    3,
+    "B"
+   ],
+   [
+    2,
+    "C"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     }
+    ]
+   },
+   {
+    "text": "C",
+    "children": []
+   }
+  ]
+ },
+ {
+  "name": "a skipped level is one list",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    4,
+    "B"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "skipped levels, then siblings of the deep one",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    4,
+    "B"
+   ],
+   [
+    4,
+    "C"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     },
+     {
+      "text": "C",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "skipped level, then the level in between",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    4,
+    "B"
+   ],
+   [
+    3,
+    "C"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     },
+     {
+      "text": "C",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two levels back at once",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    3,
+    "B"
+   ],
+   [
+    4,
+    "C"
+   ],
+   [
+    2,
+    "D"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": [
+       {
+        "text": "C",
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "text": "D",
+    "children": []
+   }
+  ]
+ },
+ {
+  "name": "first heading deeper than the next",
+  "headings": [
+   [
+    3,
+    "A"
+   ],
+   [
+    2,
+    "B"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": []
+   },
+   {
+    "text": "B",
+    "children": []
+   }
+  ]
+ },
+ {
+  "name": "first heading deeper than the next, then deeper again",
+  "headings": [
+   [
+    3,
+    "A"
+   ],
+   [
+    2,
+    "B"
+   ],
+   [
+    3,
+    "C"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": []
+   },
+   {
+    "text": "B",
+    "children": [
+     {
+      "text": "C",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "siblings under two parents",
+  "headings": [
+   [
+    2,
+    "A"
+   ],
+   [
+    3,
+    "B"
+   ],
+   [
+    3,
+    "C"
+   ],
+   [
+    2,
+    "D"
+   ],
+   [
+    3,
+    "E"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "A",
+    "children": [
+     {
+      "text": "B",
+      "children": []
+     },
+     {
+      "text": "C",
+      "children": []
+     }
+    ]
+   },
+   {
+    "text": "D",
+    "children": [
+     {
+      "text": "E",
+      "children": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "an h1 on top",
+  "headings": [
+   [
+    1,
+    "T"
+   ],
+   [
+    2,
+    "A"
+   ],
+   [
+    3,
+    "B"
+   ]
+  ],
+  "tree": [
+   {
+    "text": "T",
+    "children": [
+     {
+      "text": "A",
+      "children": [
+       {
+        "text": "B",
+        "children": []
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "no headings",
+  "headings": [],
+  "tree": []
+ }
+]

@@ -47,7 +47,8 @@ layout support in the 1.0 set:
 | Block | Default layout |
 |-------|----------------|
 | `core/group` | flow (the saved `layout` attribute usually says `constrained`, `flex` or `grid`) |
-| `core/column`, `core/quote` | flow |
+| `core/column`, `core/quote`, `core/details`, `core/accordion`, `core/accordion-item`, `core/accordion-panel` | flow |
+| `core/cover` | flow, on its inner container (`wp-block-cover__inner-container`) instead of its first tag |
 | `core/columns` | flex, no wrap |
 | `core/buttons`, `core/gallery` | flex |
 

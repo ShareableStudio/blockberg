@@ -15,6 +15,12 @@ namespace Blockberg\Core\Renderer;
 
 use Blockberg\Core\Parser\Block;
 use Blockberg\Core\Registry\BlockRegistry;
+use Blockberg\Core\Renderer\Block\Accordion;
+use Blockberg\Core\Renderer\Block\AccordionHeading;
+use Blockberg\Core\Renderer\Block\AccordionItem;
+use Blockberg\Core\Renderer\Block\Embed;
+use Blockberg\Core\Renderer\Block\Headings;
+use Blockberg\Core\Renderer\Block\TableOfContents;
 
 /**
  * Turns parsed blocks into front-end HTML.
@@ -23,7 +29,8 @@ use Blockberg\Core\Registry\BlockRegistry;
  * `<!-- wp:… -->` delimiters left out. Freeform HTML is output as-is; a void block (`<!-- wp:name /-->`) has no
  * saved HTML and outputs nothing.
  *
- * A block whose type is registered as a DynamicBlockInterface is rendered by that type instead, at any depth.
+ * A block whose type is registered as a DynamicBlockInterface is rendered by that type instead, at any depth. The
+ * accordion, the embed and the table of contents are rendered here unless the registry has a type for them.
  *
  * Blocks with layout support (group, columns, buttons …) get their layout classes and styles on their first tag,
  * as WordPress adds them at render time (see LayoutSupport); pass `new LayoutSupport([])` to turn this off.
@@ -48,7 +55,12 @@ final class Renderer
         . '|</?[a-z][^ \t\n\r\f/>]*+' . self::TAG_END
         . '|<[!?/][^>]*+(?:>|\z)~is';
 
+    // The block a cover keeps its content in; the layout belongs to it, not to the cover's own tag.
+    private const COVER_CONTENT = '<div class="wp-block-cover__inner-container';
+
     private readonly BlockRegistry $registry;
+    private readonly BlockRegistry $ownTypes;
+    private ?Headings $headings = null;
     private readonly LayoutSupport $layout;
 
     public function __construct(
@@ -57,6 +69,7 @@ final class Renderer
         private readonly ?SanitizerInterface $sanitizer = null,
     ) {
         $this->registry = $registry ?? new BlockRegistry();
+        $this->ownTypes = new BlockRegistry([new Accordion(), new AccordionItem(), new AccordionHeading(), new Embed()]);
         $this->layout = $layout ?? new LayoutSupport();
     }
 
@@ -65,21 +78,39 @@ final class Renderer
      */
     public function render(array $blocks): string
     {
-        $html = '';
-        foreach ($blocks as $block) {
-            $html .= $this->renderBlock($block);
-        }
+        $previous = $this->headings;
+        $this->headings = null;
+        try {
+            // Every heading gets an id, but only in content that has a table of contents to link to them.
+            if ($this->hasTableOfContents($blocks)) {
+                $this->headings = new Headings($blocks, $this->renderBlock(...));
+            }
 
-        return $html;
+            $html = '';
+            foreach ($blocks as $block) {
+                $html .= $this->renderBlock($block);
+            }
+
+            return $html;
+        } finally {
+            $this->headings = $previous;
+        }
     }
 
     public function renderBlock(Block $block): string
     {
+        $heading = $this->headings?->html($block);
+        if ($heading !== null) {
+            return $heading;
+        }
+
         $html = $this->sanitizer === null ? $this->savedHtml($block) : $this->sanitizedHtml($block, $this->sanitizer);
 
-        $type = $block->name === null ? null : $this->registry->get($block->name);
+        $type = $block->name === null ? null : $this->registry->get($block->name) ?? $this->ownTypes->get($block->name);
         if ($type instanceof DynamicBlockInterface) {
             $html = $type->render($block, $html);
+        } elseif ($type === null && $block->name === TableOfContents::NAME) {
+            return (new TableOfContents())->render($block, $this->headings->list ?? []);
         }
 
         if ($block->name === null || !$this->layout->supports($block->name)) {
@@ -88,7 +119,31 @@ final class Renderer
 
         $layout = $this->layout->resolve($block);
 
+        if ($block->name === 'core/cover') {
+            $at = strpos($html, self::COVER_CONTENT);
+
+            return $at === false ? $html : substr($html, 0, $at)
+                . OpeningTag::addTo(substr($html, $at), $layout['classes'], $layout['styles']);
+        }
+
         return OpeningTag::addTo($html, $layout['classes'], $layout['styles']);
+    }
+
+    /**
+     * @param list<Block> $blocks
+     */
+    private function hasTableOfContents(array $blocks): bool
+    {
+        if ($this->registry->has(TableOfContents::NAME)) {
+            return false;
+        }
+        foreach ($blocks as $block) {
+            if ($block->name === TableOfContents::NAME || $this->hasTableOfContents($block->innerBlocks)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function savedHtml(Block $block): string

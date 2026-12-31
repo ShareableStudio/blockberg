@@ -16,11 +16,12 @@ src/
   bridge.js     parse/serialize between blocks and the textarea value
   floes.js      floes option: loads Floes (plugins with blocks of their own) and gives them their tools (docs/floes.md)
   blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
+  own-blocks/   blocks written by us: callout, table of contents, and core/embed (the original needs a WordPress site)
   formats.js    inline formats (bold, italic, link ...) from @wordpress/format-library, minus those needing WordPress
   library.jsx   mediaLibrary option (function, or address of Blockberg Media): the button of the image and gallery blocks
   features.js   colour, font size and spacing settings the block sidebar offers
   classic.jsx   blockberg/classic: holds HTML stored without block comments, byte-for-byte (not wired in since the dev merge)
-  rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids (not wired in)
+  rest-guard.js answers WordPress REST calls (core-data via api-fetch) locally, so blocks keep their ids
   media.js      mediaUpload adapter
   api.js        fetch wrapper (base URL, CSRF token)
   style.scss    scoped editor styles
@@ -34,7 +35,7 @@ dist/           blockberg.min.js (entry) + blockberg-*.min.js (the editor, loade
 src/
   Parser/       BlockParser, BlockSerializer, Block (value object)
   Registry/     BlockRegistry, BlockTypeInterface
-  Renderer/     Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
+  Renderer/     Block/ (@internal): accordion, embed, table of contents and the ids of headings; Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
                 SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
   Floe/         FloeInterface, EditorScriptInterface, RenderedBlocksInterface: plugins of an app; FloeList (@internal)
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem

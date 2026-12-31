@@ -1,0 +1,282 @@
+[
+ {
+  "name": "watch",
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "watch without www",
+  "url": "https://youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "watch with extra parameters",
+  "url": "https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=42s&list=PLx",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "http",
+  "url": "http://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "upper case host",
+  "url": "https://WWW.YouTube.COM/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "surrounding whitespace",
+  "url": "  https://www.youtube.com/watch?v=dQw4w9WgXcQ ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "youtu.be",
+  "url": "https://youtu.be/dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "youtu.be with time",
+  "url": "https://youtu.be/dQw4w9WgXcQ?t=5",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "youtu.be with trailing slash",
+  "url": "https://youtu.be/dQw4w9WgXcQ/",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "shorts",
+  "url": "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "live",
+  "url": "https://www.youtube.com/live/dQw4w9WgXcQ?feature=share",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "embed",
+  "url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "nocookie embed",
+  "url": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "mobile",
+  "url": "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "music",
+  "url": "https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "id with dash and underscore",
+  "url": "https://youtu.be/a-b_c-d_e-f",
+  "player": "https://www.youtube-nocookie.com/embed/a-b_c-d_e-f"
+ },
+ {
+  "name": "vimeo plain",
+  "url": "https://vimeo.com/76979871",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo www",
+  "url": "https://www.vimeo.com/76979871",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo trailing slash",
+  "url": "https://vimeo.com/76979871/",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo unlisted with hash",
+  "url": "https://vimeo.com/76979871/abcdef0123",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1&h=abcdef0123"
+ },
+ {
+  "name": "vimeo player address",
+  "url": "https://player.vimeo.com/video/76979871",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo player address with hash parameter",
+  "url": "https://player.vimeo.com/video/76979871?h=0123abcdef",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1&h=0123abcdef"
+ },
+ {
+  "name": "vimeo player address with other parameters",
+  "url": "https://player.vimeo.com/video/76979871?autoplay=1&muted=1",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo bad hash parameter is dropped",
+  "url": "https://player.vimeo.com/video/76979871?h=xyz\"onload=\"1",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "vimeo array hash parameter is dropped",
+  "url": "https://player.vimeo.com/video/76979871?h[]=abc",
+  "player": "https://player.vimeo.com/video/76979871?dnt=1"
+ },
+ {
+  "name": "other site",
+  "url": "https://example.com/video/1",
+  "player": null
+ },
+ {
+  "name": "look-alike suffix",
+  "url": "https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "look-alike prefix",
+  "url": "https://notyoutube.com/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "look-alike short host",
+  "url": "https://youtu.be.evil.example/dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "look-alike in path",
+  "url": "https://evil.example/youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "look-alike in query",
+  "url": "https://evil.example/watch?v=dQw4w9WgXcQ&u=youtube.com",
+  "player": null
+ },
+ {
+  "name": "youtube name as user",
+  "url": "https://youtube.com@evil.example/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "vimeo look-alike",
+  "url": "https://vimeo.com.evil.example/76979871",
+  "player": null
+ },
+ {
+  "name": "vimeo look-alike prefix",
+  "url": "https://evilvimeo.com/76979871",
+  "player": null
+ },
+ {
+  "name": "other subdomain of youtube",
+  "url": "https://evil.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "youtube without a video",
+  "url": "https://www.youtube.com/",
+  "player": null
+ },
+ {
+  "name": "youtube watch without v",
+  "url": "https://www.youtube.com/watch",
+  "player": null
+ },
+ {
+  "name": "youtube channel",
+  "url": "https://www.youtube.com/channel/UC1234567890",
+  "player": null
+ },
+ {
+  "name": "video id too short",
+  "url": "https://youtu.be/abc",
+  "player": null
+ },
+ {
+  "name": "video id with a slash inside",
+  "url": "https://www.youtube.com/embed/abcdefghijk/extra",
+  "player": null
+ },
+ {
+  "name": "array in the v parameter",
+  "url": "https://www.youtube.com/watch?v[]=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "vimeo without a number",
+  "url": "https://vimeo.com/channels/staffpicks",
+  "player": null
+ },
+ {
+  "name": "vimeo with a non-hex second part",
+  "url": "https://vimeo.com/76979871/zzzz",
+  "player": null
+ },
+ {
+  "name": "javascript",
+  "url": "javascript:alert(1)",
+  "player": null
+ },
+ {
+  "name": "javascript upper case",
+  "url": "JavaScript:alert(document.cookie)",
+  "player": null
+ },
+ {
+  "name": "data",
+  "url": "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+  "player": null
+ },
+ {
+  "name": "vbscript",
+  "url": "vbscript:msgbox(1)",
+  "player": null
+ },
+ {
+  "name": "protocol relative",
+  "url": "//evil.example/x",
+  "player": null
+ },
+ {
+  "name": "plain text",
+  "url": "not an address",
+  "player": null
+ },
+ {
+  "name": "youtube address with a javascript scheme",
+  "url": "javascript://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "youtube address with ftp",
+  "url": "ftp://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "empty",
+  "url": "",
+  "player": null
+ },
+ {
+  "name": "quotes after the id",
+  "url": "https://youtu.be/dQw4w9WgXcQ\"onload=\"alert(1)",
+  "player": null
+ },
+ {
+  "name": "tags in the address",
+  "url": "https://example.com/\"><script>alert(1)</script>",
+  "player": null
+ },
+ {
+  "name": "user and password before a look-alike",
+  "url": "https://www.youtube.com:pass@evil.example/watch?v=dQw4w9WgXcQ",
+  "player": null
+ },
+ {
+  "name": "port on youtube",
+  "url": "https://www.youtube.com:8443/watch?v=dQw4w9WgXcQ",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ }
+]

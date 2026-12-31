@@ -8,7 +8,7 @@
  */
 
 /* global describe, it, expect, jest, beforeEach, afterEach */
-import { getBlockType } from '@wordpress/blocks';
+import { getBlockType, getBlockVariations } from '@wordpress/blocks';
 import { allowedBlockTypes, BLOCK_NAMES, registerBlocks } from '../blocks';
 
 describe( 'blocks', () => {
@@ -39,6 +39,112 @@ describe( 'blocks', () => {
 			registerBlocks();
 
 			expect( () => registerBlocks() ).not.toThrow();
+			expect( errorSpy ).not.toHaveBeenCalled();
+			expect( warnSpy ).not.toHaveBeenCalled();
+		} );
+	} );
+
+	describe( 'the block set', () => {
+		// The blocks of docs/blocks.md.
+		const DOCUMENTED = [
+			'core/paragraph',
+			'core/heading',
+			'core/list',
+			'core/quote',
+			'core/pullquote',
+			'core/verse',
+			'core/code',
+			'core/preformatted',
+			'core/table',
+			'core/details',
+			'core/accordion',
+			'core/image',
+			'core/gallery',
+			'core/video',
+			'core/audio',
+			'core/file',
+			'core/cover',
+			'core/media-text',
+			'core/embed',
+			'core/buttons',
+			'core/columns',
+			'core/group',
+			'core/separator',
+			'core/spacer',
+			'blockberg/callout',
+			'blockberg/table-of-contents',
+			'core/html',
+		];
+
+		it.each( DOCUMENTED )( 'offers %s', ( name ) => {
+			registerBlocks();
+
+			expect( BLOCK_NAMES ).toContain( name );
+			expect( getBlockType( name ) ).toBeDefined();
+		} );
+
+		it( 'offers exactly the documented blocks and the parts they are made of', () => {
+			const parts = [
+				'core/list-item',
+				'core/button',
+				'core/column',
+				'core/accordion-item',
+				'core/accordion-heading',
+				'core/accordion-panel',
+			];
+
+			expect( [ ...BLOCK_NAMES ].sort() ).toEqual(
+				[ ...DOCUMENTED, ...parts ].sort()
+			);
+		} );
+
+		it( 'has no block twice', () => {
+			expect( new Set( BLOCK_NAMES ).size ).toBe( BLOCK_NAMES.length );
+		} );
+
+		it.each( [
+			'core/latest-posts',
+			'core/query',
+			'core/navigation',
+			'core/post-title',
+			'core/comments',
+			'core/archives',
+			'core/search',
+			'core/shortcode',
+		] )( 'has no block that needs a WordPress site: %s', ( name ) => {
+			registerBlocks();
+
+			expect( BLOCK_NAMES ).not.toContain( name );
+			expect( getBlockType( name ) ).toBeUndefined();
+		} );
+
+		it( 'has the embed of our own, titled as a video embed', () => {
+			registerBlocks();
+
+			expect( getBlockType( 'core/embed' ).title ).toBe( 'Video embed' );
+		} );
+
+		it( 'has the embed without the variations that ask a WordPress site', () => {
+			registerBlocks();
+
+			expect( getBlockVariations( 'core/embed' ) ?? [] ).toEqual( [] );
+		} );
+
+		it( 'saves nothing for the table of contents but its settings', () => {
+			registerBlocks();
+			const type = getBlockType( 'blockberg/table-of-contents' );
+
+			expect( type.save( { attributes: {} } ) ).toBeNull();
+			expect( type.supports.multiple ).toBe( false );
+			expect( Object.keys( type.attributes ) ).toEqual(
+				expect.arrayContaining( [ 'maxLevel', 'ordered', 'title' ] )
+			);
+			expect( type.attributes.maxLevel.default ).toBe( 3 );
+		} );
+
+		it( 'registers every block of the set without a message', () => {
+			registerBlocks();
+
 			expect( errorSpy ).not.toHaveBeenCalled();
 			expect( warnSpy ).not.toHaveBeenCalled();
 		} );

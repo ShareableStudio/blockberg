@@ -7,6 +7,7 @@
  * @license   MIT (see LICENSE)
  */
 
+@use "block-defaults" as *;
 @use "content-defaults" as *;
 @use "layout-defaults" as *;
 
@@ -72,6 +73,12 @@
 	padding: 24px 48px;
 
 	@include blockberg-content-defaults;
+	@include blockberg-block-defaults;
+}
+
+// Blocks without a margin of their own keep their distance, as on the page.
+.blockberg__canvas .is-root-container > :is(.wp-block-blockberg-callout, .wp-block-blockberg-table-of-contents, .wp-block-embed, .wp-block-cover, .wp-block-media-text, .wp-block-accordion, .wp-block-details) {
+	margin-block: var(--wp--style--block-gap);
 }
 
 // :where() keeps these as weak as in frontend.css, so the CSS the block editor

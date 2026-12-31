@@ -11,11 +11,13 @@
 // styles come from block-library (frontend.js); this adds the theme-level
 // defaults and the layout base styles (_layout-defaults.scss). Everything is
 // under .blockberg-content.
+@use "block-defaults" as *;
 @use "content-defaults" as *;
 @use "layout-defaults" as *;
 
 .blockberg-content {
 	@include blockberg-content-defaults;
+	@include blockberg-block-defaults;
 }
 
 // The wrapper is the root flow container, as a theme's post content is in
@@ -23,6 +25,11 @@
 .blockberg-content > * {
 	margin-block-start: var(--wp--style--block-gap);
 	margin-block-end: 0;
+}
+
+// block-library takes the space above these away.
+.blockberg-content > :is(.wp-block-pullquote, .wp-block-embed):not(:first-child) {
+	margin-block-start: var(--wp--style--block-gap);
 }
 
 .blockberg-content > :first-child {

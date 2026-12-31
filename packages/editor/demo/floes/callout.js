@@ -58,7 +58,7 @@ export default function callout( {
 
 	blocks.registerBlockType( 'floe/callout', {
 		apiVersion: 3,
-		title: __( 'Callout' ),
+		title: __( 'Sample Floe' ),
 		description: __( 'A short text that stands out.' ),
 		category: 'text',
 		attributes: {

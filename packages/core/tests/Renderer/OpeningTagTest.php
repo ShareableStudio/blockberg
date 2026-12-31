@@ -389,4 +389,136 @@ final class OpeningTagTest extends TestCase
             OpeningTag::addTo('<div class="a" style="color:red">t</div>', ['b'], ['gap' => '1px']),
         );
     }
+
+    public function testAttributeReadsTheDecodedValue(): void
+    {
+        self::assertSame('a&b "c"', OpeningTag::attribute('<div id="a&amp;b &quot;c&quot;">x</div>', 'id'));
+    }
+
+    public function testAttributeReadsSingleQuotedAndUnquotedValues(): void
+    {
+        self::assertSame('one', OpeningTag::attribute("<div id='one'>", 'id'));
+        self::assertSame('two', OpeningTag::attribute('<div id=two>', 'id'));
+    }
+
+    public function testAttributeIsNullWhenTheTagHasNone(): void
+    {
+        self::assertNull(OpeningTag::attribute('<div class="x">x</div>', 'id'));
+    }
+
+    public function testAttributeWithoutAValueIsAnEmptyString(): void
+    {
+        self::assertSame('', OpeningTag::attribute('<details open>', 'open'));
+        self::assertSame('', OpeningTag::attribute('<div id="">', 'id'));
+    }
+
+    public function testAttributeNameIsMatchedWithoutRegardToCase(): void
+    {
+        self::assertSame('x', OpeningTag::attribute('<div ID="x">', 'id'));
+    }
+
+    public function testAttributeIsOfTheFirstTagOnly(): void
+    {
+        self::assertNull(OpeningTag::attribute('<div><span id="inner"></span></div>', 'id'));
+    }
+
+    public function testAttributeIsNotFoundInsideTheValueOfAnotherAttribute(): void
+    {
+        self::assertNull(OpeningTag::attribute('<div title=" id=&quot;fake&quot;">', 'id'));
+        self::assertSame('real', OpeningTag::attribute('<div title=" id=fake" id="real">', 'id'));
+    }
+
+    public function testAttributeIsNullWhenTheFragmentDoesNotStartWithATag(): void
+    {
+        self::assertNull(OpeningTag::attribute('text <div id="x">', 'id'));
+        self::assertNull(OpeningTag::attribute('', 'id'));
+        self::assertNull(OpeningTag::attribute('<!-- id="x" -->', 'id'));
+    }
+
+    public function testAttributeSkipsLeadingWhitespace(): void
+    {
+        self::assertSame('x', OpeningTag::attribute("\n  <p id=\"x\">", 'id'));
+    }
+
+    public function testSetAttributeAddsAnAttributeAtTheEnd(): void
+    {
+        self::assertSame('<div class="a" id="x">y</div>', OpeningTag::setAttribute('<div class="a">y</div>', 'id', 'x'));
+    }
+
+    public function testSetAttributeReplacesTheValueInPlace(): void
+    {
+        self::assertSame(
+            '<div id="new" class="a">y</div>',
+            OpeningTag::setAttribute('<div id="old" class="a">y</div>', 'id', 'new'),
+        );
+    }
+
+    public function testSetAttributeReplacesASingleQuotedOrUnquotedValue(): void
+    {
+        self::assertSame('<div id="n">', OpeningTag::setAttribute("<div id='o'>", 'id', 'n'));
+        self::assertSame('<div id="n">', OpeningTag::setAttribute('<div id=o>', 'id', 'n'));
+    }
+
+    public function testSetAttributeEscapesTheValue(): void
+    {
+        $html = OpeningTag::setAttribute('<div>x</div>', 'title', '"><script>alert(1)</script>\'&');
+
+        self::assertSame('<div title="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&apos;&amp;">x</div>', $html);
+        self::assertSame('"><script>alert(1)</script>\'&', OpeningTag::attribute($html, 'title'));
+    }
+
+    public function testSetAttributeKeepsASelfClosingEndAndTheRest(): void
+    {
+        self::assertSame('<img src="a" alt="b" /><p>x</p>', OpeningTag::setAttribute('<img src="a" /><p>x</p>', 'alt', 'b'));
+    }
+
+    public function testSetAttributeLeavesAFragmentWithoutATagAsItIs(): void
+    {
+        self::assertSame('text', OpeningTag::setAttribute('text', 'id', 'x'));
+        self::assertSame('', OpeningTag::setAttribute('', 'id', 'x'));
+    }
+
+    public function testSetAttributeDoesNotTouchATextThatLooksLikeTheAttribute(): void
+    {
+        self::assertSame(
+            '<div title="id=&quot;a&quot;" id="x">',
+            OpeningTag::setAttribute('<div title="id=&quot;a&quot;">', 'id', 'x'),
+        );
+    }
+
+    public function testSetAttributeKeepsLeadingWhitespace(): void
+    {
+        self::assertSame("\n<p id=\"x\">", OpeningTag::setAttribute("\n<p>", 'id', 'x'));
+    }
+
+    public function testRenameChangesTheNameOfTheFirstTagOnly(): void
+    {
+        self::assertSame(
+            '<details class="a"><div>in</div></div>',
+            OpeningTag::rename('<div class="a"><div>in</div></div>', 'div', 'details'),
+        );
+    }
+
+    public function testRenameMatchesWithoutRegardToCaseAndKeepsLeadingWhitespace(): void
+    {
+        self::assertSame("\n<details open>x", OpeningTag::rename("\n<DIV open>x", 'div', 'details'));
+    }
+
+    public function testRenameKeepsAttributesAndASelfClosingEnd(): void
+    {
+        self::assertSame('<b data-x="1" />', OpeningTag::rename('<i data-x="1" />', 'i', 'b'));
+    }
+
+    public function testRenameIsNullWhenTheFirstTagIsAnotherElement(): void
+    {
+        self::assertNull(OpeningTag::rename('<section>x</section>', 'div', 'details'));
+        self::assertNull(OpeningTag::rename('<divider>x</divider>', 'div', 'details'));
+    }
+
+    public function testRenameIsNullWhenThereIsNoTag(): void
+    {
+        self::assertNull(OpeningTag::rename('text', 'div', 'details'));
+        self::assertNull(OpeningTag::rename('', 'div', 'details'));
+        self::assertNull(OpeningTag::rename('</div>', 'div', 'details'));
+    }
 }

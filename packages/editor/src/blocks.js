@@ -9,7 +9,8 @@
 
 /**
  * The blocks Blockberg ships (plan decision D2). Each one is imported on its own, never through
- * registerCoreBlocks(), so the bundle holds only these and none that need WordPress (embeds, dynamic blocks).
+ * registerCoreBlocks(), so the bundle holds only these and none that need WordPress. Those in own-blocks/ are ours:
+ * new ones, and core/embed, whose original needs a WordPress site.
  */
 import {
 	getBlockType,
@@ -18,11 +19,19 @@ import {
 	setGroupingBlockName,
 	setUnregisteredTypeHandlerName,
 } from '@wordpress/blocks';
+import * as accordion from '@wordpress/block-library/build-module/accordion/index.mjs';
+import * as accordionHeading from '@wordpress/block-library/build-module/accordion-heading/index.mjs';
+import * as accordionItem from '@wordpress/block-library/build-module/accordion-item/index.mjs';
+import * as accordionPanel from '@wordpress/block-library/build-module/accordion-panel/index.mjs';
+import * as audio from '@wordpress/block-library/build-module/audio/index.mjs';
 import * as button from '@wordpress/block-library/build-module/button/index.mjs';
 import * as buttons from '@wordpress/block-library/build-module/buttons/index.mjs';
 import * as code from '@wordpress/block-library/build-module/code/index.mjs';
 import * as column from '@wordpress/block-library/build-module/column/index.mjs';
 import * as columns from '@wordpress/block-library/build-module/columns/index.mjs';
+import * as cover from '@wordpress/block-library/build-module/cover/index.mjs';
+import * as details from '@wordpress/block-library/build-module/details/index.mjs';
+import * as file from '@wordpress/block-library/build-module/file/index.mjs';
 import * as gallery from '@wordpress/block-library/build-module/gallery/index.mjs';
 import * as group from '@wordpress/block-library/build-module/group/index.mjs';
 import * as heading from '@wordpress/block-library/build-module/heading/index.mjs';
@@ -30,13 +39,21 @@ import * as html from '@wordpress/block-library/build-module/html/index.mjs';
 import * as image from '@wordpress/block-library/build-module/image/index.mjs';
 import * as list from '@wordpress/block-library/build-module/list/index.mjs';
 import * as listItem from '@wordpress/block-library/build-module/list-item/index.mjs';
+import * as mediaText from '@wordpress/block-library/build-module/media-text/index.mjs';
 import * as missing from '@wordpress/block-library/build-module/missing/index.mjs';
 import * as paragraph from '@wordpress/block-library/build-module/paragraph/index.mjs';
 import * as preformatted from '@wordpress/block-library/build-module/preformatted/index.mjs';
+import * as pullquote from '@wordpress/block-library/build-module/pullquote/index.mjs';
 import * as quote from '@wordpress/block-library/build-module/quote/index.mjs';
 import * as separator from '@wordpress/block-library/build-module/separator/index.mjs';
 import * as spacer from '@wordpress/block-library/build-module/spacer/index.mjs';
 import * as table from '@wordpress/block-library/build-module/table/index.mjs';
+import * as verse from '@wordpress/block-library/build-module/verse/index.mjs';
+import * as video from '@wordpress/block-library/build-module/video/index.mjs';
+
+import * as callout from './own-blocks/callout';
+import * as embed from './own-blocks/embed';
+import * as tableOfContents from './own-blocks/table-of-contents';
 
 const BLOCKS = [
 	paragraph,
@@ -56,6 +73,21 @@ const BLOCKS = [
 	code,
 	preformatted,
 	table,
+	details,
+	accordion,
+	accordionItem,
+	accordionHeading,
+	accordionPanel,
+	pullquote,
+	verse,
+	mediaText,
+	cover,
+	video,
+	audio,
+	file,
+	embed,
+	callout,
+	tableOfContents,
 	html,
 ];
 

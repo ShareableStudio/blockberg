@@ -8,7 +8,12 @@
  */
 
 /* global describe, it, expect, jest */
-import { checkFile, createMediaUpload, toBlockMedia } from '../media';
+import {
+	checkFile,
+	createMediaUpload,
+	toBlockMedia,
+	withTitle,
+} from '../media';
 
 const MB = 1024 * 1024;
 
@@ -526,5 +531,91 @@ describe( 'createMediaUpload onBusy', () => {
 			} )
 		).resolves.toBeUndefined();
 		expect( onFileChange ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
+describe( 'withTitle', () => {
+	it( 'gives a file that is no picture its name as title', () => {
+		const media = toBlockMedia( {
+			url: 'https://example.test/report.pdf',
+			mime: 'application/pdf',
+		} );
+
+		expect( withTitle( media, 'report.pdf' ) ).toEqual( {
+			...media,
+			title: 'report.pdf',
+		} );
+	} );
+
+	it.each( [
+		[ 'a video', 'video/mp4' ],
+		[ 'an audio file', 'audio/mpeg' ],
+		[ 'a file of unknown type', '' ],
+	] )( 'gives %s a title', ( name, mime ) => {
+		const media = toBlockMedia( {
+			url: 'https://example.test/x',
+			mime,
+		} );
+
+		expect( withTitle( media, 'x.bin' ).title ).toBe( 'x.bin' );
+	} );
+
+	it( 'gives a picture none, and returns it as it is', () => {
+		const media = toBlockMedia( {
+			url: 'https://example.test/a.png',
+			mime: 'image/png',
+		} );
+
+		expect( withTitle( media, 'a.png' ) ).toBe( media );
+		expect( withTitle( media, 'a.png' ) ).not.toHaveProperty( 'title' );
+	} );
+
+	it( 'does not change the media object it is given', () => {
+		const media = toBlockMedia( {
+			url: 'https://example.test/r.pdf',
+			mime: 'application/pdf',
+		} );
+
+		withTitle( media, 'r.pdf' );
+
+		expect( media ).not.toHaveProperty( 'title' );
+	} );
+} );
+
+describe( 'createMediaUpload titles', () => {
+	const upload = async ( file, response ) => {
+		const api = { request: jest.fn().mockResolvedValue( response ) };
+		const onFileChange = jest.fn();
+		const mediaUpload = createMediaUpload( {
+			api,
+			options: OPTIONS,
+			onNotice: jest.fn(),
+		} );
+
+		await mediaUpload( { filesList: [ file ], onFileChange } );
+
+		return onFileChange.mock.calls[ 0 ][ 0 ][ 0 ];
+	};
+
+	it( 'gives an uploaded file that is no picture the name it had on the disk', async () => {
+		const media = await upload(
+			createFile( 'Annual report.pdf', 'application/pdf' ),
+			{
+				id: '9',
+				url: 'https://example.test/uploads/3f2a.pdf',
+				mime: 'application/pdf',
+			}
+		);
+
+		expect( media.title ).toBe( 'Annual report.pdf' );
+	} );
+
+	it( 'gives an uploaded picture no title', async () => {
+		const media = await upload(
+			createFile( 'a.png', 'image/png' ),
+			RESPONSE
+		);
+
+		expect( media ).not.toHaveProperty( 'title' );
 	} );
 } );

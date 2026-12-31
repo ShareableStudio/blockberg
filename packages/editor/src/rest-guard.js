@@ -8,7 +8,7 @@
  */
 
 /**
- * Stops WordPress REST API calls. Some blocks (image, gallery) read attachments through `core-data`, which
+ * Stops WordPress REST API calls. Some blocks (image, gallery, cover, media and text) read attachments and post types through `core-data`, which
  * requests `/wp/v2/…` with `api-fetch`. The host app has no such endpoint, and the image block clears its saved
  * `id` when a lookup answers 404 (D2). This answers every `api-fetch` request locally instead: no network, and an
  * error whose status is not 404, so blocks keep their attributes. Blockberg's own requests go through api.js.

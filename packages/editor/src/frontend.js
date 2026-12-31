@@ -28,5 +28,18 @@ import '@wordpress/block-library/build-style/spacer/style.css';
 import '@wordpress/block-library/build-style/code/style.css';
 import '@wordpress/block-library/build-style/preformatted/style.css';
 import '@wordpress/block-library/build-style/table/style.css';
+import '@wordpress/block-library/build-style/details/style.css';
+import '@wordpress/block-library/build-style/pullquote/style.css';
+import '@wordpress/block-library/build-style/verse/style.css';
+import '@wordpress/block-library/build-style/media-text/style.css';
+import '@wordpress/block-library/build-style/cover/style.css';
+import '@wordpress/block-library/build-style/audio/style.css';
+import '@wordpress/block-library/build-style/video/style.css';
+import '@wordpress/block-library/build-style/file/style.css';
+import '@wordpress/block-library/build-style/embed/style.css';
+import '@wordpress/block-library/build-style/accordion/style.css';
+import '@wordpress/block-library/build-style/accordion-item/style.css';
+import '@wordpress/block-library/build-style/accordion-heading/style.css';
+import '@wordpress/block-library/build-style/accordion-panel/style.css';
 
 import './frontend.scss';

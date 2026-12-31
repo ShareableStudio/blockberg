@@ -19,6 +19,7 @@ import Editor from './Editor';
 import { registerFormats } from './formats';
 import { loadTranslations } from './i18n';
 import { registerLibrary } from './library';
+import { installRestGuard } from './rest-guard';
 import { floeBlockNames } from './floes';
 
 export { loadFloes } from './floes';
@@ -32,6 +33,7 @@ export { loadFloes } from './floes';
 export function mount( textarea, container, options ) {
 	// Before registering: block and format titles are translated when they are registered.
 	const { lang, dir } = loadTranslations( options );
+	installRestGuard();
 	registerBlocks();
 	registerFormats();
 	registerLibrary();

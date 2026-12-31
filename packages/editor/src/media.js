@@ -62,6 +62,17 @@ export function toBlockMedia( item ) {
 }
 
 /**
+ * The file block shows the name of its file. Pictures get none: their blocks would save it.
+ *
+ * @param {Object} media From toBlockMedia().
+ * @param {string} name  Name of the file.
+ * @return {Object} The media object, with the name as `title` unless it is a picture.
+ */
+export function withTitle( media, name ) {
+	return media.type === 'image' ? media : { ...media, title: name };
+}
+
+/**
  * Checks a file against the options and the types the block accepts, before anything is sent.
  *
  * @param {File}          file         The file to upload.
@@ -152,7 +163,7 @@ export function createMediaUpload( { api, options, onNotice, onBusy = null } ) {
 					method: 'POST',
 					body,
 				} );
-				uploaded.push( toBlockMedia( item ) );
+				uploaded.push( withTitle( toBlockMedia( item ), file.name ) );
 				onFileChange( [ ...uploaded ] );
 			} catch ( error ) {
 				report(

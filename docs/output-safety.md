@@ -60,7 +60,8 @@ What the renderer guarantees:
   sanitizer removed is removed with it
 - **Inner blocks come back in text only.** One that was saved inside a tag, an attribute, a comment or an element such
   as `<textarea>` is left out: its quotes would turn cleaned text into markup
-- **Not cleaned:** block delimiters (never output), dynamic block output (your own PHP code), and the layout
+- **Not cleaned:** block delimiters (never output), dynamic block output (your own PHP code), what Blockberg writes for a
+  video embed, an accordion and a table of contents (from cleaned HTML and checked values), and the layout
   classes and styles the renderer adds (they are added after cleaning and are allow-listed)
 - Freeform HTML between blocks is cleaned too, with a `Block` whose name is null
 

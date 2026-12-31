@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace Blockberg\Core\Renderer;
 
 /**
- * Adds classes and inline styles to the first opening tag of an HTML fragment, leaving every other byte alone.
+ * Reads and changes the first opening tag of an HTML fragment, leaving every other byte alone.
  * Used for a block's wrapper element. A fragment that doesn't start with a well-formed opening tag (after
  * whitespace) is returned unchanged.
  *
@@ -66,6 +66,52 @@ final class OpeningTag
         }
 
         return $space . '<' . $name . $attributes . $end . substr($html, strlen($whole));
+    }
+
+    /**
+     * @return string|null the decoded value, or null when the tag doesn't have the attribute
+     */
+    public static function attribute(string $html, string $name): ?string
+    {
+        if (preg_match(self::TAG, $html, $tag) !== 1) {
+            return null;
+        }
+
+        $value = null;
+        self::merge($tag[3], $name, static function (?string $current) use (&$value): string {
+            $value = $current;
+
+            return '';
+        });
+
+        return $value;
+    }
+
+    /**
+     * @param string $name an attribute name, already safe
+     */
+    public static function setAttribute(string $html, string $name, string $value): string
+    {
+        if (preg_match(self::TAG, $html, $tag) !== 1) {
+            return $html;
+        }
+
+        [$whole, $space, $element, $attributes, $end] = $tag;
+
+        return $space . '<' . $element . self::merge($attributes, $name, static fn (): string => $value) . $end
+            . substr($html, strlen($whole));
+    }
+
+    /**
+     * @return string|null null when the first tag is not a $from element. The closing tag is left to the caller
+     */
+    public static function rename(string $html, string $from, string $to): ?string
+    {
+        if (preg_match(self::TAG, $html, $tag) !== 1 || strcasecmp($tag[2], $from) !== 0) {
+            return null;
+        }
+
+        return $tag[1] . '<' . $to . substr($html, strlen($tag[1]) + 1 + strlen($from));
     }
 
     /**
