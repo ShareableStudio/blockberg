@@ -61,7 +61,7 @@ final class MediaControllerTest extends TestCase
         $response->assertOk();
         $id = $response->json('id');
         $this->assertMatchesRegularExpression(
-            '~^blockberg/' . date('Y') . '/' . date('m') . '/[0-9a-f]{12}\.png$~',
+            '~^blockberg/' . date('Y') . '/' . date('m') . '/[0-9a-f]{32}\.png$~',
             $id,
         );
         $response->assertExactJson([

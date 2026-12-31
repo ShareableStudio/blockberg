@@ -44,7 +44,7 @@ final class LaravelMediaStorageTest extends TestCase
 
         $item = (new LaravelMediaStorage($disk, 'blockberg'))->store($this->media('image/png', 'photo.png', $bytes));
 
-        $expected = 'blockberg/' . date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 12) . '.png';
+        $expected = 'blockberg/' . date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 32) . '.png';
         $this->assertSame($expected, $item->id);
         $this->assertSame($bytes, $disk->get($expected));
     }
@@ -89,11 +89,12 @@ final class LaravelMediaStorageTest extends TestCase
         yield 'png' => ['image/png', 'x.PNG', 'png'];
         yield 'gif' => ['image/gif', 'x.bin', 'gif'];
         yield 'webp' => ['image/webp', 'x', 'webp'];
-        yield 'unmapped mime uses the lowercased client extension' => ['application/pdf', 'Report.PDF', 'pdf'];
-        yield 'unmapped mime and no extension' => ['application/pdf', 'report', 'bin'];
-        yield 'unmapped mime and unsafe extension' => ['application/pdf', 'evil.ph p', 'bin'];
-        yield 'unmapped mime and path-like extension' => ['application/pdf', 'a.b/../c', 'bin'];
-        yield 'unmapped mime and too long extension' => ['application/pdf', 'x.abcdefghijk', 'bin'];
+        yield 'pdf named as php' => ['application/pdf', 'x.php', 'pdf'];
+        yield 'bmp named as phtml' => ['image/bmp', 'x.phtml', 'bmp'];
+        yield 'pdf without a client extension' => ['application/pdf', 'report', 'pdf'];
+        yield 'pdf with a path-like client name' => ['application/pdf', 'a.b/../c', 'pdf'];
+        yield 'unknown mime named as php' => ['application/x-unknown', 'x.php', 'bin'];
+        yield 'unknown mime and no extension' => ['application/octet-stream', 'report', 'bin'];
     }
 
     public function testTheSameContentTwiceLandsOnTheSamePath(): void

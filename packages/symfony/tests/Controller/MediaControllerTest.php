@@ -231,7 +231,7 @@ final class MediaControllerTest extends WebTestCase
 
         $this->upload($client, $bytes, $this->token($client));
 
-        $id = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 12) . '.png';
+        $id = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 32) . '.png';
         self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         self::assertSame([
             'id' => $id,

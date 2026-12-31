@@ -29,9 +29,9 @@ final class YiiMediaStorageTest extends TestCase
 
         $item = $this->storage()->store($this->media('image/png', 'photo.png', $bytes));
 
-        $expected = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 12) . '.png';
+        $expected = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 32) . '.png';
         self::assertSame($expected, $item->id);
-        self::assertMatchesRegularExpression('#^\d{4}/\d{2}/[0-9a-f]{12}\.png$#', $item->id);
+        self::assertMatchesRegularExpression('#^\d{4}/\d{2}/[0-9a-f]{32}\.png$#', $item->id);
         self::assertSame($bytes, file_get_contents($this->directory . '/public/uploads/' . $expected));
     }
 
@@ -80,11 +80,12 @@ final class YiiMediaStorageTest extends TestCase
         yield 'png' => ['image/png', 'photo.bmp', 'png'];
         yield 'gif' => ['image/gif', 'anim', 'gif'];
         yield 'webp' => ['image/webp', 'a.png', 'webp'];
-        yield 'client extension for an unmapped type, lowercased' => ['application/pdf', 'Report.PDF', 'pdf'];
-        yield 'no client extension' => ['application/pdf', 'report', 'bin'];
-        yield 'unsafe client extension' => ['application/pdf', 'report.p-h/p', 'bin'];
-        yield 'too long client extension' => ['application/pdf', 'report.abcdefghijk', 'bin'];
-        yield 'empty client filename' => ['application/pdf', '', 'bin'];
+        yield 'pdf named as php' => ['application/pdf', 'x.php', 'pdf'];
+        yield 'bmp named as phtml' => ['image/bmp', 'x.phtml', 'bmp'];
+        yield 'pdf with an unsafe client name' => ['application/pdf', 'report.p-h/p', 'pdf'];
+        yield 'pdf with an empty client filename' => ['application/pdf', '', 'pdf'];
+        yield 'unknown mime named as php' => ['application/x-unknown', 'x.php', 'bin'];
+        yield 'unknown mime and no extension' => ['application/octet-stream', 'report', 'bin'];
     }
 
     #[DataProvider('extensionProvider')]
@@ -138,7 +139,7 @@ final class YiiMediaStorageTest extends TestCase
     public function testThrowsWhenTheFileCannotBeWritten(): void
     {
         $bytes = Png::bytes();
-        $path = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 12) . '.png';
+        $path = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 32) . '.png';
         mkdir($this->directory . '/public/uploads/' . $path, 0777, true);
 
         $this->expectException(MediaStorageException::class);

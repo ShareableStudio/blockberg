@@ -144,7 +144,7 @@ final class MediaUploadActionTest extends TestCase
         self::assertSame('application/json; charset=UTF-8', $response->getHeaderLine('Content-Type'));
 
         $item = $this->json($response);
-        self::assertMatchesRegularExpression('#^' . date('Y') . '/' . date('m') . '/[0-9a-f]{12}\.png$#', $item['id']);
+        self::assertMatchesRegularExpression('#^' . date('Y') . '/' . date('m') . '/[0-9a-f]{32}\.png$#', $item['id']);
         self::assertSame('https://example.test/uploads/blockberg/' . $item['id'], $item['url']);
         self::assertSame('image/png', $item['mime']);
         self::assertSame(2, $item['width']);
@@ -160,7 +160,7 @@ final class MediaUploadActionTest extends TestCase
     {
         $logger = new SimpleLogger();
         $container = $this->container(definitions: [
-            MediaStorageInterface::class => new class implements MediaStorageInterface {
+            MediaStorageInterface::class => new class () implements MediaStorageInterface {
                 public function store(ValidatedMedia $media): MediaItem
                 {
                     throw new MediaStorageException('disk is full');
@@ -184,7 +184,7 @@ final class MediaUploadActionTest extends TestCase
     public function testStorageFailureWithoutALoggerStillAnswers500(): void
     {
         $container = $this->container(definitions: [
-            MediaStorageInterface::class => new class implements MediaStorageInterface {
+            MediaStorageInterface::class => new class () implements MediaStorageInterface {
                 public function store(ValidatedMedia $media): MediaItem
                 {
                     throw new MediaStorageException('disk is full');
@@ -228,7 +228,7 @@ final class MediaUploadActionTest extends TestCase
     public function testRemovesTheTemporaryFileWhenTheStorageFails(): void
     {
         $container = $this->container(definitions: [
-            MediaStorageInterface::class => new class implements MediaStorageInterface {
+            MediaStorageInterface::class => new class () implements MediaStorageInterface {
                 public function store(ValidatedMedia $media): MediaItem
                 {
                     throw new MediaStorageException('disk is full');
@@ -245,7 +245,7 @@ final class MediaUploadActionTest extends TestCase
 
     public function testAnswers422WhenTheUploadStreamCannotBeRead(): void
     {
-        $stream = new class implements StreamInterface {
+        $stream = new class () implements StreamInterface {
             public function __toString(): string
             {
                 return '';

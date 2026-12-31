@@ -15,7 +15,7 @@ inside this package: you never need Node.
 ## Installation
 
 ```bash
-composer require blockberg/laravel
+composer require blockberg/laravel:^0.1@alpha blockberg/core:^0.1@alpha
 php artisan vendor:publish --tag=blockberg-assets
 php artisan storage:link
 ```
@@ -132,18 +132,20 @@ What it covers is described in [docs/frontend-css.md](../../docs/frontend-css.md
 The package registers one route, `POST /blockberg/media`, named `blockberg.media`. The editor component points
 the editor at it and sends the CSRF header, so images dropped or picked in the editor upload with no more setup.
 
-- Middleware is `['web', 'auth']` by default: only logged-in users can upload. Change it in the `route` config
+- Middleware is `['web', 'auth']` by default: only logged-in users can upload. Change it in the `route` config.
+  If not every user is an author, ask for a permission too: `['web', 'auth', 'can:write-posts']`
 - The file is the multipart field `file`
 - Validation is done by `blockberg/core` (MIME type by file content, size, image dimensions), with the limits
   from the config below
-- Files are stored on the configured disk at `{directory}/{Y}/{m}/{hash}.{ext}` with public visibility, for
-  example `blockberg/2026/11/3f9a1c0b7d2e.png`. The hash is the first 12 characters of the content hash, so the
-  same file uploaded twice in a month lands on the same path. The disk must give public URLs
+- Files are stored on the configured disk at `{directory}/{Y}/{m}/{hash}.{ext}` with public visibility. The hash is the
+  first 32 characters of the content hash, so the same file uploaded twice in a month lands on the same path; the
+  extension follows from the type. The disk must give public URLs
+- What is left to your app: [docs/upload-safety.md](../../docs/upload-safety.md)
 
 Success answers `200` with JSON:
 
 ```json
-{ "id": "blockberg/2026/11/3f9a1c0b7d2e.png", "url": "/storage/blockberg/2026/11/3f9a1c0b7d2e.png", "alt": "", "width": 640, "height": 480, "mime": "image/png" }
+{ "id": "blockberg/2026/11/3f9a1c….png", "url": "/storage/blockberg/2026/11/3f9a1c….png", "alt": "", "width": 640, "height": 480, "mime": "image/png" }
 ```
 
 Failures answer `{ "error": "message" }`: `422` when no valid file arrived or validation fails (type, size,

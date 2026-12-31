@@ -47,9 +47,9 @@ final class SymfonyMediaStorageTest extends TestCase
 
         $item = (new SymfonyMediaStorage($this->directory, '/uploads'))->store($this->media('image/png', 'photo.png', $bytes));
 
-        $expected = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 12) . '.png';
+        $expected = date('Y') . '/' . date('m') . '/' . substr(hash('sha256', $bytes), 0, 32) . '.png';
         self::assertSame($expected, $item->id);
-        self::assertMatchesRegularExpression('~^\d{4}/\d{2}/[0-9a-f]{12}\.png$~', $item->id);
+        self::assertMatchesRegularExpression('~^\d{4}/\d{2}/[0-9a-f]{32}\.png$~', $item->id);
         self::assertSame($bytes, file_get_contents($this->directory . '/' . $expected));
     }
 
@@ -97,10 +97,11 @@ final class SymfonyMediaStorageTest extends TestCase
         yield 'png' => ['image/png', 'x.jpg', 'png'];
         yield 'gif' => ['image/gif', 'x', 'gif'];
         yield 'webp' => ['image/webp', 'x', 'webp'];
-        yield 'unknown mime uses the client extension' => ['image/avif', 'photo.AVIF', 'avif'];
-        yield 'unknown mime and no extension' => ['application/pdf', 'document', 'bin'];
-        yield 'unknown mime and unsafe extension' => ['application/pdf', 'x.p*p', 'bin'];
-        yield 'unknown mime and overlong extension' => ['application/pdf', 'x.abcdefghijkl', 'bin'];
+        yield 'pdf named as php' => ['application/pdf', 'x.php', 'pdf'];
+        yield 'bmp named as phtml' => ['image/bmp', 'x.phtml', 'bmp'];
+        yield 'pdf without a client extension' => ['application/pdf', 'document', 'pdf'];
+        yield 'unknown mime named as php' => ['application/x-unknown', 'x.php', 'bin'];
+        yield 'unknown mime and no extension' => ['application/octet-stream', 'document', 'bin'];
     }
 
     #[DataProvider('extensionProvider')]

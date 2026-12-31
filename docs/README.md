@@ -4,4 +4,5 @@ User documentation, added as packages land.
 
 - [Editor options](editor-options.md): the options of `Blockberg.init(textarea, options)`
 - [frontend.css contract](frontend-css.md): the classes rendered content carries and what `frontend.css` styles
+- [Upload safety](upload-safety.md): what the upload routes check, and what is left to your app
 - [Output safety](output-safety.md): when rendered content needs a sanitizer, and how to plug one in

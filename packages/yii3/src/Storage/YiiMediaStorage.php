@@ -29,13 +29,6 @@ use Yiisoft\Files\FileHelper;
  */
 final class YiiMediaStorage implements MediaStorageInterface
 {
-    private const EXTENSIONS = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-    ];
-
     public function __construct(
         private readonly Aliases $aliases,
         private readonly string $directory,
@@ -50,7 +43,7 @@ final class YiiMediaStorage implements MediaStorageInterface
             throw new MediaStorageException('The uploaded file could not be read for storage.');
         }
 
-        $path = date('Y') . '/' . date('m') . '/' . substr($hash, 0, 12) . '.' . $this->extension($media);
+        $path = date('Y') . '/' . date('m') . '/' . substr($hash, 0, 32) . '.' . $media->extension();
         $target = rtrim($this->aliases->get($this->directory), '/\\') . '/' . $path;
 
         try {
@@ -69,17 +62,5 @@ final class YiiMediaStorage implements MediaStorageInterface
             width: $media->width,
             height: $media->height,
         );
-    }
-
-    private function extension(ValidatedMedia $media): string
-    {
-        if (isset(self::EXTENSIONS[$media->mime])) {
-            return self::EXTENSIONS[$media->mime];
-        }
-
-        // The client filename is the browser's: only a short alphanumeric extension is kept from it.
-        $extension = strtolower(pathinfo($media->clientFilename, PATHINFO_EXTENSION));
-
-        return preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1 ? $extension : 'bin';
     }
 }

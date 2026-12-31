@@ -15,7 +15,7 @@ inside this bundle: you never need Node.
 ## Installation
 
 ```
-composer require blockberg/symfony
+composer require blockberg/symfony:^0.1@alpha blockberg/core:^0.1@alpha
 ```
 
 Register the bundle if Flex did not (`config/bundles.php`):
@@ -101,7 +101,8 @@ import). The controller:
 4. stores it in `media.directory` (default `%kernel.project_dir%/public/uploads/blockberg`) at
    `{year}/{month}/{hash}.{ext}`, served at `media.url_prefix`
 
-It answers the stored item as JSON, or `{"error": "…"}` with 403, 422 or 500. Storage failures are logged.
+It answers the stored item as JSON, or `{"error": "…"}` with 403, 422 or 500. Storage failures are logged. What is left to your
+app: [docs/upload-safety.md](../../docs/upload-safety.md).
 
 ### Firewall and access control
 

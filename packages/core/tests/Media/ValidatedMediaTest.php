@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Blockberg\Core\Tests\Media;
 
 use Blockberg\Core\Media\ValidatedMedia;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ValidatedMediaTest extends TestCase
@@ -52,5 +53,31 @@ final class ValidatedMediaTest extends TestCase
     {
         self::assertFalse((new ValidatedMedia('/tmp/a', 'image/png', 10, 'a.png', 5, null))->isImage());
         self::assertFalse((new ValidatedMedia('/tmp/a', 'image/png', 10, 'a.png', null, 5))->isImage());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function extensions(): iterable
+    {
+        yield 'jpeg' => ['image/jpeg', 'photo.jpeg', 'jpg'];
+        yield 'png named as jpg' => ['image/png', 'photo.jpg', 'png'];
+        yield 'svg' => ['image/svg+xml', 'logo', 'svg'];
+        yield 'pdf' => ['application/pdf', 'report.pdf', 'pdf'];
+        yield 'pdf named as php' => ['application/pdf', 'x.php', 'pdf'];
+        yield 'bmp named as phtml' => ['image/bmp', 'x.phtml', 'bmp'];
+        yield 'bmp by its other type' => ['image/x-ms-bmp', 'x.php5', 'bmp'];
+        yield 'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'a', 'docx'];
+        yield 'mp4' => ['video/mp4', 'clip.php', 'mp4'];
+        yield 'unknown type named as php' => ['application/x-httpd-php', 'x.php', 'bin'];
+        yield 'unknown type with a known client extension' => ['application/octet-stream', 'photo.png', 'bin'];
+        yield 'empty type' => ['', 'x.php', 'bin'];
+        yield 'type in another case is unknown' => ['IMAGE/PNG', 'x.png', 'bin'];
+    }
+
+    #[DataProvider('extensions')]
+    public function testExtensionComesFromTheMimeTypeOnly(string $mime, string $clientFilename, string $expected): void
+    {
+        self::assertSame($expected, (new ValidatedMedia('/tmp/a', $mime, 10, $clientFilename))->extension());
     }
 }

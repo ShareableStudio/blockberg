@@ -15,7 +15,7 @@ inside this package: you never need Node.
 ## Installation
 
 ```
-composer require blockberg/yii3
+composer require blockberg/yii3:^0.1@alpha blockberg/core:^0.1@alpha
 ```
 
 The config plugin merges the package's `params`, `di` and `routes` into your app. The layout must output the
@@ -82,7 +82,8 @@ It renders the markup with Blockberg's core renderer inside a `<div class="block
 The editor sends files to `POST /blockberg/media` (route `blockberg/media`). The route's middlewares run first,
 then the action validates the file with Blockberg's core validator (type, size, image dimensions) and stores it in
 `media.directory` (default `@public/uploads/blockberg`) at `{year}/{month}/{hash}.{ext}`, served at `media.url`.
-It answers the stored item as JSON, or `{"error": "…"}` with 422 or 500. Storage failures are logged.
+It answers the stored item as JSON, or `{"error": "…"}` with 422 or 500. Storage failures are logged. What is left to your
+app: [docs/upload-safety.md](../../docs/upload-safety.md).
 
 **Add your authentication middleware.** Yii3 has no built-in login, so the route only checks CSRF by default:
 anyone with a session could upload. Add the middleware that protects your admin pages, for example with

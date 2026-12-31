@@ -28,13 +28,6 @@ use Illuminate\Contracts\Filesystem\Filesystem;
  */
 final class LaravelMediaStorage implements MediaStorageInterface
 {
-    private const EXTENSIONS = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-    ];
-
     public function __construct(
         private readonly Filesystem $disk,
         private readonly string $directory,
@@ -53,7 +46,7 @@ final class LaravelMediaStorage implements MediaStorageInterface
             throw new MediaStorageException('The uploaded file could not be read for storage.');
         }
 
-        $path = $this->path(substr($hash, 0, 12), $this->extension($media));
+        $path = $this->path(substr($hash, 0, 32), $media->extension());
         $stream = @fopen($media->path, 'rb');
         if ($stream === false) {
             throw new MediaStorageException('The uploaded file could not be read for storage.');
@@ -89,17 +82,5 @@ final class LaravelMediaStorage implements MediaStorageInterface
         $file = date('Y') . '/' . date('m') . '/' . $name . '.' . $extension;
 
         return $directory === '' ? $file : $directory . '/' . $file;
-    }
-
-    private function extension(ValidatedMedia $media): string
-    {
-        if (isset(self::EXTENSIONS[$media->mime])) {
-            return self::EXTENSIONS[$media->mime];
-        }
-
-        // The client filename is the browser's: only a short alphanumeric extension is kept from it.
-        $extension = strtolower(pathinfo($media->clientFilename, PATHINFO_EXTENSION));
-
-        return preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1 ? $extension : 'bin';
     }
 }
