@@ -48,7 +48,7 @@ Yang <yang@shareable.studio>, Shareable.Studio · <https://blockberg.dev>
 
 ## Credits
 
-[Alan](https://github.com/duyduyly) wrote the first version of the Laravel, Symfony and Yii3 packages and their example apps.
+[Alan](https://github.com/alanly-20) wrote the first version of the Laravel, Symfony and Yii3 packages and their example apps.
 
 ## License
 
