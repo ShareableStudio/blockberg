@@ -134,6 +134,20 @@ Every key of the `blockberg/yii3` params, with its default (`config/params.php` 
 ],
 ```
 
+## Media library
+
+With [Blockberg Media](https://github.com/ShareableStudio/blockberg-media) installed (`composer require
+blockberg/media-yii3`), the image and gallery blocks can choose from the files that are already there:
+
+```php
+// config/common/params.php
+'blockberg/yii3' => [
+    'editor' => ['mediaLibrary' => '/blockberg-media'],
+],
+```
+
+The value is the address of the library; add your prefix if you moved it.
+
 ## Output safety
 
 Rendering outputs the saved HTML exactly as stored, like WordPress does for its administrators. That is fine when

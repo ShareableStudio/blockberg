@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * Stylesheets bundled into blockberg.css, in cascade order: WordPress first, ours (style.scss) last.
  * Every rule ends up under `.blockberg` (postcss/scope.js). Block styles are imported per block for the
  * blocks in blocks.js only, not block-library's all-blocks style.css / editor.css.

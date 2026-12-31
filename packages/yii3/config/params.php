@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 use Blockberg\Core\Media\MediaLimits;
@@ -42,6 +51,7 @@ return [
         'rtl' => null,
 
         // Default options for Blockberg.init() in every BlockbergInput, e.g. ['locale' => 'de', 'blocks' => [...]].
+        // 'mediaLibrary' => '/blockberg-media' adds the files of blockberg/media-yii3 to the image blocks.
         'editor' => [],
     ],
 ];

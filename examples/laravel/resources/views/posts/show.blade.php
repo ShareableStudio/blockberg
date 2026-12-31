@@ -1,4 +1,11 @@
-@extends('layouts.app')
+{{--
+This file is part of Blockberg.
+
+@copyright 2026 Shareable.Studio
+@author    Yang <yang@shareable.studio>
+@link      https://blockberg.dev
+@license   MIT (see LICENSE)
+--}}@extends('layouts.app')
 
 @section('title', $post->title)
 

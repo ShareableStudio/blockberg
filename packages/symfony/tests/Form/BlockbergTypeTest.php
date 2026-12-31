@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 namespace Blockberg\Symfony\Tests\Form;
@@ -171,6 +180,20 @@ final class BlockbergTypeTest extends KernelTestCase
         self::assertSame('light', $options['theme']);
         self::assertSame(300, $options['height']);
         self::assertSame('/custom/upload', $options['uploadUrl']);
+    }
+
+    public function testMediaLibraryFromTheBundleConfigReachesInitAndTheFieldOverridesIt(): void
+    {
+        $this->boot(['blockberg' => ['editor' => ['mediaLibrary' => '/blockberg-media']]]);
+        $this->pushRequest();
+
+        [, $fromConfig] = $this->initArguments($this->render($this->form()));
+        [, $fromField] = $this->initArguments($this->render($this->form(null, ['editor_options' => [
+            'mediaLibrary' => '/files',
+        ]])));
+
+        self::assertSame('/blockberg-media', $fromConfig['mediaLibrary']);
+        self::assertSame('/files', $fromField['mediaLibrary']);
     }
 
     public function testEscapesScriptBreakoutsInTheOptions(): void

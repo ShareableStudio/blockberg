@@ -3,6 +3,7 @@
  *
  * @copyright 2026 Shareable.Studio
  * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
  * @license   MIT (see LICENSE)
  */
 
@@ -92,6 +93,41 @@ const plugins = defaultConfig.plugins.filter(
 		plugin.constructor.name !== 'DependencyExtractionWebpackPlugin'
 );
 
+// Says in each built file whose it is and under which licence. Added after minifying, which drops comments.
+class Banner {
+	apply( compiler ) {
+		const { Compilation, sources } = compiler.webpack;
+		const line =
+			'/*! Blockberg | (c) 2026 Shareable.Studio | Yang <yang@shareable.studio> | https://blockberg.dev | GPL-2.0-or-later: contains @wordpress/* packages */\n';
+		compiler.hooks.thisCompilation.tap( 'Banner', ( compilation ) => {
+			compilation.hooks.processAssets.tap(
+				{
+					name: 'Banner',
+					stage: Compilation.PROCESS_ASSETS_STAGE_REPORT,
+				},
+				( assets ) => {
+					for ( const name of Object.keys( assets ) ) {
+						// The names of the parts end with ?v=hash.
+						if ( ! /\.(js|css)(\?|$)/.test( name ) ) {
+							continue;
+						}
+						compilation.updateAsset( name, ( source ) => {
+							const code = String( source.source() );
+							// A stylesheet's @charset counts only as its first characters.
+							const [ charset ] = /^(@charset "[^"]*";)?/.exec(
+								code
+							);
+							return new sources.RawSource(
+								charset + line + code.slice( charset.length )
+							);
+						} );
+					}
+				}
+			);
+		} );
+	}
+}
+
 const editor = {
 	...defaultConfig,
 	name: 'editor',
@@ -151,7 +187,7 @@ const editor = {
 		},
 	},
 	module: moduleWith( scope( { wrapperFor: () => '.blockberg' } ) ),
-	plugins,
+	plugins: [ ...plugins, new Banner() ],
 };
 
 // The same editor in one file, for pages that want a single script and for apps that bundle it. It uses the
@@ -231,7 +267,7 @@ const frontend = {
 			drop: /lightbox/,
 		} )
 	),
-	plugins: [ ...plugins, new DropEntryScript( 'frontend' ) ],
+	plugins: [ ...plugins, new DropEntryScript( 'frontend' ), new Banner() ],
 };
 
 module.exports = [ editor, full, frontend ];

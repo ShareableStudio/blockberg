@@ -169,6 +169,18 @@ To store files elsewhere, bind your own `Blockberg\Core\Media\MediaStorageInterf
 | `rtl` | `null` | Right-to-left editor stylesheet (`blockberg-rtl.css`): `null` follows `app()->getLocale()` (`ar`, `he`, `fa`, `ur` …), `true` / `false` force it |
 | `editor` | `[]` | Default `Blockberg.init()` options for every editor component, e.g. `['blocks' => [...]]` |
 
+## Media library
+
+With [Blockberg Media](https://github.com/ShareableStudio/blockberg-media) installed (`composer require
+blockberg/media-laravel`), the image and gallery blocks can choose from the files that are already there:
+
+```php
+// config/blockberg.php
+'editor' => ['mediaLibrary' => '/blockberg-media'],
+```
+
+The value is the address of the library; add your prefix if you moved it.
+
 ## Output safety
 
 Rendering outputs the saved HTML exactly as stored, like WordPress does for its administrators. That is fine

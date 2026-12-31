@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* @jest-environment node */
 /* global describe, it, expect */
 // eslint-disable-next-line import/no-extraneous-dependencies

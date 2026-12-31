@@ -3,6 +3,7 @@
  *
  * @copyright 2026 Shareable.Studio
  * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
  * @license   MIT (see LICENSE)
  */
 
@@ -13,6 +14,7 @@
 
 const DEFAULTS = Object.freeze( {
 	uploadUrl: null,
+	mediaLibrary: null,
 	csrf: null,
 	locale: 'en',
 	translations: null,
@@ -35,6 +37,9 @@ const isStringList = ( value ) =>
 // One check per option: returns true when the value is acceptable. `null` means "use the default".
 const CHECKS = {
 	uploadUrl: ( value ) => typeof value === 'string' && value !== '',
+	mediaLibrary: ( value ) =>
+		typeof value === 'function' ||
+		( typeof value === 'string' && value !== '' ),
 	csrf: ( value ) =>
 		isPlainObject( value ) &&
 		typeof value.header === 'string' &&
@@ -51,6 +56,7 @@ const CHECKS = {
 
 const EXPECTED = {
 	uploadUrl: 'a non-empty string',
+	mediaLibrary: 'a function or the address of a Blockberg Media library',
 	csrf: 'an object { header: string, token: string }',
 	locale: 'a non-empty string',
 	translations: 'a plain object of locale data',

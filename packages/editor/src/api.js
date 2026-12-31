@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The only place the editor talks to the host app. Every request carries the CSRF header from the options,
  * and an error response becomes an Error with the server's message.
  */

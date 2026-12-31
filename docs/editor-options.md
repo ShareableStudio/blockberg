@@ -27,6 +27,7 @@ Blockberg.init( document.querySelector( '#post_content' ), {
 | Option | Type | Default | What it does |
 |--------|------|---------|--------------|
 | `uploadUrl` | string | none: upload off | URL that image uploads are `POST`ed to, absolute or relative to the page. Without it, images can only be inserted by URL. The endpoint returns the upload response below |
+| `mediaLibrary` | string, or `function ({ multiple, types })` | none: no button | A media library to choose from in the image and gallery blocks: the address of Blockberg Media, or a function that opens your own; see below. Needs `uploadUrl` too |
 | `csrf` | `{ header: string, token: string }` | none | Header added to every request to `uploadUrl`, for example `{ header: 'X-CSRF-Token', token: '…' }` |
 | `locale` | string | `'en'` | Editor language: `'de'`, `'de_DE'` and `'de-DE'` are all accepted |
 | `translations` | object | none: English | Jed locale data, the object `@wordpress/i18n`'s `setLocaleData()` takes: `{ "": { "domain": "default", "lang": "de" }, "Original": [ "Translation" ] }` |
@@ -49,6 +50,43 @@ two checks agree.
 ```
 
 and a failed one with HTTP 4xx and `{ "error": "<message>" }`, shown in the editor.
+
+## Media library
+
+With `mediaLibrary`, the image and gallery blocks show **Media Library** beside **Upload**.
+
+### Blockberg Media
+
+[Blockberg Media](https://github.com/ShareableStudio/blockberg-media) is a free file manager for any PHP app. Give its
+address:
+
+```js
+Blockberg.init( textarea, { uploadUrl: '/blockberg/media', mediaLibrary: '/blockberg-media' } );
+```
+
+In Laravel, Symfony and Yii3 this is one line in the `editor` settings of the package:
+
+```php
+'editor' => [ 'mediaLibrary' => '/blockberg-media' ],
+```
+
+The editor loads the library's script on the first click. The library has to be on the same site as the page, and shows
+the language of the editor when it has it.
+
+### Your own library
+
+Give a function. It opens the library and returns (or resolves to) what the user chose: one item, a list when `multiple` is true, or `null` when
+the user closed it. An item has the shape of the upload response; only `url` is required. `types` says what the block
+accepts, such as `[ 'image' ]`.
+
+```js
+Blockberg.init( textarea, {
+	uploadUrl: '/upload',
+	mediaLibrary: ( { multiple, types } ) => myLibrary.choose( { multiple, types } ),
+} );
+```
+
+If the function fails, the message is shown in the editor.
 
 ## Invalid options
 

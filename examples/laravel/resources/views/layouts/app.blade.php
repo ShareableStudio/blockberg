@@ -1,4 +1,11 @@
-<!DOCTYPE html>
+{{--
+This file is part of Blockberg.
+
+@copyright 2026 Shareable.Studio
+@author    Yang <yang@shareable.studio>
+@link      https://blockberg.dev
+@license   MIT (see LICENSE)
+--}}<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">

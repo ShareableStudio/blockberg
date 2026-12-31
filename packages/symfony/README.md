@@ -163,6 +163,20 @@ blockberg:
     editor: {}                         # default Blockberg.init() options for every field
 ```
 
+## Media library
+
+With [Blockberg Media](https://github.com/ShareableStudio/blockberg-media) installed (`composer require
+blockberg/media-symfony`), the image and gallery blocks can choose from the files that are already there:
+
+```yaml
+# config/packages/blockberg.yaml
+blockberg:
+    editor:
+        mediaLibrary: /blockberg-media
+```
+
+The value is the address of the library; add your prefix if you moved it.
+
 ## Output safety
 
 Rendering outputs the saved HTML exactly as stored, like WordPress does for its administrators. That is fine

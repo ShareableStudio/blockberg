@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import { getBlockType } from '@wordpress/blocks';
 import { allowedBlockTypes, BLOCK_NAMES, registerBlocks } from '../blocks';

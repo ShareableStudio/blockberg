@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* global describe, it, expect, afterEach */
 import { __, _x, resetLocaleData } from '@wordpress/i18n';
 import { loadTranslations } from '../i18n';

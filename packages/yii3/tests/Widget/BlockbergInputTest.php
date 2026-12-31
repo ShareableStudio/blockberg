@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 namespace Blockberg\Yii3\Tests\Widget;
@@ -192,6 +201,19 @@ final class BlockbergInputTest extends TestCase
         self::assertSame('light', $options['theme']);
         self::assertSame(['core/paragraph'], $options['blocks']);
         self::assertSame('/blockberg/media', $options['uploadUrl']);
+    }
+
+    public function testMediaLibraryFromTheParamsReachesInitAndTheWidgetOverridesIt(): void
+    {
+        $this->container(['editor' => ['mediaLibrary' => '/blockberg-media']]);
+
+        $fromParams = self::options(BlockbergInput::widget()->name('c')->render());
+        $fromWidget = self::options(
+            BlockbergInput::widget()->name('c')->editorOptions(['mediaLibrary' => '/files'])->render(),
+        );
+
+        self::assertSame('/blockberg-media', $fromParams['mediaLibrary']);
+        self::assertSame('/files', $fromWidget['mediaLibrary']);
     }
 
     public function testClosingScriptTagsInOptionsAreEscaped(): void

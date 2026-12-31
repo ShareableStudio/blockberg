@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * Loads the editor's UI translations from the `locale` and `translations` options.
  *
  * `translations` is Jed 1.x locale data, the format `wp i18n make-json` writes for WordPress scripts:

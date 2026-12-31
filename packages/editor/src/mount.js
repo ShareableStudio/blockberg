@@ -3,6 +3,7 @@
  *
  * @copyright 2026 Shareable.Studio
  * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
  * @license   MIT (see LICENSE)
  */
 
@@ -17,6 +18,7 @@ import { linkLabels, readBlocks } from './bridge';
 import Editor from './Editor';
 import { registerFormats } from './formats';
 import { loadTranslations } from './i18n';
+import { registerLibrary } from './library';
 
 /**
  * @param {HTMLTextAreaElement} textarea  The form field holding the serialized block HTML.
@@ -29,6 +31,7 @@ export function mount( textarea, container, options ) {
 	const { lang, dir } = loadTranslations( options );
 	registerBlocks();
 	registerFormats();
+	registerLibrary();
 
 	container.lang = lang;
 	container.dir = dir;

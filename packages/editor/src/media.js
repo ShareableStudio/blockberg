@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The block editor's `mediaUpload` setting: sends files to the host app's upload endpoint (`uploadUrl`) and
  * hands the result to the image and gallery blocks.
  *

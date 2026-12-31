@@ -1,3 +1,10 @@
+# This file is part of Blockberg.
+#
+# @copyright 2026 Shareable.Studio
+# @author    Yang <yang@shareable.studio>
+# @link      https://blockberg.dev
+# @license   MIT (see LICENSE)
+
 # Blockberg: every option with its default is listed by `php bin/console config:dump-reference blockberg`.
 blockberg:
     media:

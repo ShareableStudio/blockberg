@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * PostCSS plugin: puts every rule of the bundled WordPress stylesheets under one wrapper class, so they can't
  * reach the host page (`.blockberg` for the editor, `.blockberg-content` for frontend.css).
  *

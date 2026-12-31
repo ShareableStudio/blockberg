@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * Entry of frontend.css (webpack.config.js, second build): the styles rendered content needs, under
  * `.blockberg-content` (docs/frontend-css.md). Block styles for the blocks in blocks.js only; editor-only
  * styles are left out. Built to dist/frontend.css; the JS this entry produces is dropped.

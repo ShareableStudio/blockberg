@@ -1,4 +1,13 @@
 /**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
+/**
  * The editor shell: a block canvas, a small toolbar (inserter, undo, redo) and a settings sidebar, all
  * inside the `.blockberg` wrapper that index.js mounts after the textarea.
  */
@@ -35,6 +44,7 @@ import { __ } from '@wordpress/i18n';
 
 import { writeBlocks, writeValue } from './bridge';
 import { BLOCK_FEATURES } from './features';
+import { createLibrary, LIBRARY_SETTING } from './library';
 import { createMediaUpload } from './media';
 
 // Our own icons: the Dashicons font the `icon="undo"` shorthand needs is a WordPress core asset, not in npm.
@@ -227,15 +237,21 @@ export default function Editor( {
 		[ api, options, addNotice, onBusy ]
 	);
 
+	const mediaLibrary = useMemo(
+		() => createLibrary( { options, onNotice: addNotice } ),
+		[ options, addNotice ]
+	);
+
 	const settings = useMemo(
 		() => ( {
 			allowedBlockTypes,
 			bodyPlaceholder: options.placeholder || undefined,
 			hasFixedToolbar: false,
 			mediaUpload,
+			[ LIBRARY_SETTING ]: mediaLibrary,
 			__experimentalFeatures: BLOCK_FEATURES,
 		} ),
-		[ allowedBlockTypes, options.placeholder, mediaUpload ]
+		[ allowedBlockTypes, options.placeholder, mediaUpload, mediaLibrary ]
 	);
 
 	// Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, through Blockberg's history (the same steps as the

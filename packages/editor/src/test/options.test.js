@@ -1,8 +1,18 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* global describe, it, expect, jest, beforeEach, afterEach */
 import { resolveOptions } from '../options';
 
 const DEFAULTS = {
 	uploadUrl: null,
+	mediaLibrary: null,
 	csrf: null,
 	locale: 'en',
 	translations: null,
@@ -52,6 +62,7 @@ describe( 'resolveOptions', () => {
 		const onChange = () => {};
 		const valid = {
 			uploadUrl: '/blockberg/upload',
+			mediaLibrary: () => null,
 			csrf: { header: 'X-CSRF-TOKEN', token: 'abc123' },
 			locale: 'vi',
 			translations: { '': { domain: 'messages' } },
@@ -87,6 +98,10 @@ describe( 'resolveOptions', () => {
 		const invalid = [
 			[ 'uploadUrl', '' ],
 			[ 'uploadUrl', 5 ],
+			[ 'mediaLibrary', '' ],
+			[ 'mediaLibrary', 5 ],
+			[ 'mediaLibrary', {} ],
+			[ 'mediaLibrary', true ],
 			[ 'csrf', { token: 'abc' } ],
 			[ 'csrf', { header: '', token: 'abc' } ],
 			[ 'csrf', { header: 'X-CSRF', token: 5 } ],
@@ -116,6 +131,30 @@ describe( 'resolveOptions', () => {
 				);
 				expect( () => resolveOptions( { [ name ]: value } ) ).toThrow(
 					`"${ name }"`
+				);
+			}
+		);
+	} );
+
+	describe( 'mediaLibrary', () => {
+		it( 'accepts the address of a library as a string', () => {
+			expect(
+				resolveOptions( { mediaLibrary: '/blockberg-media' } )
+					.mediaLibrary
+			).toBe( '/blockberg-media' );
+		} );
+
+		it.each( [
+			[ 'an empty string', '' ],
+			[ 'a number', 5 ],
+			[ 'an object', {} ],
+		] )(
+			'names what it expects in the TypeError for %s',
+			( name, value ) => {
+				expect( () =>
+					resolveOptions( { mediaLibrary: value } )
+				).toThrow(
+					/"mediaLibrary".*a function or the address of a Blockberg Media library/
 				);
 			}
 		);

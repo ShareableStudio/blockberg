@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 // Jest for the editor's unit tests (plan decision D7), run by `wp-scripts test-unit-jest`, which since
 // @wordpress/scripts 37 supplies no configuration of its own.
 // - jsdom, since the bridge works on a real <textarea>

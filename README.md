@@ -32,6 +32,14 @@ make editor-build
 make test
 ```
 
+## Author
+
+Yang <yang@shareable.studio>, Shareable.Studio · <https://blockberg.dev>
+
+## Credits
+
+[Alan](https://github.com/duyduyly) wrote the first version of the Laravel, Symfony and Yii3 packages and their example apps.
+
 ## License
 
 MIT, except the built editor bundle: `@blockberg/editor` (the `dist/` files, also shipped inside the adapters)

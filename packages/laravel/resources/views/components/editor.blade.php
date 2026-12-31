@@ -1,4 +1,11 @@
-@once
+{{--
+This file is part of Blockberg.
+
+@copyright 2026 Shareable.Studio
+@author    Yang <yang@shareable.studio>
+@link      https://blockberg.dev
+@license   MIT (see LICENSE)
+--}}@once
 <link rel="stylesheet" href="{{ asset('vendor/blockberg/' . $stylesheet) }}">
 <script src="{{ asset('vendor/blockberg/blockberg.min.js') }}"></script>
 @endonce

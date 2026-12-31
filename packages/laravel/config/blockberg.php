@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 use Blockberg\Core\Media\MediaLimits;
@@ -35,6 +44,7 @@ return [
     'rtl' => null,
 
     // Default options for Blockberg.init() in every <x-blockberg::editor>, e.g. ['blocks' => [...]].
+    // 'mediaLibrary' => '/blockberg-media' adds the files of blockberg/media-laravel to the image blocks.
     // The component's own :options override them.
     'editor' => [],
 ];

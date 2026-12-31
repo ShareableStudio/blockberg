@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 declare(strict_types=1);
 
 namespace Blockberg\Laravel\Tests\View;
@@ -148,6 +157,20 @@ final class EditorTest extends TestCase
         $this->assertSame('de', $options['locale']);
         $this->assertSame(['core/paragraph'], $options['blocks']);
         $this->assertSame(['token' => 't'], $options['csrf']);
+    }
+
+    public function testMediaLibraryFromTheConfigReachesInitAndThePropOverridesIt(): void
+    {
+        config(['blockberg.editor' => ['mediaLibrary' => '/blockberg-media']]);
+
+        $fromConfig = $this->initOptions('<x-blockberg::editor name="content" />');
+        $fromProp = $this->initOptions(
+            '<x-blockberg::editor name="content" :options="$opts" />',
+            ['opts' => ['mediaLibrary' => '/files']],
+        );
+
+        $this->assertSame('/blockberg-media', $fromConfig['mediaLibrary']);
+        $this->assertSame('/files', $fromProp['mediaLibrary']);
     }
 
     public function testUploadUrlIsAbsentWithoutTheMediaRoute(): void

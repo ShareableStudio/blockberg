@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* global describe, it, expect, jest, beforeEach, afterEach, KeyboardEvent */
 import { act } from 'react';
 import { createBlock } from '@wordpress/blocks';

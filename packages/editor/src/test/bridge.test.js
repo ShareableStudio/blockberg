@@ -1,3 +1,12 @@
+/**
+ * This file is part of Blockberg.
+ *
+ * @copyright 2026 Shareable.Studio
+ * @author    Yang <yang@shareable.studio>
+ * @link      https://blockberg.dev
+ * @license   MIT (see LICENSE)
+ */
+
 /* global describe, it, expect, jest, beforeAll, beforeEach, afterEach, MouseEvent */
 import { linkLabels, readBlocks, writeBlocks, writeValue } from '../bridge';
 import { registerBlocks } from '../blocks';
