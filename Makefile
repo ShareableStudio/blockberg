@@ -122,6 +122,7 @@ endif
 ifeq ($(PRIMARY_GOAL),symfony-example-setup)
 symfony-example-setup: ## Install the Symfony example app (run make editor-build first).
 	mkdir -p packages/symfony/public && cp -R packages/editor/dist/. packages/symfony/public/
+	$(SYMFONY_EXAMPLE) sh -c "grep -qs '^APP_SECRET=' .env.local || php -r 'echo \"APP_SECRET=\", bin2hex(random_bytes(16)), PHP_EOL;' >> .env.local"
 	$(SYMFONY_EXAMPLE) composer install
 	$(SYMFONY_EXAMPLE) sh -c "php bin/console doctrine:schema:update --force && php bin/console assets:install public"
 endif
