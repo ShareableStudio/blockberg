@@ -22,8 +22,11 @@ namespace Blockberg\Core\Renderer;
  */
 final class OpeningTag
 {
-    private const TAG = '~^(\s*)<([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"\'>/=]+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?)*)(\s*/?>)~';
-    private const ATTRIBUTE = '~(\s)(%s)(\s*=\s*)(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+))~i';
+    private const TAG = '~^([ \t\n\r\f]*)<([a-zA-Z][a-zA-Z0-9-]*)((?:[ \t\n\r\f]+[^\s"\'>/=]+(?:[ \t\n\r\f]*=[ \t\n\r\f]*(?:"[^"]*"|\'[^\']*\'|[^\s"\'=<>`]+))?)*)([ \t\n\r\f]*/?>)~';
+
+    // One attribute, starting where the one before it ended: 1 space, 2 name, 3-5 value. Never search the attributes
+    // for a name: it could be text inside the value of another attribute.
+    private const ATTRIBUTE = '~\G([ \t\n\r\f]+)([^\s"\'>/=]+)(?:[ \t\n\r\f]*=[ \t\n\r\f]*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'=<>`]+)))?~';
 
     /**
      * @param list<string> $classes class names, already safe (letters, digits, "-")
@@ -70,17 +73,21 @@ final class OpeningTag
      */
     private static function merge(string $attributes, string $name, callable $update): string
     {
-        $pattern = sprintf(self::ATTRIBUTE, preg_quote($name, '~'));
+        preg_match_all(self::ATTRIBUTE, $attributes, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
 
-        if (preg_match($pattern, $attributes, $match, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL) !== 1) {
-            return $attributes . ' ' . $name . '="' . self::escape($update(null)) . '"';
+        foreach ($matches as $match) {
+            if (strcasecmp((string) $match[2][0], $name) !== 0) {
+                continue;
+            }
+
+            $raw = $match[3][0] ?? $match[4][0] ?? $match[5][0] ?? '';
+            $current = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $replacement = $match[1][0] . $match[2][0] . '="' . self::escape($update($current)) . '"';
+
+            return substr_replace($attributes, $replacement, $match[0][1], strlen((string) $match[0][0]));
         }
 
-        $raw = $match[4][0] ?? $match[5][0] ?? $match[6][0] ?? '';
-        $current = html_entity_decode($raw, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $replacement = $match[1][0] . $match[2][0] . '="' . self::escape($update($current)) . '"';
-
-        return substr_replace($attributes, $replacement, $match[0][1], strlen($match[0][0]));
+        return $attributes . ' ' . $name . '="' . self::escape($update(null)) . '"';
     }
 
     private static function escape(string $value): string

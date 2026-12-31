@@ -290,4 +290,103 @@ final class OpeningTagTest extends TestCase
             OpeningTag::addTo('<div>t</div>', [], ['content' => '">']),
         );
     }
+
+    /**
+     * @return iterable<string, array{string, list<string>, array<string, string>, string}>
+     */
+    public static function attributeTextInsideAValue(): iterable
+    {
+        yield 'style text in a class value, styles added' => [
+            '<div class="a style=b onmouseover=alert(1) x">t</div>',
+            [],
+            ['gap' => '1px'],
+            '<div class="a style=b onmouseover=alert(1) x" style="gap:1px">t</div>',
+        ];
+        yield 'class text in a title value, classes added' => [
+            '<div title="a class=b onmouseover=alert(1) x">t</div>',
+            ['c'],
+            [],
+            '<div title="a class=b onmouseover=alert(1) x" class="c">t</div>',
+        ];
+        yield 'class text in a single-quoted value' => [
+            "<div title='x class=\"b\" y'>t</div>",
+            ['c'],
+            [],
+            "<div title='x class=\"b\" y' class=\"c\">t</div>",
+        ];
+        yield 'class text in an unquoted value, tag left as it is' => [
+            '<div title=class=x>t</div>',
+            ['c'],
+            [],
+            '<div title=class=x>t</div>',
+        ];
+        yield 'style text in an unquoted value, tag left as it is' => [
+            '<div data-x=style=y>t</div>',
+            [],
+            ['gap' => '1px'],
+            '<div data-x=style=y>t</div>',
+        ];
+        yield 'real class attribute after a value with class text' => [
+            '<div title="class=b" class="a">t</div>',
+            ['c'],
+            [],
+            '<div title="class=b" class="a c">t</div>',
+        ];
+        yield 'an attribute whose name ends in class' => [
+            '<div data-class="x" class="a">t</div>',
+            ['c'],
+            [],
+            '<div data-class="x" class="a c">t</div>',
+        ];
+        yield 'an attribute whose name ends in class, alone' => [
+            '<div data-class="x">t</div>',
+            ['c'],
+            [],
+            '<div data-class="x" class="c">t</div>',
+        ];
+        yield 'upper case attribute name keeps its case' => [
+            '<div CLASS="a">t</div>',
+            ['c'],
+            [],
+            '<div CLASS="a c">t</div>',
+        ];
+    }
+
+    /**
+     * @param list<string> $classes
+     * @param array<string, string> $styles
+     */
+    #[DataProvider('attributeTextInsideAValue')]
+    public function testNeverEditsAttributeTextInsideAnotherValue(
+        string $html,
+        array $classes,
+        array $styles,
+        string $expected,
+    ): void {
+        self::assertSame($expected, OpeningTag::addTo($html, $classes, $styles));
+    }
+
+    public function testKeepsAnAttributeWithoutAValue(): void
+    {
+        self::assertSame(
+            '<div hidden class="c">t</div>',
+            OpeningTag::addTo('<div hidden>t</div>', ['c'], []),
+        );
+    }
+
+    public function testMergesAfterAnAttributeWithoutAValue(): void
+    {
+        self::assertSame(
+            '<div hidden class="a c" data-x="1">t</div>',
+            OpeningTag::addTo('<div hidden class="a" data-x="1">t</div>', ['c'], []),
+        );
+    }
+
+    public function testMergesClassAndStyleTogether(): void
+    {
+        self::assertSame(
+            '<div class="a b" style="color:red;gap:1px">t</div>',
+            OpeningTag::addTo('<div class="a" style="color:red">t</div>', ['b'], ['gap' => '1px']),
+        );
+    }
 }

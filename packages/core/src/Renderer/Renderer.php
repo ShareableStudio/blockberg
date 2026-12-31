@@ -34,6 +34,20 @@ use Blockberg\Core\Registry\BlockRegistry;
  */
 final class Renderer
 {
+    // The rest of a tag after its name, up to and including ">".
+    private const TAG_END = '(?:[ \t\n\r\f/]++|[^ \t\n\r\f/>][^ \t\n\r\f/>=]*+(?:[ \t\n\r\f]*+=[ \t\n\r\f]*+'
+        . '(?:"[^"]*+(?:"|\z)|\'[^\']*+(?:\'|\z)|[^ \t\n\r\f"\'>][^ \t\n\r\f>]*+|(?=>|\z)))?+)*+(?:>|\z)';
+
+    // Everything in HTML that isn't text: comments, elements whose content is not markup, tags with their attributes.
+    // Read the way browsers do, so that "text" here is text there; what never ends runs to the end of the document.
+    private const MARKUP = '~<!--(?:-?>|.*?(?:--!?>|\z))'
+        . '|<!\[CDATA\[.*'
+        . '|<plaintext(?=[ \t\n\r\f/>]).*'
+        . '|<(script|style|textarea|title|xmp|iframe|noembed|noframes|noscript)(?=[ \t\n\r\f/>])' . self::TAG_END
+        . '.*?(?=</\1[ \t\n\r\f/>]|\z)'
+        . '|</?[a-z][^ \t\n\r\f/>]*+' . self::TAG_END
+        . '|<[!?/][^>]*+(?:>|\z)~is';
+
     private readonly BlockRegistry $registry;
     private readonly LayoutSupport $layout;
 
@@ -92,6 +106,9 @@ final class Renderer
      * The block's own HTML goes to the sanitizer in one piece, so its tags stay balanced: each inner block is
      * replaced by a random placeholder, rendered (and cleaned) on its own, and put back after cleaning. A sanitizer
      * that drops a placeholder (it sat inside a removed element) drops that inner block with it.
+     *
+     * A block belongs between tags. One that was saved inside a tag or a comment is dropped: its quotes would end the
+     * attribute around it, and turn text the sanitizer has cleaned into markup.
      */
     private function sanitizedHtml(Block $block, SanitizerInterface $sanitizer): string
     {
@@ -116,6 +133,17 @@ final class Renderer
 
         $clean = $sanitizer->sanitize($own, $block);
 
-        return $inner === [] ? $clean : strtr($clean, $inner);
+        if ($inner === []) {
+            return $clean;
+        }
+
+        $nothing = array_fill_keys(array_keys($inner), '');
+        $clean = preg_replace_callback(
+            self::MARKUP,
+            static fn (array $markup): string => strtr($markup[0], $nothing),
+            $clean,
+        ) ?? strtr($clean, $nothing);
+
+        return strtr($clean, $inner);
     }
 }

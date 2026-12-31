@@ -14,6 +14,9 @@ visitor (stored XSS).
 
 Blockberg can't make this choice for you: it doesn't know your users or roles.
 
+Only rendering cleans. The stored markup is never changed, so whatever gives you that markup back is not safe to print:
+in Laravel `(string)`, `json_encode()`, `markup()` and `blocks()` of the cast.
+
 ## Turning on a sanitizer
 
 Implement `Blockberg\Core\Renderer\SanitizerInterface` (or use your adapter's implementation, which wraps
@@ -55,6 +58,8 @@ What the renderer guarantees:
   appear in it as opaque placeholder text (`blockberg-inner-<random>-0-`) and are cleaned in their own call;
   keep text as text and they come back in place. An inner block whose placeholder sat inside an element the
   sanitizer removed is removed with it
+- **Inner blocks come back in text only.** One that was saved inside a tag, an attribute, a comment or an element such
+  as `<textarea>` is left out: its quotes would turn cleaned text into markup
 - **Not cleaned:** block delimiters (never output), dynamic block output (your own PHP code), and the layout
   classes and styles the renderer adds (they are added after cleaning and are allow-listed)
 - Freeform HTML between blocks is cleaned too, with a `Block` whose name is null
@@ -70,6 +75,8 @@ styling:
   `style` unless you allow it, and then does not filter it). Losing custom styles is the safe default
 - Allow `src`/`href` with `http`, `https` and relative URLs only
 - `core/html` blocks hold arbitrary HTML by design: the `Block` argument lets you treat them more strictly
+
+Blocks nested more than 200 deep are treated as text.
 
 Cleaning on every render costs time. For busy pages, clean once when content is saved, or cache the rendered
 HTML.

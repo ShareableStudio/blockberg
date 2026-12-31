@@ -21,20 +21,24 @@ namespace Blockberg\Core\Parser;
  *
  * The parser never throws and never drops content. Anything it can't read as a block stays freeform HTML:
  * a delimiter with invalid JSON, a closer with no matching opener, and an opener that is never closed (from
- * that opener to the end of the document).
+ * that opener to the end of the document), and blocks nested deeper than MAX_DEPTH.
  */
 final class BlockParser
 {
-    // A block delimiter. Groups: 1 closer slash, 2 name, 3 JSON attributes, 4 void slash.
-    // The attributes can't contain `-->`, so a broken delimiter can't swallow the comments after it.
-    private const DELIMITER = '~<!--\s+(/)?wp:([a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)?)\s+'
-        . '(?:(\{(?:(?!-->).)*?\})\s+)?(/)?-->~s';
+    // The start of a block delimiter. Groups: 1 closer slash, 2 name.
+    private const START = '<!--\s+(/)?wp:([a-z][a-z0-9_-]*(?:/[a-z][a-z0-9_-]*)?)\s+';
+
+    // Far more than anybody nests by hand. PHP crashes on objects nested tens of thousands deep.
+    private const MAX_DEPTH = 200;
 
     /** @var list<Block> */
     private array $output = [];
 
     /** @var list<array{name: string, attributes: array<string, mixed>, json: ?string, start: int, blocks: list<Block>, content: list<?string>}> */
     private array $stack = [];
+
+    /** @var list<string> names of the open blocks below MAX_DEPTH, which stay text */
+    private array $tooDeep = [];
 
     /**
      * @return list<Block>
@@ -43,24 +47,20 @@ final class BlockParser
     {
         $this->output = [];
         $this->stack = [];
-
-        preg_match_all(self::DELIMITER, $document, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
+        $this->tooDeep = [];
 
         $cursor = 0;
-        foreach ($matches as $match) {
-            [$raw, $start] = $match[0];
-            $isCloser = $match[1][0] !== null;
-            $name = self::normalizeName((string) $match[2][0]);
-            $json = $match[3][0] ?? null;
-            $isVoid = ($match[4][0] ?? null) !== null;
-
+        foreach (self::delimiters($document) as [$start, $end, $isCloser, $name, $json, $isVoid]) {
             $attributes = $json === null ? [] : self::decodeAttributes($json);
             if ($attributes === null) {
                 continue; // invalid JSON: the delimiter stays part of the surrounding text
             }
 
+            if ($this->staysText($name, $isCloser && $json === null && !$isVoid, $isVoid)) {
+                continue;
+            }
+
             $textBefore = substr($document, $cursor, $start - $cursor);
-            $end = $start + strlen($raw);
 
             if ($isCloser) {
                 if ($json !== null || $isVoid || !$this->closes($name)) {
@@ -97,6 +97,69 @@ final class BlockParser
         $this->output = [];
 
         return $output;
+    }
+
+    /**
+     * Finds the block delimiters. The attributes can't contain `-->`, so each delimiter lies between two of them, and
+     * a broken one can't swallow the comments after it. Every byte is looked at a fixed number of times, however long
+     * the attributes are: a pattern for the whole delimiter runs into the limits of PCRE.
+     *
+     * @return \Generator<array{int, int, bool, string, ?string, bool}> start, end, closer, name, JSON, void
+     */
+    private static function delimiters(string $document): \Generator
+    {
+        $from = 0;
+        while (($close = strpos($document, '-->', $from)) !== false) {
+            $part = substr($document, $from, $close - $from);
+            $isVoid = str_ends_with($part, '/');
+            $body = $isVoid ? substr($part, 0, -1) : $part;
+            $trimmed = rtrim($body, " \t\n\r\v\f");
+
+            $found = false;
+            if ($trimmed !== $body && str_ends_with($trimmed, '}')) {
+                $found = preg_match('~' . self::START . '(?=\{)~', $trimmed, $match, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
+            } elseif ($trimmed !== $body && ($last = strrpos($body, '<!--')) !== false) {
+                $found = preg_match('~\G' . self::START . '\z~', $body, $match, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL, $last);
+            }
+
+            if ($found === 1) {
+                $attributesAt = $match[0][1] + strlen((string) $match[0][0]);
+                yield [
+                    $from + $match[0][1],
+                    $close + 3,
+                    $match[1][0] !== null,
+                    self::normalizeName((string) $match[2][0]),
+                    $attributesAt < strlen($trimmed) ? substr($trimmed, $attributesAt) : null,
+                    $isVoid,
+                ];
+            }
+
+            $from = $close + 3;
+        }
+    }
+
+    /**
+     * Whether a delimiter lies below MAX_DEPTH. Its block and everything in it is text of the block around it.
+     */
+    private function staysText(string $name, bool $isCloser, bool $isVoid): bool
+    {
+        if ($this->tooDeep !== []) {
+            if ($isCloser && $this->tooDeep[array_key_last($this->tooDeep)] === $name) {
+                array_pop($this->tooDeep);
+            } elseif (!$isCloser && !$isVoid) {
+                $this->tooDeep[] = $name;
+            }
+
+            return true;
+        }
+
+        if ($isCloser || $isVoid || count($this->stack) < self::MAX_DEPTH) {
+            return false;
+        }
+
+        $this->tooDeep[] = $name;
+
+        return true;
     }
 
     private function closes(string $name): bool
