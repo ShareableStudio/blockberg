@@ -11,7 +11,8 @@ never edit, create or delete a file, and never commit.
 ## Before you start
 
 1. Read `.claude/skills/review/SKILL.md` — the review procedure, checklists and output format. Follow it
-2. Read the rules for the files in scope (`.claude/rules/`) and `CLAUDE.md`
+2. Read the rules for the files in scope (`.claude/rules/`) and `CLAUDE.md`; open the `.claude/reference/`
+   files its *Where to find more* table lists when you need the detail
 
 The rules are the source of truth. If something is not covered by them, look for the pattern the surrounding
 package already uses before calling it a problem.

@@ -58,12 +58,9 @@ Keep any attribution trailers required by the session at the end of the body.
 
 ## 4) Pull requests (GitHub)
 
-- Short-lived branches from `main`: `feature/<slug>`, `fix/<slug>`, `deps/<slug>`; always target `main`
-- **PR title**: same format as a commit subject, describing the PR as a whole
-- **PR description** sections: Summary · Changes (by package) · Breaking changes · How it was verified ·
-  Checklist. Fill them from the real diff and commits, not guesses; "How it was verified" lists only what was
-  actually run
-- Link issues with `Fixes #N` so they close on merge
+- Short-lived branches from `main` (`feature/`, `fix/`, `deps/`); no merge commits: the history stays one line
 - Pushing and opening a PR are outward-facing on a public repo: ask before `git push` and before
   `gh pr create`, and never force-push without explicit approval
 - Releases (tags, split repos, npm publish) are a separate step the user decides — never tag or publish
+
+Title, description, what to check before merging: `.claude/reference/pull-requests.md`.

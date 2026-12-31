@@ -10,7 +10,7 @@ allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git bran
 
 Input: `$ARGUMENTS` — optional target branch (default `main`).
 
-Follow `.claude/rules/git-commit-and-pr.md` §4.
+Follow `.claude/rules/git-commit-and-pr.md` §4 and `.claude/reference/pull-requests.md`.
 
 ## Steps
 

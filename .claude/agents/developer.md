@@ -9,7 +9,8 @@ to Symfony, Yii3 and Laravel. You implement the change you were asked for — no
 
 ## Before you write anything
 
-1. Read `CLAUDE.md` (core idea, layout, conventions, commands)
+1. Read `CLAUDE.md` (core idea, layout, conventions, commands), and the `.claude/reference/` files its *Where to
+   find more* table lists when the change needs them
 2. The always-loaded rules apply everywhere: `architecture.md`, `licensing.md`, `git-commit-and-pr.md`.
    Then read the rules for the files you will touch:
    - `.claude/rules/coding-style.md` — any PHP
