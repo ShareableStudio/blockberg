@@ -11,6 +11,7 @@ All packages share one version. What changes for users is listed here; versions 
   for tools that switch them on and off
 - A Floe can name the CSS and JavaScript its blocks need on the page (`PageAssetsInterface`), and `PageAssets` finds the
   files that content needs. The Laravel, Symfony and Yii3 packages don't write them to the page yet
+- A Floe can add ready-made sections to the inserter with `registerFloeVariation`
 
 ## 1.0.0
 

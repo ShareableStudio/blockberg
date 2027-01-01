@@ -26,6 +26,7 @@ import {
 	createBlock,
 	getBlockType,
 	registerBlockType,
+	registerBlockVariation,
 } from '@wordpress/blocks';
 import {
 	Button,
@@ -123,6 +124,28 @@ async function load( address ) {
 }
 
 /**
+ * Adds a ready-made version of a block to the inserter, such as a hero made of a group. What it inserts are normal
+ * blocks. Every editor on the page has it: `@wordpress/blocks` keeps variations per page, not per editor.
+ *
+ * @param {string} blockName Block it is made of, such as `core/group`.
+ * @param {Object} variation A variation as `@wordpress/blocks` takes it. Its name needs a prefix, like a block name.
+ */
+function registerFloeVariation( blockName, variation ) {
+	const name = String( variation?.name );
+	if ( ! /^(?!(core|blockberg)\/)[a-z][a-z0-9_-]*\/[a-z]/.test( name ) ) {
+		throw new Error(
+			`the variation name "${ name }" needs a prefix of your own, such as "acme/hero"`
+		);
+	}
+	if ( variation.isDefault ) {
+		throw new Error(
+			`the variation "${ name }" can't be the default of ${ blockName }`
+		);
+	}
+	registerBlockVariation( blockName, variation );
+}
+
+/**
  * @param {string|function(Object): void} key   See keyOf().
  * @param {Set<string>}                   names Filled with the blocks the Floe registers.
  */
@@ -146,6 +169,7 @@ async function start( key, names ) {
 				}
 				return type;
 			},
+			registerFloeVariation,
 		} ),
 	} );
 }
