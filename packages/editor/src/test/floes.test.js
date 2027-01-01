@@ -8,7 +8,7 @@
  */
 
 /* global describe, it, expect, jest, beforeEach, afterEach */
-import { getBlockType } from '@wordpress/blocks';
+import { getBlockType, getBlockVariations } from '@wordpress/blocks';
 import { setLocaleData } from '@wordpress/i18n';
 
 import { loadFloes, floeBlockNames } from '../floes';
@@ -85,6 +85,7 @@ describe( 'floes', () => {
 			expect( Object.keys( tools.blocks ).sort() ).toEqual( [
 				'createBlock',
 				'registerBlockType',
+				'registerFloeVariation',
 			] );
 			expect( Object.keys( tools.blockEditor ).sort() ).toEqual( [
 				'AlignmentControl',
@@ -285,6 +286,84 @@ describe( 'floes', () => {
 
 			expect( getBlockType( 'acme/taken' ).title ).toBe( 'First' );
 			expect( errorSpy ).not.toHaveBeenCalled();
+		} );
+	} );
+
+	describe( 'variations', () => {
+		const adding =
+			( blockName, variation ) =>
+			( { blocks } ) =>
+				blocks.registerFloeVariation( blockName, variation );
+		const namesOf = ( blockName ) =>
+			( getBlockVariations( blockName ) ?? [] ).map(
+				( { name } ) => name
+			);
+
+		it( 'adds a variation to a block, and no block name', async () => {
+			const floe = ( tools ) => {
+				registering( 'acme/varied' )( tools );
+				adding( 'acme/varied', {
+					name: 'acme/hero',
+					title: 'Hero',
+					scope: [ 'inserter' ],
+				} )( tools );
+			};
+
+			await loadFloes( options( [ floe ] ) );
+
+			expect( namesOf( 'acme/varied' ) ).toEqual( [ 'acme/hero' ] );
+			expect( floeBlockNames( [ floe ] ) ).toEqual( [ 'acme/varied' ] );
+			expect( errorSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'keeps a variation of a block that is registered later', async () => {
+			await loadFloes(
+				options( [
+					adding( 'acme/later', { name: 'acme/early', title: 'E' } ),
+					registering( 'acme/later' ),
+				] )
+			);
+
+			expect( namesOf( 'acme/later' ) ).toEqual( [ 'acme/early' ] );
+		} );
+
+		it.each( [
+			[ 'without a prefix', 'hero' ],
+			[ 'with the prefix core/', 'core/hero' ],
+			[ 'with the prefix blockberg/', 'blockberg/hero' ],
+			[ 'with nothing after the prefix', 'acme/' ],
+			[ 'that is missing', undefined ],
+		] )( 'refuses a name %s and reports it', async ( label, name ) => {
+			await loadFloes(
+				options( [
+					registering( 'acme/refusing' ),
+					adding( 'acme/refusing', { name, title: 'Hero' } ),
+				] )
+			);
+
+			expect( namesOf( 'acme/refusing' ) ).toEqual( [] );
+			expect( errorSpy ).toHaveBeenCalledTimes( 1 );
+			expect( errorSpy.mock.calls[ 0 ][ 1 ].message ).toContain(
+				'needs a prefix of your own'
+			);
+		} );
+
+		it( 'refuses to change the default of a block', async () => {
+			await loadFloes(
+				options( [
+					registering( 'acme/defaulted' ),
+					adding( 'acme/defaulted', {
+						name: 'acme/default',
+						title: 'Default',
+						isDefault: true,
+					} ),
+				] )
+			);
+
+			expect( namesOf( 'acme/defaulted' ) ).toEqual( [] );
+			expect( errorSpy.mock.calls[ 0 ][ 1 ].message ).toContain(
+				"can't be the default"
+			);
 		} );
 	} );
 

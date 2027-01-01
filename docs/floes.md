@@ -46,7 +46,7 @@ writing blocks applies here too:
 
 | Group | Tools |
 |---|---|
-| `blocks` | `registerBlockType`, `createBlock` |
+| `blocks` | `registerBlockType`, `createBlock`, `registerFloeVariation` (ours, see below) |
 | `blockEditor` | `AlignmentControl`, `BlockControls`, `InnerBlocks`, `InspectorControls`, `MediaPlaceholder`, `RichText`, `useBlockProps`, `useInnerBlocksProps` |
 | `components` | `Button`, `Notice`, `PanelBody`, `Path`, `Placeholder`, `RangeControl`, `SelectControl`, `Spinner`, `SVG`, `TextareaControl`, `TextControl`, `ToggleControl`, `ToolbarButton`, `ToolbarGroup` |
 | `element` | `createElement`, `Fragment`, `RawHTML`, `useCallback`, `useEffect`, `useMemo`, `useRef`, `useState` |
@@ -58,6 +58,34 @@ writing blocks applies here too:
   saved
 - What `save` returns is what is stored and shown. Changing it later makes older content invalid: see `deprecated` in the
   [Block Editor Handbook](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-deprecation/)
+
+## A ready-made section
+
+A section made of blocks that exist already, such as a hero, needs no block of its own. `registerFloeVariation` adds it
+to the inserter:
+
+```js
+export default function ( { blocks, i18n } ) {
+	blocks.registerFloeVariation( 'core/group', {
+		name: 'acme/hero',
+		title: i18n.__( 'Hero' ),
+		scope: [ 'inserter' ],
+		innerBlocks: [
+			[ 'core/heading', { level: 1 } ],
+			[ 'core/paragraph' ],
+		],
+	} );
+}
+```
+
+What it inserts are normal blocks: the content doesn't need the Floe afterwards. The second argument is a
+[variation](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-variations/), with two rules:
+
+- Its name needs a prefix of your own, like the name of a block
+- It can't be the default of the block (`isDefault`)
+
+With the option `blocks`, name every block it is made of. Variations belong to the page: if one of two editors on a page
+has the Floe, the other offers the section too when it allows the block.
 
 ## A block rendered by PHP
 
