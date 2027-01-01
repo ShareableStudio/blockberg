@@ -9,7 +9,7 @@
 | `architecture.md` | always | The five boundary rules (core knows no framework, adapters no block logic, editor no PHP framework, PHP users never need Node, never copy/patch Gutenberg), public API, storage format, dynamic blocks |
 | `licensing.md` | always | GPL of `@wordpress/*` and of the built editor files (our source MIT), GPL if WordPress PHP is copied, **ask before copying any upstream code**, no "WordPress" in names |
 | `wordpress-packages.md` | `packages/editor/**`, `package.json` | Usable vs avoided packages, `blocks.js` only (no unfiltered `registerCoreBlocks()`), exact pins, upgrade all together in a dedicated PR |
-| `coding-style.md` | `**/*.php` | PSR-12, strict types, `Blockberg\` namespace, PHP 8.4–8.6 compatibility, errors, comments |
+| `coding-style.md` | `**/*.php` | PSR-12, strict types, `Blockberg\` namespace, PHP 8.4–8.6 compatibility (core 8.2–8.6), errors, comments |
 | `js-style.md` | `packages/editor/**` | ES modules, function components, one global, `.blockberg` CSS scoping |
 | `git-commit-and-pr.md` | always | Commit subject `[Area] Feature \| What changed`, GitHub PRs |
 

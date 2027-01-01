@@ -43,8 +43,8 @@ These live in `.claude/rules/` so they load where they apply — read them, they
 
 - PHP: PSR-12, strict types, namespace root `Blockberg\`. Each package has its own `composer.json` and tests.
 - **Supported frameworks: only the newest major** — Laravel 13, Symfony 8, Yii3. Older majors are not supported.
-- **Supported PHP: 8.4 – 8.6** (`"php": ">=8.4.1 <8.7"`; Symfony 8 needs 8.4.1; Yii3 allows up to 8.5). Docker develops on 8.5 (Xdebug and pcov don't build on
-  8.6 yet); CI must also run 8.4 to catch newer syntax.
+- **Supported PHP: 8.4 – 8.6, and 8.2 – 8.6 for `core`** (`"php": ">=8.4.1 <8.7"`, core `">=8.2 <8.7"`; Symfony 8 needs 8.4.1; Yii3 allows up to 8.5). Docker develops on 8.5 (Xdebug and pcov don't build on
+  8.6 yet); CI must also run 8.4, and core on 8.2, to catch newer syntax.
 - JS: ES modules, React function components, no globals other than `window.Blockberg.init`.
 - Editor CSS must be scoped under a `.blockberg` wrapper so it cannot clash with a host admin theme.
 - All packages share one version number and are released together.

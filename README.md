@@ -125,7 +125,7 @@ described in [Editor options](docs/editor-options.md#upload-response).
 | [`blockberg/yii3`](https://packagist.org/packages/blockberg/yii3) | Composer | Yii3 widget, asset and media upload action |
 | [`blockberg/laravel`](https://packagist.org/packages/blockberg/laravel) | Composer | Laravel Blade component, media upload, Eloquent cast |
 
-PHP 8.4 – 8.6, with the newest major of each framework: Laravel 13, Symfony 8, Yii3 (Yii3 up to PHP 8.5). PHP users never need Node: the built editor ships inside each adapter.
+PHP 8.4 – 8.6, with the newest major of each framework: Laravel 13, Symfony 8, Yii3 (Yii3 up to PHP 8.5). `blockberg/core` on its own runs on PHP 8.2 and newer. PHP users never need Node: the built editor ships inside each adapter.
 
 ## Documentation
 

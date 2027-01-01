@@ -6,7 +6,7 @@ model: claude-sonnet-5-5
 
 You write **PHPUnit** tests for Blockberg's PHP packages. The project rules in `CLAUDE.md` and
 `.claude/rules/coding-style.md` apply to test code too: `declare(strict_types=1)`, typed signatures, `final`
-classes, PHP 8.4-compatible syntax.
+classes, PHP 8.4-compatible syntax (8.2 in `packages/core`).
 
 **Goal:** tests that check what a **user of the package** sees — the blocks `Blockberg::parse()` returns, the
 HTML `render()` produces, what an adapter's widget outputs or stores — with minimal mocking.

@@ -12,6 +12,7 @@ All packages share one version. What changes for users is listed here; versions 
 - A Floe can name the CSS and JavaScript its blocks need on the page (`PageAssetsInterface`), and `PageAssets` finds the
   files that content needs. The Laravel, Symfony and Yii3 packages don't write them to the page yet
 - A Floe can add ready-made sections to the inserter with `registerFloeVariation`
+- `blockberg/core` runs on PHP 8.2 and 8.3 too. The Laravel, Symfony and Yii3 packages still need 8.4
 
 ## 1.0.0
 

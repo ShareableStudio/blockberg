@@ -14,8 +14,8 @@ declare(strict_types=1);
 namespace Blockberg\Core\Tests\Renderer\Block;
 
 use Blockberg\Core\Blockberg;
+use Blockberg\Core\Tests\Renderer\HtmlPage;
 use Blockberg\Core\Tests\Renderer\SanitizerFakes;
-use Dom\HTMLDocument;
 use PHPUnit\Framework\TestCase;
 
 final class AccordionTest extends TestCase
@@ -40,20 +40,12 @@ final class AccordionTest extends TestCase
             . '</div><!-- /wp:accordion -->';
     }
 
-    /**
-     * Parses the output as a browser would, to see that its elements are what they should be.
-     */
-    private static function document(string $html): HTMLDocument
-    {
-        return HTMLDocument::createFromString('<body>' . $html . '</body>', LIBXML_NOERROR);
-    }
-
     public function testEveryItemBecomesADetailsElementWithASummary(): void
     {
         $html = Blockberg::render(self::accordion(self::item('One', '<p>a</p>') . self::item('Two', '<p>b</p>')));
-        $document = self::document($html);
+        $document = new HtmlPage($html);
 
-        $details = $document->querySelectorAll('details.wp-block-accordion-item');
+        $details = $document->find('//details[' . HtmlPage::hasClass('wp-block-accordion-item') . ']');
         self::assertCount(2, $details);
         self::assertSame(2, substr_count($html, '<details'));
         self::assertSame(2, substr_count($html, '</details>'));
@@ -64,7 +56,7 @@ final class AccordionTest extends TestCase
             self::assertSame('div', $item->lastElementChild?->localName);
             self::assertSame(2, $item->childElementCount);
         }
-        self::assertCount(1, $document->querySelectorAll('div.wp-block-accordion > details:first-child'));
+        self::assertCount(1, $document->find('//div[' . HtmlPage::hasClass('wp-block-accordion') . ']/*[1][self::details]'));
     }
 
     public function testTheOutputIsExactlyTheSavedHtmlWithDetailsInPlaceOfTheItem(): void
@@ -88,7 +80,7 @@ final class AccordionTest extends TestCase
         $html = Blockberg::render(self::accordion(self::item('One', '<p>a</p>')));
 
         self::assertStringNotContainsString('button', $html);
-        self::assertCount(1, self::document($html)->querySelectorAll('summary > h3 > span.wp-block-accordion-heading__toggle'));
+        self::assertCount(1, (new HtmlPage($html))->find('//summary/h3/span[' . HtmlPage::hasClass('wp-block-accordion-heading__toggle') . ']'));
     }
 
     public function testAButtonWithoutATypeBecomesASpanToo(): void
@@ -108,7 +100,7 @@ final class AccordionTest extends TestCase
             self::item('One', '<p>a</p>', '{"openByDefault":true}') . self::item('Two', '<p>b</p>'),
         ));
 
-        $details = self::document($html)->querySelectorAll('details');
+        $details = (new HtmlPage($html))->find('//details');
         self::assertTrue($details[0]->hasAttribute('open'));
         self::assertFalse($details[1]->hasAttribute('open'));
         self::assertSame(1, substr_count($html, ' open="open"'));
@@ -191,9 +183,9 @@ final class AccordionTest extends TestCase
             '{"autoclose":true}',
         ));
 
-        $document = self::document($html);
+        $document = new HtmlPage($html);
         $names = [];
-        foreach ($document->querySelectorAll('details') as $item) {
+        foreach ($document->find('//details') as $item) {
             $names[] = (string) $item->getAttribute('name');
         }
 
@@ -229,9 +221,9 @@ final class AccordionTest extends TestCase
             '{"autoclose":true}',
         ));
 
-        $document = self::document($html);
-        $outer = $document->querySelectorAll('body > div.wp-block-accordion > details');
-        $nested = $document->querySelectorAll('div.wp-block-accordion-panel details');
+        $document = new HtmlPage($html);
+        $outer = $document->find('/html/body/div[' . HtmlPage::hasClass('wp-block-accordion') . ']/details');
+        $nested = $document->find('//div[' . HtmlPage::hasClass('wp-block-accordion-panel') . ']//details');
 
         self::assertCount(2, $outer);
         self::assertCount(2, $nested);
@@ -250,9 +242,9 @@ final class AccordionTest extends TestCase
             '{"autoclose":true}',
         ));
 
-        $document = self::document($html);
-        $outer = $document->querySelectorAll('body > div.wp-block-accordion > details');
-        $nested = $document->querySelectorAll('div.wp-block-accordion-panel details');
+        $document = new HtmlPage($html);
+        $outer = $document->find('/html/body/div[' . HtmlPage::hasClass('wp-block-accordion') . ']/details');
+        $nested = $document->find('//div[' . HtmlPage::hasClass('wp-block-accordion-panel') . ']//details');
 
         self::assertSame($outer[0]->getAttribute('name'), $outer[1]->getAttribute('name'));
         self::assertSame($nested[0]->getAttribute('name'), $nested[1]->getAttribute('name'));
@@ -313,7 +305,7 @@ final class AccordionTest extends TestCase
         );
 
         self::assertStringNotContainsString('button', $html);
-        self::assertCount(1, self::document($html)->querySelectorAll('details > summary > h3'));
+        self::assertCount(1, (new HtmlPage($html))->find('//details/summary/h3'));
         self::assertStringContainsString('One', $html);
     }
 
@@ -333,7 +325,7 @@ final class AccordionTest extends TestCase
 
         $html = SanitizerFakes::render(self::accordion(self::item('One', '<p>a</p>')), $sanitizer);
 
-        self::assertCount(1, self::document($html)->querySelectorAll('details > summary:empty + div > p'));
+        self::assertCount(1, (new HtmlPage($html))->find('//details/summary[not(node())]/following-sibling::*[1][self::div]/p'));
         self::assertSame(1, substr_count($html, '</details>'));
     }
 
@@ -364,7 +356,7 @@ final class AccordionTest extends TestCase
             . '<!-- /wp:accordion -->';
 
         $html = Blockberg::render($markup);
-        $details = self::document($html)->querySelectorAll('details');
+        $details = (new HtmlPage($html))->find('//details');
 
         self::assertCount(2, $details);
         self::assertTrue($details[0]->hasAttribute('open'));
