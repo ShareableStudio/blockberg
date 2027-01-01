@@ -38,7 +38,8 @@ src/
   Registry/     BlockRegistry, BlockTypeInterface
   Renderer/     Block/ (@internal): accordion, embed, table of contents and the ids of headings; Renderer, DynamicBlockInterface, LayoutSupport (layout classes WordPress adds at render time),
                 SanitizerInterface (optional cleaning of saved HTML, docs/output-safety.md)
-  Floe/         FloeInterface, EditorScriptInterface, RenderedBlocksInterface: plugins of an app; FloeList (@internal)
+  Floe/         FloeInterface, EditorScriptInterface, RenderedBlocksInterface: plugins of an app; FloeList (@internal);
+                CollectionInterface, Group, Entry: a set of Floes and blocks with one switch each
   Media/        UploadedMedia → MediaValidator (MediaLimits) → ValidatedMedia → MediaStorageInterface → MediaItem
   Exception/    one exception class per failure kind (block, block type, media, storage, validation)
   Asset/        TextDirection (@internal): is a locale right to left, so adapters load the -rtl.css builds
