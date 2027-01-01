@@ -71,19 +71,25 @@
 	min-width: 0;
 	min-height: 300px;
 	padding: 24px 48px;
+}
+
+// The content: in the page, or in an iframe (viewport.jsx), where the root
+// element has the class .blockberg.
+.blockberg__canvas,
+.block-editor-iframe__body {
 
 	@include blockberg-content-defaults;
 	@include blockberg-block-defaults;
 }
 
 // Blocks without a margin of their own keep their distance, as on the page.
-.blockberg__canvas .is-root-container > :is(.wp-block-blockberg-callout, .wp-block-blockberg-table-of-contents, .wp-block-embed, .wp-block-cover, .wp-block-media-text, .wp-block-accordion, .wp-block-details) {
+:is(.blockberg__canvas, .block-editor-iframe__body) .is-root-container > :is(.wp-block-blockberg-callout, .wp-block-blockberg-table-of-contents, .wp-block-embed, .wp-block-cover, .wp-block-media-text, .wp-block-accordion, .wp-block-details) {
 	margin-block: var(--wp--style--block-gap);
 }
 
 // :where() keeps these as weak as in frontend.css, so the CSS the block editor
 // generates for a block's own settings (Editor.jsx, EditorStyles) wins.
-.blockberg :where(.blockberg__canvas) {
+.blockberg :where(.blockberg__canvas, .block-editor-iframe__body) {
 	@include blockberg-layout-defaults;
 }
 
@@ -91,6 +97,45 @@
 // browser focus ring in the editor iframe. Blocks draw their own focus.
 .blockberg__canvas .block-editor-writing-flow:focus {
 	outline: none;
+}
+
+.blockberg__viewport {
+	margin-inline-start: auto;
+}
+
+// The tablet or phone: as wide as the device, and it scrolls sideways where
+// the editor has less room.
+.blockberg__device {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	padding: 16px;
+	background: #f0f0f0;
+
+	> div {
+		height: 640px;
+		margin: 0 auto;
+		background: #fff;
+		box-shadow: 0 0 0 1px #ddd;
+	}
+
+	iframe {
+		width: 100%;
+	}
+}
+
+.blockberg.block-editor-iframe__html {
+	border: 0;
+}
+
+.blockberg:not(.block-editor-block-preview__content-iframe)
+.block-editor-iframe__body {
+	padding: 16px;
+}
+
+// The tips below the blocks are about WordPress.
+.block-editor-inserter__tips {
+	display: none;
 }
 
 .blockberg__sidebar {

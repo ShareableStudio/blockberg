@@ -13,11 +13,13 @@ src/
   textarea.js   hides and restores the textarea
   options.js    validates init() options (docs/editor-options.md)
   Editor.jsx    BlockEditorProvider shell
+  viewport.jsx  tablet and mobile views: the menu and the canvas in an iframe
   bridge.js     parse/serialize between blocks and the textarea value
   floes.js      floes option: loads Floes (plugins with blocks of their own) and gives them their tools (docs/floes.md)
   blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
   own-blocks/   blocks written by us: callout, table of contents, and core/embed (the original needs a WordPress site);
                 each is a file of its own in dist/, loaded by blocks.js when an editor needs it
+  examples.js   the examples the inserter shows of the core blocks, without their files from other sites
   formats.js    inline formats (bold, italic, link ...) from @wordpress/format-library, minus those needing WordPress
   library.jsx   mediaLibrary option (function, or address of Blockberg Media): the button of the image and gallery blocks
   features.js   colour, font size and spacing settings the block sidebar offers
