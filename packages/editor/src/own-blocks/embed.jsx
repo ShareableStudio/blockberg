@@ -222,6 +222,8 @@ export function init() {
 		category: 'media',
 		keywords: [ 'youtube', 'vimeo', __( 'video' ) ],
 		icon,
+		// Without an address: the preview in the inserter must not load a player.
+		example: {},
 		edit: Edit,
 		save,
 		deprecated,

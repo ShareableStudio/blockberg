@@ -72,6 +72,18 @@ export function init() {
 			},
 		},
 		supports: { anchor: true, html: false },
+		example: {
+			innerBlocks: [
+				{
+					name: 'core/paragraph',
+					attributes: {
+						content: __(
+							'Make a note, a tip or a warning stand out.'
+						),
+					},
+				},
+			],
+		},
 		// The cursor goes into the new paragraph.
 		template: [ [ 'core/paragraph' ] ],
 		templateInsertUpdatesSelection: true,
