@@ -186,7 +186,7 @@ final class FloeListTest extends TestCase
         $content = '<!-- wp:acme/note {"text":"Hello"} /-->';
 
         self::assertSame('', Blockberg::render($content));
-        self::assertSame('', Blockberg::render($content, new FloeList([])->registry()));
+        self::assertSame('', Blockberg::render($content, (new FloeList([]))->registry()));
     }
 
     public function testAFloeListWithoutBlocksGivesAnEmptyRegistryThatRendersSavedHtml(): void

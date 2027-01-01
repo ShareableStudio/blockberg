@@ -25,9 +25,9 @@
   `.claude/agents/test-generator.md`)
 - JS: Jest 30 (plan decision D7) in `packages/editor` — `make npm test`; `jest.config.js` (jsdom, Babel with the WordPress preset); tests in `src/**/test/*.test.js`, written by the `test-generator` agent like the PHP tests
 - CI (`.github/workflows/ci.yml`, on push to `main` and on PRs): PHPUnit on PHP 8.4–8.6 with the locked
-  dependencies, plus lowest dependencies on 8.4 and highest on 8.5; `style` (php-cs-fixer dry run); `editor`
+  dependencies, plus lowest dependencies on 8.4 and highest on 8.5; `core` on its own on 8.2 and 8.3; `style` (php-cs-fixer dry run); `editor`
   (npm lint + build, bundle sizes in the job summary); `composer` (`composer validate`, and every package's
-  `require.php` must be `>=8.4.1 <8.7`); each adapter on its own with the newest framework major, on the lowest and highest PHP
+  `require.php` must be `>=8.4.1 <8.7`, core `>=8.2 <8.7`); each adapter on its own with the newest framework major, on the lowest and highest PHP
 - Line endings: `.gitattributes` checks out every text file with LF, also on Windows
 
 ## Publishing

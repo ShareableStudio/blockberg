@@ -204,11 +204,11 @@ final class RendererInnerBlockPlacementTest extends TestCase
     private static function domSanitizer(): SanitizerInterface
     {
         return SanitizerFakes::sanitizer(static function (string $html): string {
-            $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR);
-            foreach ($document->querySelectorAll('script') as $script) {
+            $page = new HtmlPage($html);
+            foreach ($page->find('//script') as $script) {
                 $script->remove();
             }
-            foreach ($document->querySelectorAll('*') as $element) {
+            foreach ($page->find('//*') as $element) {
                 foreach ([...$element->attributes] as $attribute) {
                     if (str_starts_with($attribute->name, 'on')) {
                         $element->removeAttribute($attribute->name);
@@ -216,7 +216,7 @@ final class RendererInnerBlockPlacementTest extends TestCase
                 }
             }
 
-            return $document->body->innerHTML;
+            return $page->bodyHtml();
         });
     }
 
@@ -234,9 +234,9 @@ final class RendererInnerBlockPlacementTest extends TestCase
             $html = (string) preg_replace('~<!--\s+/?wp:.*?-->~s', '', $html);
         }
 
-        $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR);
+        $page = new HtmlPage($html);
         $found = [];
-        foreach ($document->querySelectorAll('*') as $element) {
+        foreach ($page->find('//*') as $element) {
             foreach ($element->attributes as $attribute) {
                 if (str_starts_with($attribute->name, 'on')) {
                     $found[] = $element->localName . ' ' . $attribute->name;

@@ -11,7 +11,7 @@ For the editor itself take the package of your framework, which brings this one 
 composer require blockberg/core
 ```
 
-PHP 8.4.1 – 8.6.
+PHP 8.2 – 8.6.
 
 ```php
 use Blockberg\Core\Blockberg;

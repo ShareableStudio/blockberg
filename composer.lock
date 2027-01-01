@@ -12,11 +12,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/core",
-                "reference": "882cc0e2b74a398489f3d004534702cdb0295851"
+                "reference": "83ba573a7f057b00ee6beb418698d6cc8bbaf74a"
             },
             "require": {
                 "ext-fileinfo": "*",
-                "php": ">=8.4.1 <8.7"
+                "php": ">=8.2 <8.7"
             },
             "type": "library",
             "autoload": {
