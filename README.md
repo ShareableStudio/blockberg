@@ -34,6 +34,7 @@ with no fork, and adds a framework-agnostic PHP parser and renderer plus a thin 
 - A callout and a table of contents that keeps itself up to date
 - Paste a YouTube or Vimeo address and it becomes a player
 - Colours, sizes and spacing for each block, with undo and redo
+- See and edit the content as on a tablet or a phone
 - Upload pictures, or choose them from [Blockberg Media](https://github.com/ShareableStudio/blockberg-media)
 
 **For your app**

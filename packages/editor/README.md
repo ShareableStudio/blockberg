@@ -56,6 +56,11 @@ built-in server doesn't compress.
   finished." Submit again once the upload is done. A `form.submit()` call bypasses submit events and is not held
 - **Undo and redo**: Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, while the focus is inside the editor
   (the same steps as the toolbar buttons). The page's other fields keep the browser's own undo
+- **Tablet and mobile views**: the menu at the right of the toolbar shows the content 780 or 360 pixels wide, in an iframe
+  with the stylesheets of the page, so its media queries follow that width. The choice isn't saved
+- **Content-Security-Policy**: these views, and the example the inserter shows of a block, need `frame-src blob:`, and the
+  pictures in the examples `img-src data:`. Without `frame-src blob:` the editor says so when an author chooses a view,
+  and the rest works as before
 
 ## Options
 

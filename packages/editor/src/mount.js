@@ -57,6 +57,7 @@ export function mount( textarea, container, options ) {
 	root.render(
 		<Editor
 			textarea={ textarea }
+			container={ container }
 			initialBlocks={ readBlocks( textarea ) }
 			allowedBlockTypes={ allowedBlockTypes(
 				options.blocks,

@@ -3,6 +3,16 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.2.0
+
+- See the content as on a tablet or a phone, and edit it there: the new menu at the right of the toolbar. The content and
+  your page's stylesheets follow the smaller width
+- The inserter shows an example of the block under the pointer. The examples load nothing from other sites
+- Both use an iframe. A page with a Content-Security-Policy must allow it with `frame-src blob:`; without that, the editor
+  works as before, without these two ([docs](packages/editor/README.md#behaviour-inside-the-host-page))
+- New texts to translate: "View", "Desktop", "Tablet", "Mobile", the examples of the callout and the table of contents,
+  and the message of a page that doesn't allow the iframe
+
 ## 1.1.0
 
 - The video embed, the callout and the table of contents are files of their own, loaded only when the option `blocks`

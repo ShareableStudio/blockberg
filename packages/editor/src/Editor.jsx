@@ -46,6 +46,13 @@ import { writeBlocks, writeValue } from './bridge';
 import { BLOCK_FEATURES } from './features';
 import { createLibrary, LIBRARY_SETTING } from './library';
 import { createMediaUpload } from './media';
+import {
+	DESKTOP,
+	frameHead,
+	useBlockedFrames,
+	ViewportCanvas,
+	ViewportMenu,
+} from './viewport';
 
 // Our own icons: the Dashicons font the `icon="undo"` shorthand needs is a WordPress core asset, not in npm.
 const undoIcon = (
@@ -163,6 +170,7 @@ function useBlockHistory( initialBlocks ) {
 /**
  * @param {Object}              props
  * @param {HTMLTextAreaElement} props.textarea          The form field the blocks are written to.
+ * @param {HTMLElement}         props.container         The `.blockberg` element the editor is in.
  * @param {Array<Object>}       props.initialBlocks     Blocks parsed from the textarea.
  * @param {string[]}            props.allowedBlockTypes Blocks the inserter offers.
  * @param {Object}              props.api               api.js wrapper.
@@ -170,6 +178,7 @@ function useBlockHistory( initialBlocks ) {
  */
 export default function Editor( {
 	textarea,
+	container,
 	initialBlocks,
 	allowedBlockTypes,
 	api,
@@ -242,8 +251,34 @@ export default function Editor( {
 		[ options, addNotice ]
 	);
 
+	const [ viewport, setViewport ] = useState( DESKTOP );
+	const [ hasPreviews, setHasPreviews ] = useState( true );
+	const onBlockedFrame = useCallback( () => {
+		// Of the two uses of an iframe, only the author's choice of a device needs an answer.
+		setHasPreviews( false );
+		if ( viewport !== DESKTOP ) {
+			setViewport( DESKTOP );
+			const message = __(
+				'This page does not allow the tablet and mobile views: its Content-Security-Policy needs "frame-src blob:".'
+			);
+			setNotices( ( list ) =>
+				list.some( ( notice ) => notice.message === message )
+					? list
+					: [ ...list, { id: 'blocked-frame', message } ]
+			);
+		}
+	}, [ viewport ] );
+	useBlockedFrames( onBlockedFrame );
+	const resolvedAssets = useMemo(
+		() => ( { styles: frameHead( container ) } ),
+		[ container ]
+	);
+
 	const settings = useMemo(
 		() => ( {
+			__unstableResolvedAssets: resolvedAssets,
+			// The preview in the inserter adds its own CSS only to a list.
+			styles: [],
 			allowedBlockTypes,
 			bodyPlaceholder: options.placeholder || undefined,
 			hasFixedToolbar: false,
@@ -251,7 +286,13 @@ export default function Editor( {
 			[ LIBRARY_SETTING ]: mediaLibrary,
 			__experimentalFeatures: BLOCK_FEATURES,
 		} ),
-		[ allowedBlockTypes, options.placeholder, mediaUpload, mediaLibrary ]
+		[
+			allowedBlockTypes,
+			options.placeholder,
+			mediaUpload,
+			mediaLibrary,
+			resolvedAssets,
+		]
 	);
 
 	// Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z and Ctrl+Y redo, through Blockberg's history (the same steps as the
@@ -316,6 +357,7 @@ export default function Editor( {
 					<Inserter
 						rootClientId={ undefined }
 						position="bottom right"
+						showInserterHelpPanel={ hasPreviews }
 					/>
 					<Button
 						icon={ undoIcon }
@@ -333,19 +375,31 @@ export default function Editor( {
 						accessibleWhenDisabled
 						size="compact"
 					/>
+					<ViewportMenu
+						viewport={ viewport }
+						onSelect={ setViewport }
+					/>
 				</div>
 				{ /* The CSS the block editor generates per block: content width, gaps, columns. */ }
 				<EditorStyles scope=".blockberg .blockberg__canvas" />
 				<div className="blockberg__body">
-					<div className="blockberg__canvas editor-styles-wrapper">
-						<BlockTools>
-							<WritingFlow>
-								<ObserveTyping>
-									<BlockList />
-								</ObserveTyping>
-							</WritingFlow>
-						</BlockTools>
-					</div>
+					{ viewport === DESKTOP ? (
+						<div className="blockberg__canvas editor-styles-wrapper">
+							<BlockTools>
+								<WritingFlow>
+									<ObserveTyping>
+										<BlockList />
+									</ObserveTyping>
+								</WritingFlow>
+							</BlockTools>
+						</div>
+					) : (
+						<ViewportCanvas
+							viewport={ viewport }
+							lang={ container.lang }
+							dir={ container.dir }
+						/>
+					) }
 					<aside
 						className="blockberg__sidebar"
 						aria-label={ __( 'Block settings' ) }
