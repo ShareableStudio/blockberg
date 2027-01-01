@@ -114,6 +114,42 @@ attributes of a block are written by whoever writes the content.
 
 A block that is saved as HTML needs only `EditorScriptInterface`.
 
+## CSS and JavaScript for the page
+
+A Floe names the files that the page needs when it shows one of its blocks:
+
+```php
+use Blockberg\Core\Floe\{EditorScriptInterface, PageAsset, PageAssetsInterface};
+
+final class CalloutFloe implements EditorScriptInterface, PageAssetsInterface
+{
+    public function editorScript(): string
+    {
+        return '/floes/callout.js';
+    }
+
+    public function pageAssets(): array
+    {
+        return [new PageAsset('acme/callout', stylesheet: '/floes/callout.css')];
+    }
+}
+```
+
+`PageAssets` finds the files that the content needs, each once. Content without the block needs none:
+
+```php
+$assets = new PageAssets([new CalloutFloe()]);
+
+foreach ($assets->stylesheets($content) as $address) {
+    echo '<link rel="stylesheet" href="' . htmlspecialchars($address) . '">';
+}
+foreach ($assets->scripts($content) as $address) {
+    echo '<script type="module" src="' . htmlspecialchars($address) . '"></script>';
+}
+```
+
+The Laravel, Symfony and Yii3 packages don't write these tags yet: do it in your template.
+
 ## Switch it on
 
 - **Laravel:** `config/blockberg.php`, `'floes' => [NewestPostsFloe::class]`

@@ -9,6 +9,8 @@ All packages share one version. What changes for users is listed here; versions 
   offers them or the content uses them. Publish the editor's files again after the update
 - `CollectionInterface`, `Group` and `Entry` in `Blockberg\Core\Floe`: a package can describe a set of Floes and blocks,
   for tools that switch them on and off
+- A Floe can name the CSS and JavaScript its blocks need on the page (`PageAssetsInterface`), and `PageAssets` finds the
+  files that content needs. The Laravel, Symfony and Yii3 packages don't write them to the page yet
 
 ## 1.0.0
 
