@@ -40,7 +40,9 @@ folder**, so the page isn't held up by it:
   from its own URL. To bundle the editor or load it as a module, use `blockberg.full.min.js`
 - With both files, `init()` returns before the editor is on screen; a loading box shows meanwhile. The textarea keeps its value, so the
   form can be submitted at any time, and `destroy()` cancels the loading
-- If a file can't be loaded, the textarea is shown again as a plain field and the reason is logged to the console
+- The video embed, the callout and the table of contents are files of their own. They are loaded only when the option
+  `blocks` offers them or the content uses them
+- If another file can't be loaded, the textarea is shown again as a plain field and the reason is logged to the console
 
 **Turn on compression** for `.js` and `.css` on your web server. The editor is about 5.4 MB uncompressed, 1.2 MB with
 gzip and less with Brotli. For nginx: `gzip on; gzip_types text/css application/javascript text/javascript;`. PHP's

@@ -3,6 +3,11 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- The video embed, the callout and the table of contents are files of their own, loaded only when the option `blocks`
+  offers them or the content uses them. Publish the editor's files again after the update
+
 ## 1.0.0
 
 The first version.

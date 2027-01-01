@@ -16,7 +16,8 @@ src/
   bridge.js     parse/serialize between blocks and the textarea value
   floes.js      floes option: loads Floes (plugins with blocks of their own) and gives them their tools (docs/floes.md)
   blocks.js     which core blocks are registered (D2), plus the core/missing and core/html fallbacks
-  own-blocks/   blocks written by us: callout, table of contents, and core/embed (the original needs a WordPress site)
+  own-blocks/   blocks written by us: callout, table of contents, and core/embed (the original needs a WordPress site);
+                each is a file of its own in dist/, loaded by blocks.js when an editor needs it
   formats.js    inline formats (bold, italic, link ...) from @wordpress/format-library, minus those needing WordPress
   library.jsx   mediaLibrary option (function, or address of Blockberg Media): the button of the image and gallery blocks
   features.js   colour, font size and spacing settings the block sidebar offers
