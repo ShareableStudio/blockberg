@@ -16,6 +16,8 @@ namespace Blockberg\Core\Tests\Floe;
 use Blockberg\Core\Parser\Block;
 use Blockberg\Core\Floe\EditorScriptInterface;
 use Blockberg\Core\Floe\FloeInterface;
+use Blockberg\Core\Floe\PageAsset;
+use Blockberg\Core\Floe\PageAssetsInterface;
 use Blockberg\Core\Floe\RenderedBlocksInterface;
 use Blockberg\Core\Renderer\DynamicBlockInterface;
 
@@ -100,6 +102,23 @@ final class FloeFakes
             public function renderedBlocks(): iterable
             {
                 return $this->blocks;
+            }
+        };
+    }
+
+    public static function assets(PageAsset ...$assets): PageAssetsInterface
+    {
+        return new class (array_values($assets)) implements PageAssetsInterface {
+            /**
+             * @param list<PageAsset> $assets
+             */
+            public function __construct(private readonly array $assets)
+            {
+            }
+
+            public function pageAssets(): array
+            {
+                return $this->assets;
             }
         };
     }
