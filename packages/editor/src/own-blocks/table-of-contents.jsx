@@ -177,6 +177,18 @@ export function init() {
 			ordered: { type: 'boolean', default: false },
 		},
 		supports: { html: false, multiple: false, reusable: false },
+		// The block lists the headings it finds, here those in itself.
+		example: {
+			innerBlocks: [
+				[ 2, __( 'Introduction' ) ],
+				[ 2, __( 'Getting started' ) ],
+				[ 3, __( 'First steps' ) ],
+				[ 2, __( 'Summary' ) ],
+			].map( ( [ level, content ] ) => ( {
+				name: 'core/heading',
+				attributes: { level, content },
+			} ) ),
+		},
 		edit: Edit,
 		save: () => null,
 	} );

@@ -16,6 +16,7 @@ import { createApi } from './api';
 import { allowedBlockTypes, registerBlocks } from './blocks';
 import { linkLabels, readBlocks } from './bridge';
 import Editor from './Editor';
+import { registerExamples } from './examples';
 import { registerFormats } from './formats';
 import { loadTranslations } from './i18n';
 import { registerLibrary } from './library';
@@ -35,6 +36,7 @@ export function mount( textarea, container, options ) {
 	// Before registering: block and format titles are translated when they are registered.
 	const { lang, dir } = loadTranslations( options );
 	installRestGuard();
+	registerExamples();
 	registerBlocks();
 	registerFormats();
 	registerLibrary();
