@@ -12,9 +12,11 @@ import { init } from '../index';
 
 const mockMount = jest.fn();
 const mockLoadFloes = jest.fn();
+const mockLoadOwnBlocks = jest.fn();
 jest.mock( '../mount', () => ( {
 	mount: ( ...args ) => mockMount( ...args ),
 	loadFloes: ( ...args ) => mockLoadFloes( ...args ),
+	loadOwnBlocks: ( ...args ) => mockLoadOwnBlocks( ...args ),
 } ) );
 
 const VALUE =
@@ -57,6 +59,8 @@ describe( 'init', () => {
 		mockMount.mockReturnValue( unmount );
 		mockLoadFloes.mockReset();
 		mockLoadFloes.mockResolvedValue( undefined );
+		mockLoadOwnBlocks.mockReset();
+		mockLoadOwnBlocks.mockResolvedValue( undefined );
 		errorSpy = jest
 			.spyOn( console, 'error' )
 			.mockImplementation( () => {} );

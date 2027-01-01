@@ -22,6 +22,7 @@ import { registerLibrary } from './library';
 import { installRestGuard } from './rest-guard';
 import { floeBlockNames } from './floes';
 
+export { loadOwnBlocks } from './blocks';
 export { loadFloes } from './floes';
 
 /**

@@ -52,10 +52,11 @@ export function init( textarea, options = {} ) {
 	};
 
 	import( /* webpackChunkName: "mount" */ './mount' )
-		.then( async ( { mount, loadFloes } ) => {
+		.then( async ( { mount, loadFloes, loadOwnBlocks } ) => {
 			if ( resolved.floes !== null ) {
 				await loadFloes( resolved );
 			}
+			await loadOwnBlocks( resolved.blocks, textarea.value );
 			if ( destroyed ) {
 				return;
 			}

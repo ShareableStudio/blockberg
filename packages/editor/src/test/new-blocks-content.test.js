@@ -14,7 +14,7 @@
 import { act } from 'react';
 import { parse, serialize } from '@wordpress/blocks';
 
-import { registerBlocks } from '../blocks';
+import { loadOwnBlocks, registerBlocks } from '../blocks';
 import { init } from '../index';
 
 // In Jest the CommonJS build of the block editor fails to load (its components import each other in a circle): use
@@ -108,9 +108,10 @@ const all = ( blocks ) =>
 	blocks.flatMap( ( block ) => [ block, ...all( block.innerBlocks ) ] );
 
 describe( 'content with the blocks of the default set', () => {
-	beforeEach( () => {
+	beforeEach( async () => {
 		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
 		jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
+		await loadOwnBlocks( null, '' );
 		registerBlocks();
 	} );
 

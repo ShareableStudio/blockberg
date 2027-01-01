@@ -10,7 +10,8 @@
 /**
  * The blocks Blockberg ships (plan decision D2). Each one is imported on its own, never through
  * registerCoreBlocks(), so the bundle holds only these and none that need WordPress. Those in own-blocks/ are ours:
- * new ones, and core/embed, whose original needs a WordPress site.
+ * new ones, and core/embed, whose original needs a WordPress site. Each of those is a file of its own, loaded only when
+ * an editor needs it: see loadOwnBlocks().
  */
 import {
 	getBlockType,
@@ -51,9 +52,23 @@ import * as table from '@wordpress/block-library/build-module/table/index.mjs';
 import * as verse from '@wordpress/block-library/build-module/verse/index.mjs';
 import * as video from '@wordpress/block-library/build-module/video/index.mjs';
 
-import * as callout from './own-blocks/callout';
-import * as embed from './own-blocks/embed';
-import * as tableOfContents from './own-blocks/table-of-contents';
+/** Blocks in files of their own. `init` is there once loadOwnBlocks() has loaded the file. */
+const embed = {
+	name: 'core/embed',
+	load: () => import( /* webpackChunkName: "embed" */ './own-blocks/embed' ),
+};
+const callout = {
+	name: 'blockberg/callout',
+	load: () =>
+		import( /* webpackChunkName: "callout" */ './own-blocks/callout' ),
+};
+const tableOfContents = {
+	name: 'blockberg/table-of-contents',
+	load: () =>
+		import(
+			/* webpackChunkName: "table-of-contents" */ './own-blocks/table-of-contents'
+		),
+};
 
 const BLOCKS = [
 	paragraph,
@@ -97,8 +112,56 @@ export const BLOCK_NAMES = Object.freeze(
 );
 
 /**
+ * @param {string} name    Block name.
+ * @param {string} content Serialized blocks.
+ * @return {boolean} Whether the content has the block. `core/` is left out when a block is saved, and old content
+ *                   has names such as `core-embed/youtube`, which the parser reads as `core/embed`.
+ */
+function isIn( name, content ) {
+	const saved =
+		name === 'core/embed'
+			? '(?:(?:core/)?embed|core-embed/[a-z0-9_-]+)'
+			: name;
+	return new RegExp( `<!--\\s+wp:${ saved }\\s` ).test( content );
+}
+
+/**
+ * Loads the blocks of our own that an editor needs: those it offers and those its content has, so a block that is
+ * switched off can still be edited where it is used. Call it before registerBlocks().
+ *
+ * One that can't be loaded is reported and left out: the editor opens without it and keeps the content that uses it,
+ * as it does for any unknown block.
+ *
+ * @param {string[]|null} allowList The `blocks` option.
+ * @param {string}        content   The value of the textarea.
+ */
+export async function loadOwnBlocks( allowList, content ) {
+	await Promise.all(
+		[ embed, callout, tableOfContents ]
+			.filter(
+				( { name, init } ) =>
+					! init &&
+					( allowList === null ||
+						allowList.includes( name ) ||
+						isIn( name, content ) )
+			)
+			.map( async ( block ) => {
+				try {
+					block.init = ( await block.load() ).init;
+				} catch ( error ) {
+					// eslint-disable-next-line no-console
+					console.error(
+						`Blockberg: the block ${ block.name } could not be loaded.`,
+						error
+					);
+				}
+			} )
+	);
+}
+
+/**
  * Registers the block set and the fallback handlers. Safe to call once per editor: blocks already
- * registered (a second editor on the page) are skipped.
+ * registered (a second editor on the page) are skipped, and so are blocks of our own that are not loaded.
  *
  * Fallbacks keep markup the editor can't handle: an unknown block becomes `core/missing`, which re-emits
  * the original, and top-level HTML outside any block becomes `core/html`, which serializes without
@@ -108,7 +171,7 @@ export const BLOCK_NAMES = Object.freeze(
  */
 export function registerBlocks() {
 	for ( const block of [ ...BLOCKS, missing ] ) {
-		if ( ! getBlockType( block.name ) ) {
+		if ( block.init && ! getBlockType( block.name ) ) {
 			block.init();
 		}
 	}

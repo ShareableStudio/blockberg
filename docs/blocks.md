@@ -14,6 +14,9 @@ These come with Blockberg. Offer fewer with the option [`blocks`](editor-options
 The names `core/…` are the blocks of the WordPress editor, saved the same way. Blocks that need a WordPress site, such as
 menus, comments or lists of posts, are not here. Content that has one opens and is saved unchanged.
 
+Video embed, Callout and Table of contents are loaded only when they are needed: when `blocks` offers them, or when the
+content uses them, so they can still be edited there after you switch them off.
+
 ## Callout
 
 `blockberg/callout`: a note with a colour and an icon for information, success, warning or danger. It holds paragraphs,

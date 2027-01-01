@@ -7,13 +7,21 @@
  * @license   MIT (see LICENSE)
  */
 
-/* global describe, it, expect, jest, beforeEach, afterEach */
+/* global describe, it, expect, jest, beforeAll, beforeEach, afterEach */
 import { getBlockType, getBlockVariations } from '@wordpress/blocks';
-import { allowedBlockTypes, BLOCK_NAMES, registerBlocks } from '../blocks';
+import {
+	allowedBlockTypes,
+	BLOCK_NAMES,
+	loadOwnBlocks,
+	registerBlocks,
+} from '../blocks';
 
 describe( 'blocks', () => {
 	let warnSpy;
 	let errorSpy;
+
+	// As index.js does, before mount() registers the blocks.
+	beforeAll( () => loadOwnBlocks( null, '' ) );
 
 	beforeEach( () => {
 		warnSpy = jest.spyOn( console, 'warn' ).mockImplementation( () => {} );
