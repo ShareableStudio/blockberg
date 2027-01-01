@@ -7,6 +7,8 @@ All packages share one version. What changes for users is listed here; versions 
 
 - The video embed, the callout and the table of contents are files of their own, loaded only when the option `blocks`
   offers them or the content uses them. Publish the editor's files again after the update
+- `CollectionInterface`, `Group` and `Entry` in `Blockberg\Core\Floe`: a package can describe a set of Floes and blocks,
+  for tools that switch them on and off
 
 ## 1.0.0
 
