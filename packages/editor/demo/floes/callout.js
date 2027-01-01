@@ -65,6 +65,10 @@ export default function callout( {
 			text: { type: 'string', source: 'html', selector: 'p' },
 			tone: { type: 'string', default: 'info' },
 		},
+		// Shown in the inserter when the pointer is over the block.
+		example: {
+			attributes: { text: __( 'A short text that stands out.' ) },
+		},
 		edit: Edit,
 		save: ( { attributes } ) =>
 			el(

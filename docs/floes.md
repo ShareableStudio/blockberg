@@ -54,6 +54,8 @@ writing blocks applies here too:
 
 - Use a prefix of your own, such as `acme/`. `core/` and `blockberg/` are reserved
 - The editor offers the block at once. With the option `blocks`, name it there too
+- `example: { attributes: { text: 'Hello' } }` in the block shows it in the inserter when the pointer is over it. Without
+  one, the inserter says "No preview available."
 - A Floe that fails is reported in the console, and the editor opens without it. Content with its blocks stays as it was
   saved
 - What `save` returns is what is stored and shown. Changing it later makes older content invalid: see `deprecated` in the
