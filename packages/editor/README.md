@@ -70,11 +70,12 @@ warning.
 | Option | Type | Default | Meaning |
 |--------|------|---------|---------|
 | `uploadUrl` | `string` | `null` | Endpoint that receives media uploads. Without it, uploading is off |
+| `mediaLibrary` | `string` or `function( { multiple, types } )` | `null` | A media library for the image and gallery blocks: the address of Blockberg Media, or a function of yours. Needs `uploadUrl` too, see [Media library](https://github.com/ShareableStudio/blockberg/blob/main/docs/editor-options.md#media-library) |
 | `csrf` | `{ header: string, token: string }` | `null` | Header name and token sent with every request |
 | `locale` | `string` | `'en'` | Locale of the editor UI, e.g. `'de_DE'` |
 | `translations` | `object` | `null` | Jed-format locale data for `locale` |
 | `blocks` | `string[]` | `null` | Allow-list of block names on top of the built-in set, e.g. `['core/paragraph', 'core/image']`. `null` allows the whole set |
-| `floes` | `array` | `null` | Blocks of your own: functions and addresses of script modules, see [Floes](../../docs/floes.md) |
+| `floes` | `array` | `null` | Blocks of your own: functions and addresses of script modules, see [Floes](https://github.com/ShareableStudio/blockberg/blob/main/docs/floes.md) |
 | `maxUploadSize` | `number` | `null` | Largest upload in bytes, checked before sending. `null`: only the server checks |
 | `allowedMimeTypes` | `string[]` | `null` | MIME types the upload accepts. `null`: only the server checks |
 | `placeholder` | `string` | `''` | Text shown in an empty editor |

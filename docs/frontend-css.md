@@ -5,7 +5,7 @@ in the editor. `frontend.css` is built from this specification by `packages/edit
 `postcss/scope.js`) into `dist/frontend.css` and `frontend-rtl.css`.
 
 Facts below were checked against `@wordpress/block-library` 12.2.0 and `@wordpress/block-editor` 20.1.0. The
-versions pinned in `packages/editor` (task 3.1) are the reference: re-check this document when they change.
+versions pinned in `packages/editor` are the reference: re-check this document when they change.
 
 ## 1. Where the CSS applies
 
@@ -42,7 +42,7 @@ CSS. Preset references inside styles look like `var(--wp--preset--color--<slug>)
 
 WordPress adds layout classes when it renders a page, not when the editor saves, and block-library's CSS
 selects them. `Blockberg\Core\Renderer\LayoutSupport` adds them to the block's first tag, for the blocks with
-layout support in the 1.0 set:
+layout support:
 
 | Block | Default layout |
 |-------|----------------|
@@ -84,8 +84,8 @@ which our inline styles and the layout base styles (§3) reproduce. Re-capture w
 
 ## 3. What frontend.css contains
 
-1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for the 1.0 block set
-   only (about 54 KB unminified for the D2 set), plus `build-style/common.css` (`has-text-align-*`, `aligncenter`,
+1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for our block set
+   only (about 54 KB unminified), plus `build-style/common.css` (`has-text-align-*`, `aligncenter`,
    legacy preset classes). Rules for features we don't support are left out (the image lightbox, its
    `--wp--lightbox-*` variables)
 2. **Layout base styles**: written by us (not copied), from the layout definitions in `@wordpress/block-editor`
@@ -131,14 +131,14 @@ this with generated per-container rules). Containers without their own gap are n
 variables), default button colours, and the inner padding of groups with a background
 (`src/_content-defaults.scss`, shared with the editor canvas so both look the same).
 
-## 4. Scoping hazards (for M3.9)
+## 4. Scoping hazards
 
 Prefixing block-library's CSS with `.blockberg-content` is not a plain prefix:
 
 - `:root` (12 rules) and `:root :where(…)`: replace `:root` with `.blockberg-content`
 - `:where(…)` (75 uses) keeps specificity at zero on purpose: put the prefix outside it, so specificity rises by
   exactly one class for every rule, consistently
-- `html` / `body` selectors: none in the D2 block styles today; fail the build if one appears
+- `html` / `body` selectors: none in the styles of our blocks today; fail the build if one appears
 - RTL: build `frontend-rtl.css` the same way
 
 ## 5. Licence

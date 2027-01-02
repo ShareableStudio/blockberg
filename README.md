@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/ShareableStudio/blockberg/ci.yml?branch=main&label=CI)](https://github.com/ShareableStudio/blockberg/actions/workflows/ci.yml?query=branch%3Amain)
 [![PHP](https://img.shields.io/packagist/dependency-v/blockberg/core/php)](https://packagist.org/packages/blockberg/core)
 
-The Gutenberg block editor for Symfony, Yii3 and Laravel apps.
+The Gutenberg block editor for Laravel, Symfony, Yii3 and Drupal, or PHP with no framework.
 
 **[Try it in your browser](https://blockberg.dev/demo/)**, with nothing to install. Your text and files stay on your device.
 
@@ -99,8 +99,8 @@ composer require blockberg/core
 The editor comes from npm, here through a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.0.0/dist/blockberg.css">
-<script src="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.0.0/dist/blockberg.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.0/dist/blockberg.css">
+<script src="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.0/dist/blockberg.min.js"></script>
 
 <textarea id="content" name="content"><?= htmlspecialchars($content) ?></textarea>
 <script>
