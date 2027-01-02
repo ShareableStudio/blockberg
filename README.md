@@ -87,6 +87,9 @@ Show it on a page:
 The full steps, and who may upload: [Laravel](packages/laravel/README.md), [Symfony](packages/symfony/README.md),
 [Yii3](packages/yii3/README.md).
 
+For Drupal 11.5 and 12, run `composer require blockberg/drupal` and follow
+[its own README](https://github.com/ShareableStudio/blockberg-drupal#readme).
+
 ### PHP without a framework
 
 ```
@@ -125,6 +128,7 @@ described in [Editor options](docs/editor-options.md#upload-response).
 | [`blockberg/symfony`](https://packagist.org/packages/blockberg/symfony) | Composer | Symfony bundle: form type, Twig filter, media upload |
 | [`blockberg/yii3`](https://packagist.org/packages/blockberg/yii3) | Composer | Yii3 widget, asset and media upload action |
 | [`blockberg/laravel`](https://packagist.org/packages/blockberg/laravel) | Composer | Laravel Blade component, media upload, Eloquent cast |
+| [`blockberg/drupal`](https://packagist.org/packages/blockberg/drupal) | Composer | Drupal modules, in [their own repository](https://github.com/ShareableStudio/blockberg-drupal), under GPL-2.0-or-later |
 
 PHP 8.4 – 8.6, with the newest major of each framework: Laravel 13, Symfony 8, Yii3 (Yii3 up to PHP 8.5). `blockberg/core` on its own runs on PHP 8.2 and newer. PHP users never need Node: the built editor ships inside each adapter.
 
