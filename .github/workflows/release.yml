@@ -6,8 +6,9 @@
 # @license   MIT (see LICENSE)
 
 # Releases every package when a version tag is pushed: v1.2.3-alpha.1 from a release/vX.Y.Z branch, v1.2.3 from main.
-# Runs CI, builds the packages, sends them to the read-only repositories Packagist reads, and makes the GitHub release.
-# Started by hand it only builds, to look at the result. Needs the secret SPLIT_TOKEN: see
+# Runs CI, builds the packages, sends them to the read-only repositories Packagist reads, makes the GitHub release, and
+# publishes the editor on npm. Started by hand it only builds, to look at the result; with a released tag it only
+# publishes that one on npm. Needs the secret SPLIT_TOKEN, and this file as the trusted publisher on npm: see
 # .claude/reference/tooling.md.
 name: Release
 
@@ -15,6 +16,10 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      npm:
+        description: 'A released tag to publish on npm, such as v1.2.3. Empty: only build'
+        default: ''
 
 permissions:
   contents: read
@@ -22,6 +27,7 @@ permissions:
 jobs:
   tag:
     name: Version and branch
+    if: github.event_name == 'push' || inputs.npm == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,3 +105,43 @@ jobs:
           case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" $kind \
             --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)."
+
+  # npm knows this workflow as the trusted publisher of the package, so there is no token to keep. Nothing is installed
+  # or built here: the files are the ones the release sent to blockberg-laravel.
+  npm:
+    name: npm
+    needs: publish
+    if: ${{ !cancelled() && (needs.publish.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.npm != '')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.npm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: runtime/source
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ShareableStudio/blockberg-laravel
+          ref: refs/tags/${{ env.TAG }}
+          path: runtime/released
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Make the package
+        run: node tools/release/npm.mjs "$TAG" runtime/source runtime/released
+
+      - name: Publish
+        run: |
+          case "$TAG" in *-*) channel=next ;; *) channel=latest ;; esac
+          npm publish ./runtime/npm --tag "$channel"
