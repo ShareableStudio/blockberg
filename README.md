@@ -99,8 +99,8 @@ composer require blockberg/core
 The editor comes from npm, here through a CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.1/dist/blockberg.css">
-<script src="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.1/dist/blockberg.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.2/dist/blockberg.css">
+<script src="https://cdn.jsdelivr.net/npm/@blockberg/editor@1.3.2/dist/blockberg.min.js"></script>
 
 <textarea id="content" name="content"><?= htmlspecialchars($content) ?></textarea>
 <script>
