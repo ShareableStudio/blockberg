@@ -67,13 +67,15 @@ Per-block values become inline styles on the same tag:
 | `--blockberg-block-gap` | `style.spacing.blockGap` on flow and constrained (vertical spacing between children) |
 | `--blockberg-content-size`, `--blockberg-wide-size` | `layout.contentSize` / `layout.wideSize` on constrained |
 | `grid-template-columns` | `layout.columnCount` (1–16) alone: fixed columns. `layout.minimumColumnWidth` (default `12rem`) alone: auto-fill columns. Both: auto-fill, at most that many columns, none narrower than the minimum |
+| `align-items` in a row, `justify-content` in a stack | `layout.verticalAlignment` |
+| `flex-grow`, or `flex-basis` with `box-sizing` (and `flex-shrink: 0`) | the width of any block in a row: `style.layout.selfStretch` and `flexSize`. Only plain lengths |
 | `container-type: inline-size` | grids with auto-fill columns (as WordPress) |
 | `--wp--style--unstable-gallery-gap` | gallery's column gap, which its CSS uses to size images |
 
 Only allow-listed values become classes, and only plain lengths (`1.5rem`, `640px`, `0`) or spacing presets
 become styles; anything else in saved content is ignored. `new LayoutSupport([])` turns this off.
 
-**Not supported in 1.0** (falls back to the layout's default look): `layout.verticalAlignment`, the
+**Not supported in 1.0** (falls back to the layout's default look): the
 `has-global-padding` class (needs root padding settings), per-viewport layout overrides, and gallery's
 per-instance `wp-block-gallery-<n>` class.
 

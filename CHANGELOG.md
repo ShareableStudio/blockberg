@@ -3,6 +3,16 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.3.3
+
+- A block changed in PHP and saved again keeps its other values: a text that ended in a backslash made the JSON invalid,
+  and an empty object came back as a list
+- A row follows "Align vertical", and a block in a row its width. Before, both were seen only in the editor
+- YouTube: a playlist plays, and a video starts at the time in its address
+- An accordion item that is not one element stays as it was saved, instead of breaking the layout of the page. "Close
+  others" works with a ">" in an attribute too
+- A heading inside another heading is no longer in the table of contents by itself
+
 ## 1.3.2
 
 - A block hidden with "Hide" in the editor is no longer on the page. Until now the menu saved the choice, and
