@@ -43,18 +43,21 @@
 // "Hide" on some widths: core's renderer adds these classes. The widths are
 // the ones the editor shows, and WordPress uses.
 @media (max-width: 480px) {
+
 	.blockberg-content .wp-block-hidden-mobile {
 		display: none !important;
 	}
 }
 
 @media (min-width: 480.02px) and (max-width: 782px) {
+
 	.blockberg-content .wp-block-hidden-tablet {
 		display: none !important;
 	}
 }
 
 @media (min-width: 782.02px) {
+
 	.blockberg-content .wp-block-hidden-desktop {
 		display: none !important;
 	}
