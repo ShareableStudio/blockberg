@@ -22,6 +22,7 @@
 		"format": "wp-scripts format src"
 	},
 	"dependencies": {
+		"@ariakit/react": "0.4.43",
 		"@wordpress/api-fetch": "8.2.0",
 		"@wordpress/block-editor": "20.1.0",
 		"@wordpress/block-library": "12.2.0",
