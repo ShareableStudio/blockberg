@@ -152,23 +152,33 @@ function registerFloeVariation( blockName, variation ) {
 async function start( key, names ) {
 	const floe = typeof key === 'string' ? await load( key ) : key;
 
+	/**
+	 * Adds a block of your own. `registerBlockType` is the same function, under the name WordPress uses.
+	 *
+	 * @param {string} name     Name of the block, with a prefix such as `acme/`.
+	 * @param {Object} settings The block as `@wordpress/blocks` takes it.
+	 * @return {Object|undefined} The registered block type.
+	 */
+	const registerFloe = ( name, settings ) => {
+		if ( /^(core|blockberg)\//.test( name ) ) {
+			throw new Error(
+				`the block name "${ name }" is reserved; use a prefix of your own`
+			);
+		}
+		const type =
+			getBlockType( name ) ?? registerBlockType( name, settings );
+		if ( type ) {
+			names.add( name );
+		}
+		return type;
+	};
+
 	await floe( {
 		...TOOLS,
 		blocks: Object.freeze( {
 			createBlock,
-			registerBlockType( name, settings ) {
-				if ( /^(core|blockberg)\//.test( name ) ) {
-					throw new Error(
-						`the block name "${ name }" is reserved; use a prefix of your own`
-					);
-				}
-				const type =
-					getBlockType( name ) ?? registerBlockType( name, settings );
-				if ( type ) {
-					names.add( name );
-				}
-				return type;
-			},
+			registerBlockType: registerFloe,
+			registerFloe,
 			registerFloeVariation,
 		} ),
 	} );

@@ -43,7 +43,7 @@ export default function ( { blocks, blockEditor, components, element } ) {
 		);
 	}
 
-	blocks.registerBlockType( 'example/newest-posts', {
+	blocks.registerFloe( 'example/newest-posts', {
 		apiVersion: 3,
 		title: 'Newest posts',
 		category: 'widgets',
