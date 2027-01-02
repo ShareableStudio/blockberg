@@ -1,6 +1,6 @@
 # Docs
 
-User documentation, added as packages land.
+User documentation.
 
 - [Editor options](editor-options.md): the options of `Blockberg.init(textarea, options)`
 - [Blocks](blocks.md): the blocks that come with Blockberg, and what each needs

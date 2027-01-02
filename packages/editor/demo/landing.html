@@ -130,7 +130,8 @@ or database, any web server can host it (it needs ../dist from `make editor-buil
 <!-- wp:code -->
 <pre class="wp-block-code"><code>use Blockberg\Core\Blockberg;
 
-echo Blockberg::render( $content );</code></pre>
+echo '&lt;div class="blockberg-content"&gt;'
+	. Blockberg::render( $content ) . '&lt;/div&gt;';</code></pre>
 <!-- /wp:code --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>

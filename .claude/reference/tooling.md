@@ -42,7 +42,7 @@
 All packages have one version. The tag is the version: nothing in the repository has to be raised.
 
 1. Cut `release/vX.Y.Z` from `main`. Fixes for the release go there
-2. Write what changed in `CHANGELOG.md`
+2. Write what changed in `CHANGELOG.md`, and raise the version in the CDN addresses of `README.md`
 3. Tag test versions on that branch: `v1.1.0-alpha.1`, `.2` …, then `-rc.1`
 4. When it is good, bring the branch to `main` and tag `vX.Y.Z` there
 

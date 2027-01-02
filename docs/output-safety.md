@@ -19,8 +19,9 @@ in Laravel `(string)`, `json_encode()`, `markup()` and `blocks()` of the cast.
 
 ## Turning on a sanitizer
 
-Implement `Blockberg\Core\Renderer\SanitizerInterface` (or use your adapter's implementation, which wraps
-Symfony HtmlSanitizer or HTMLPurifier) and pass it to the renderer:
+Implement `Blockberg\Core\Renderer\SanitizerInterface` with a library such as Symfony
+HtmlSanitizer or HTMLPurifier, and pass it to the renderer. The [Symfony package](../packages/symfony/README.md#output-safety)
+has one ready, for Symfony HtmlSanitizer:
 
 ```php
 use Blockberg\Core\Blockberg;
