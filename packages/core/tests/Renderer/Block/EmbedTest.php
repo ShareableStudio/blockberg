@@ -52,12 +52,12 @@ final class EmbedTest extends TestCase
 
         yield 'watch' => ['https://www.youtube.com/watch?v=' . $id, $id];
         yield 'watch without www' => ['https://youtube.com/watch?v=' . $id, $id];
-        yield 'watch with extra parameters' => ['https://www.youtube.com/watch?feature=share&v=' . $id . '&t=42s&list=PLx', $id];
+        yield 'watch with extra parameters' => ['https://www.youtube.com/watch?feature=share&v=' . $id . '&t=42s&list=PLx', $id . '?start=42'];
         yield 'http' => ['http://www.youtube.com/watch?v=' . $id, $id];
         yield 'upper case host' => ['https://WWW.YouTube.COM/watch?v=' . $id, $id];
         yield 'surrounding whitespace' => ["  https://www.youtube.com/watch?v=$id \n", $id];
         yield 'youtu.be' => ['https://youtu.be/' . $id, $id];
-        yield 'youtu.be with time' => ['https://youtu.be/' . $id . '?t=5', $id];
+        yield 'youtu.be with time' => ['https://youtu.be/' . $id . '?t=5', $id . '?start=5'];
         yield 'youtu.be with trailing slash' => ['https://youtu.be/' . $id . '/', $id];
         yield 'shorts' => ['https://www.youtube.com/shorts/' . $id, $id];
         yield 'live' => ['https://www.youtube.com/live/' . $id . '?feature=share', $id];
