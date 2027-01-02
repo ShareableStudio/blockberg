@@ -98,14 +98,15 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/yii3",
-                "reference": "0113f57bd6fa24817281a168c7beb4680e6a142e"
+                "reference": "1d66ac27753b26b76f183b422f131d6de177aa13"
             },
             "require": {
                 "blockberg/core": "@dev",
-                "php": ">=8.2 <8.7",
+                "php": ">=8.4.1 <8.7",
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
                 "psr/log": "^3.0",
                 "yiisoft/aliases": "^3.1",
                 "yiisoft/assets": "^5.1",
@@ -146,7 +147,14 @@
             "license": [
                 "MIT"
             ],
+            "authors": [
+                {
+                    "name": "Yang",
+                    "email": "yang@shareable.studio"
+                }
+            ],
             "description": "Gutenberg block editor for Yii3: input widget, asset, media upload action and rendering.",
+            "homepage": "https://blockberg.dev",
             "keywords": [
                 "block-editor",
                 "gutenberg",

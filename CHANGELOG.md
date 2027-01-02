@@ -3,6 +3,14 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.3.1
+
+- **Security, Yii3 only:** the upload route refuses everybody until your app says who may upload. Before, an app that had
+  not added its authentication let every visitor upload files of the allowed types. If you have
+  `'middlewares' => ['auth' => …]` in the params, as the docs show, nothing changes. If your authentication has another key
+  there, rename it to `auth`. If it is somewhere else, set `'auth' => null`
+  ([docs](packages/yii3/README.md#media-uploads))
+
 ## 1.3.0
 
 - A Floe adds its block with `registerFloe`. `registerBlockType` stays and does the same, so Floes you have keep working
