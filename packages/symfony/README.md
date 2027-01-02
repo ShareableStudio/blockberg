@@ -200,6 +200,13 @@ framework:
         sanitizers:
             app.content_sanitizer:
                 allow_safe_elements: true
+                allow_elements:
+                    button: [type]
+                allow_attributes:
+                    class: '*'
+                allow_relative_links: true
+                allow_relative_medias: true
+                max_input_length: -1
 
 services:
     app.blockberg_sanitizer:
