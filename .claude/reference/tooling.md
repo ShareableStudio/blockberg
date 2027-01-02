@@ -35,7 +35,8 @@
 - Development, issues and PRs happen only in this monorepo.
 - Composer packages are published through read-only repositories, one per package, named `blockberg-core`,
   `blockberg-laravel`, `blockberg-symfony` and `blockberg-yii3`.
-- `@blockberg/editor` goes to npm from `packages/editor`; the release workflow does not do that yet.
+- `@blockberg/editor` goes to npm from the release workflow (job `npm`, `tools/release/npm.mjs`), with the same built files as
+  the Composer packages. Test versions get the npm tag `next`
 
 ## Releasing
 
@@ -48,7 +49,8 @@ All packages have one version. The tag is the version: nothing in the repository
 
 `.github/workflows/release.yml` does the rest: it refuses a tag on the wrong branch, runs CI, builds the packages
 (`tools/release/build.mjs`), sends them to the read-only repositories (`tools/release/push.sh`) and makes the GitHub
-release. Packagist reads those repositories. Started by hand (Actions → Release → Run workflow) it only builds.
+release, then publishes the editor on npm. Packagist reads those repositories. Started by hand (Actions → Release → Run
+workflow) it only builds; with a released tag in the field it only publishes that one on npm.
 
 In a built package `@dev` is replaced by `^` and the version, tests are left out, and links to other folders lead to this
 repository.
@@ -57,6 +59,8 @@ repository.
 
 - A fine-grained token of the organisation for the read-only repositories, with *Contents: read and write*, as the
   secret `SPLIT_TOKEN` of this repository
+- On npmjs.com, in the settings of `@blockberg/editor`: GitHub Actions as trusted publisher, with `ShareableStudio`, `blockberg`
+  and `release.yml`, allowed to run `npm publish`. There is no npm token
 - After the first tag: submit each read-only repository on packagist.org
 
 A tag that was published is never moved or used again: make the next one.
