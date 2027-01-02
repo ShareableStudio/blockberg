@@ -41,7 +41,13 @@ final class SymfonySanitizer implements SanitizerInterface
     public function __construct()
     {
         $this->sanitizer = new HtmlSanitizer(
-            (new HtmlSanitizerConfig())->allowSafeElements()->allowAttribute('class', '*'),
+            (new HtmlSanitizerConfig())
+                ->allowSafeElements()
+                ->allowElement('button', ['type'])
+                ->allowAttribute('class', '*')
+                ->allowRelativeLinks()
+                ->allowRelativeMedias()
+                ->withMaxInputLength(-1),
         );
     }
 
@@ -74,7 +80,10 @@ styling:
 - Allow `class` on all elements
 - Allow `style` only if your sanitizer filters CSS properties (HTMLPurifier does; Symfony HtmlSanitizer drops
   `style` unless you allow it, and then does not filter it). Losing custom styles is the safe default
-- Allow `src`/`href` with `http`, `https` and relative URLs only
+- Allow `src`/`href` with `http`, `https` and relative URLs only. Symfony HtmlSanitizer drops relative ones unless you
+  allow them, and with them the pictures uploaded to your own site
+- Allow `button`: the heading of an accordion is saved as one. Without it the accordion loses its titles
+- Symfony HtmlSanitizer cuts off what is longer than 20,000 characters. `withMaxInputLength(-1)` turns that off
 - `core/html` blocks hold arbitrary HTML by design: the `Block` argument lets you treat them more strictly
 
 Blocks nested more than 200 deep are treated as text.
