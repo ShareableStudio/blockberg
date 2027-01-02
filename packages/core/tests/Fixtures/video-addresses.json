@@ -12,7 +12,7 @@
  {
   "name": "watch with extra parameters",
   "url": "https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=42s&list=PLx",
-  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=42"
  },
  {
   "name": "http",
@@ -37,7 +37,7 @@
  {
   "name": "youtu.be with time",
   "url": "https://youtu.be/dQw4w9WgXcQ?t=5",
-  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=5"
  },
  {
   "name": "youtu.be with trailing slash",
@@ -278,5 +278,40 @@
   "name": "port on youtube",
   "url": "https://www.youtube.com:8443/watch?v=dQw4w9WgXcQ",
   "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "youtube start in seconds",
+  "url": "https://youtu.be/dQw4w9WgXcQ?t=90",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90"
+ },
+ {
+  "name": "youtube start in parts",
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=3723"
+ },
+ {
+  "name": "youtube start of an embed",
+  "url": "https://www.youtube.com/embed/dQw4w9WgXcQ?start=30",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=30"
+ },
+ {
+  "name": "youtube start that is no time",
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1\"onload=x",
+  "player": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+ },
+ {
+  "name": "youtube playlist player",
+  "url": "https://www.youtube.com/embed/videoseries?list=PLabc_12-3",
+  "player": "https://www.youtube-nocookie.com/embed/videoseries?list=PLabc_12-3"
+ },
+ {
+  "name": "youtube playlist player without a list",
+  "url": "https://www.youtube.com/embed/videoseries",
+  "player": null
+ },
+ {
+  "name": "youtube playlist with a wrong list",
+  "url": "https://www.youtube.com/embed/videoseries?list=\"><script>",
+  "player": null
  }
 ]

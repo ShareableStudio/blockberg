@@ -43,6 +43,25 @@ const icon = (
 );
 
 /**
+ * Where the video begins: "90", "90s" or "1h2m3s" in the address, seconds for
+ * the player.
+ *
+ * @param {URLSearchParams} query
+ * @return {string} What the address of the player ends with.
+ */
+function startOf( query ) {
+	const match =
+		/^(?=[0-9])(?:([0-9]{1,2})h)?(?:([0-9]{1,4})m)?(?:([0-9]{1,6})s?)?$/.exec(
+			query.get( 't' ) ?? query.get( 'start' ) ?? ''
+		);
+	const [ hours, minutes, seconds ] = ( match ?? [] )
+		.slice( 1 )
+		.map( ( part ) => Number( part ?? 0 ) );
+	const start = match ? hours * 3600 + minutes * 60 + seconds : 0;
+	return start === 0 ? '' : `?start=${ start }`;
+}
+
+/**
  * @param {string} address
  * @return {{ provider: string, player: string }|null} Null when it is no video we know.
  */
@@ -67,13 +86,24 @@ export function videoFrom( address ) {
 				? url.searchParams.get( 'v' )
 				: url.pathname.replace( /^\/(embed|shorts|live)\//, '' );
 	}
+	// A playlist: the player takes its name from "list", and plays nothing
+	// without it.
+	if ( id === 'videoseries' ) {
+		const list = url.searchParams.get( 'list' ) ?? '';
+		return /^[A-Za-z0-9_-]{2,64}$/.test( list )
+			? {
+					provider: 'youtube',
+					player: `https://www.youtube-nocookie.com/embed/videoseries?list=${ list }`,
+				}
+			: null;
+	}
 	if ( id !== null && /^[A-Za-z0-9_-]{6,20}\/?$/.test( id ) ) {
 		return {
 			provider: 'youtube',
 			player: `https://www.youtube-nocookie.com/embed/${ id.replace(
 				'/',
 				''
-			) }`,
+			) }${ startOf( url.searchParams ) }`,
 		};
 	}
 
