@@ -3,6 +3,11 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.3.0
+
+- A Floe adds its block with `registerFloe`. `registerBlockType` stays and does the same, so Floes you have keep working
+  ([docs](docs/floes.md))
+
 ## 1.2.0
 
 - See the content as on a tablet or a phone, and edit it there: the new menu at the right of the toolbar. The content and

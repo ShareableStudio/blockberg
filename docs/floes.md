@@ -13,7 +13,7 @@ export default function ( { blocks, blockEditor, element, i18n } ) {
 	const { createElement: el } = element;
 	const { RichText, useBlockProps } = blockEditor;
 
-	blocks.registerBlockType( 'acme/callout', {
+	blocks.registerFloe( 'acme/callout', {
 		apiVersion: 3,
 		title: i18n.__( 'Callout' ),
 		category: 'text',
@@ -41,17 +41,19 @@ Blockberg.init( textarea, { floes: [ '/floes/callout.js' ] } );
 `floes` takes addresses and functions. An address has to be on the same site as the page (scheme, host and port): the
 script can do everything the page can, so give only addresses you trust, never one that a user wrote.
 
-The function gets these tools. They have the names of the `@wordpress/*` packages they come from, so what you find about
-writing blocks applies here too:
+The function gets these tools. Apart from `registerFloe` and `registerFloeVariation`, which are ours, they have the names
+of the `@wordpress/*` packages they come from, so what you find about writing blocks applies here too:
 
 | Group | Tools |
 |---|---|
-| `blocks` | `registerBlockType`, `createBlock`, `registerFloeVariation` (ours, see below) |
+| `blocks` | `registerFloe`, `registerFloeVariation` (see below), `createBlock`, `registerBlockType` |
 | `blockEditor` | `AlignmentControl`, `BlockControls`, `InnerBlocks`, `InspectorControls`, `MediaPlaceholder`, `RichText`, `useBlockProps`, `useInnerBlocksProps` |
 | `components` | `Button`, `Notice`, `PanelBody`, `Path`, `Placeholder`, `RangeControl`, `SelectControl`, `Spinner`, `SVG`, `TextareaControl`, `TextControl`, `ToggleControl`, `ToolbarButton`, `ToolbarGroup` |
 | `element` | `createElement`, `Fragment`, `RawHTML`, `useCallback`, `useEffect`, `useMemo`, `useRef`, `useState` |
 | `i18n` | `__`, `_n`, `sprintf` |
 
+- `registerFloe` takes what `registerBlockType` of WordPress takes. Both names do the same here; before Blockberg 1.3 only
+  `registerBlockType` exists
 - Use a prefix of your own, such as `acme/`. `core/` and `blockberg/` are reserved
 - The editor offers the block at once. With the option `blocks`, name it there too
 - `example: { attributes: { text: 'Hello' } }` in the block shows it in the inserter when the pointer is over it. Without

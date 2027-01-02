@@ -39,9 +39,7 @@ const settings = ( title = 'Test' ) => ( {
 const registering =
 	( ...names ) =>
 	( { blocks } ) =>
-		names.forEach( ( name ) =>
-			blocks.registerBlockType( name, settings() )
-		);
+		names.forEach( ( name ) => blocks.registerFloe( name, settings() ) );
 
 const module = ( floe ) =>
 	jest.doMock(
@@ -85,6 +83,7 @@ describe( 'floes', () => {
 			expect( Object.keys( tools.blocks ).sort() ).toEqual( [
 				'createBlock',
 				'registerBlockType',
+				'registerFloe',
 				'registerFloeVariation',
 			] );
 			expect( Object.keys( tools.blockEditor ).sort() ).toEqual( [
@@ -164,13 +163,13 @@ describe( 'floes', () => {
 			expect( errorSpy ).not.toHaveBeenCalled();
 		} );
 
-		it( 'returns the registered block type from registerBlockType', async () => {
+		it( 'returns the registered block type from registerFloe', async () => {
 			let type = null;
 
 			await loadFloes(
 				options( [
 					( { blocks } ) => {
-						type = blocks.registerBlockType(
+						type = blocks.registerFloe(
 							'acme/returned',
 							settings( 'Returned' )
 						);
@@ -180,6 +179,21 @@ describe( 'floes', () => {
 
 			expect( type.name ).toBe( 'acme/returned' );
 			expect( type.title ).toBe( 'Returned' );
+		} );
+
+		it( 'registers a block under the older name registerBlockType too', async () => {
+			const floe = ( { blocks } ) => {
+				expect( blocks.registerBlockType ).toBe( blocks.registerFloe );
+				blocks.registerBlockType( 'acme/older-name', settings() );
+			};
+
+			await loadFloes( options( [ floe ] ) );
+
+			expect( getBlockType( 'acme/older-name' ) ).toBeDefined();
+			expect( floeBlockNames( [ floe ] ) ).toEqual( [
+				'acme/older-name',
+			] );
+			expect( errorSpy ).not.toHaveBeenCalled();
 		} );
 
 		it( 'creates a block with createBlock', async () => {
