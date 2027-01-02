@@ -84,6 +84,8 @@ styling:
   allow them, and with them the pictures uploaded to your own site
 - Allow `button`: the heading of an accordion is saved as one. Without it the accordion loses its titles
 - Symfony HtmlSanitizer cuts off what is longer than 20,000 characters. `withMaxInputLength(-1)` turns that off
+- On PHP 8.2 and 8.3, Symfony HtmlSanitizer reads HTML with `masterminds/html5`. Use version 2.13.1 or newer: older ones
+  have [known ways around a sanitizer](https://github.com/Masterminds/html5-php/security/advisories/GHSA-qx53-78cf-2vg2)
 - `core/html` blocks hold arbitrary HTML by design: the `Block` argument lets you treat them more strictly
 
 Blocks nested more than 200 deep are treated as text.
