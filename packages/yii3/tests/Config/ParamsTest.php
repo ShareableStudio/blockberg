@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Blockberg\Yii3\Tests\Config;
 
 use Blockberg\Core\Media\MediaLimits;
+use Blockberg\Yii3\Action\DenyUploads;
 use Blockberg\Yii3\Tests\Support\TestApp;
 use PHPUnit\Framework\TestCase;
 use Yiisoft\Csrf\CsrfTokenMiddleware;
@@ -25,7 +26,7 @@ final class ParamsTest extends TestCase
         $params = TestApp::params()['blockberg/yii3'];
 
         self::assertSame('/blockberg', $params['route']['prefix']);
-        self::assertSame(['csrf' => CsrfTokenMiddleware::class], $params['route']['middlewares']);
+        self::assertSame(['csrf' => CsrfTokenMiddleware::class, 'auth' => DenyUploads::class], $params['route']['middlewares']);
         self::assertSame('@public/uploads/blockberg', $params['media']['directory']);
         self::assertSame('@baseUrl/uploads/blockberg', $params['media']['url']);
         self::assertNull($params['sanitizer']);

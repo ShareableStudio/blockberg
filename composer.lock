@@ -189,7 +189,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/yii3",
-                "reference": "101926630ac8e5547108178769dc893ab92298c2"
+                "reference": "18a9ffa7fcce257d5955ef283848c513ecf6d2c7"
             },
             "require": {
                 "blockberg/core": "@dev",
@@ -197,6 +197,7 @@
                 "psr/http-factory": "^1.1",
                 "psr/http-message": "^2.0",
                 "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
                 "psr/log": "^3.0",
                 "yiisoft/aliases": "^3.1",
                 "yiisoft/assets": "^5.1",

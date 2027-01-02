@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Blockberg\Yii3\Tests\Config;
 
+use Blockberg\Yii3\Action\DenyUploads;
 use Blockberg\Yii3\Action\MediaUploadAction;
 use Blockberg\Yii3\Tests\Support\TestApp;
 use Blockberg\Yii3\Tests\Support\TestCase;
@@ -37,7 +38,7 @@ final class RoutesTest extends TestCase
     {
         $route = $this->container()->get(RouteCollectionInterface::class)->getRoute('blockberg/media');
 
-        self::assertSame([CsrfTokenMiddleware::class, MediaUploadAction::class], $route->getData('enabledMiddlewares'));
+        self::assertSame([CsrfTokenMiddleware::class, DenyUploads::class, MediaUploadAction::class], $route->getData('enabledMiddlewares'));
     }
 
     public function testUsesACustomPrefix(): void
@@ -68,12 +69,12 @@ final class RoutesTest extends TestCase
     {
         $route = $this->routeWith(['csrf' => 'App\Csrf']);
 
-        self::assertSame(['App\Csrf', MediaUploadAction::class], $route->getData('enabledMiddlewares'));
+        self::assertSame(['App\Csrf', DenyUploads::class, MediaUploadAction::class], $route->getData('enabledMiddlewares'));
     }
 
     public function testSwitchingEveryMiddlewareOffLeavesOnlyTheAction(): void
     {
-        $route = $this->routeWith(['csrf' => null]);
+        $route = $this->routeWith(['csrf' => null, 'auth' => null]);
 
         self::assertSame([MediaUploadAction::class], $route->getData('enabledMiddlewares'));
     }
@@ -91,7 +92,7 @@ final class RoutesTest extends TestCase
         $route = $this->routeWith(['b' => 'App\B', 'a' => 'App\A']);
 
         self::assertSame(
-            [CsrfTokenMiddleware::class, 'App\B', 'App\A', MediaUploadAction::class],
+            [CsrfTokenMiddleware::class, DenyUploads::class, 'App\B', 'App\A', MediaUploadAction::class],
             $route->getData('enabledMiddlewares'),
         );
     }

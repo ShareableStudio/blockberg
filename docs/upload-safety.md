@@ -13,7 +13,8 @@ What the upload route of each adapter does, and what is left to your app.
 ## What your app has to do
 
 - **Decide who may upload.** Logged in is not the same as author: on a site with customer accounts, ask for a role.
-  Laravel and Symfony accept every logged-in user until you do; Yii3 has no login of its own, so you add yours
+  Laravel and Symfony accept every logged-in user until you do; Yii3 has no login of its own, so it refuses everybody
+  until you add yours
 - **Don't run scripts from the upload folder**, whatever is in it. With Apache, in a `.htaccess` there or in the
   configuration of the site:
 
