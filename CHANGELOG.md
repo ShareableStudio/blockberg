@@ -3,6 +3,14 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.3.2
+
+- A block hidden with "Hide" in the editor is no longer on the page. Until now the menu saved the choice, and
+  `blockberg/core` rendered the block all the same: visitors saw it, with its headings in the table of contents. Look
+  through pages where you used "Hide": blocks that were meant to be hidden disappear with this update
+- "Hide" on a phone, a tablet or a computer only works too. It needs the new `frontend.css`; the text stays in the source
+  of the page, as the editor says ([docs](docs/frontend-css.md#23-added-by-the-renderer-hidden-blocks))
+
 ## 1.3.1
 
 - **Security, Yii3 only:** the upload route refuses everybody until your app says who may upload. Before, an app that had

@@ -82,6 +82,18 @@ our own snippets from WordPress 7.1.5 (Twenty Twenty-Five), captured with `tools
 except the unsupported ones above; WordPress writes per-block values as generated `wp-container-*` CSS rules,
 which our inline styles and the layout base styles (§3) reproduce. Re-capture when the pinned packages change.
 
+### 2.3 Added by the renderer (hidden blocks)
+
+"Hide" in the menu of a block saves `metadata.blockVisibility`:
+
+| Saved | Rendered |
+|-------|----------|
+| `false` | nothing: the block and everything in it is left out, also from the table of contents and from the blocks a Floe gets |
+| `{"viewport": {"mobile": false}}`, also `tablet` and `desktop` | the block, with the class `wp-block-hidden-<viewport>` on its first tag |
+
+`frontend.css` hides the classes at the widths of WordPress: up to 480px, from there up to 782px, and above. The HTML is still
+in the page, so this is for layout, not for secrets.
+
 ## 3. What frontend.css contains
 
 1. **Block styles**: `build-style/<block>/style.css` from `@wordpress/block-library` for our block set
