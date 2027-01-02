@@ -20,6 +20,18 @@
 	color: #1e1e1e;
 }
 
+// Around an open dialog (dialog-host.jsx), only for the styles.
+.blockberg.blockberg-dialog {
+	display: contents;
+}
+
+// WordPress's admin styles take the browser's frame off a group of options.
+.blockberg :where(.components-modal__frame fieldset) {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
 // Shown by index.js while the editor's own files are loading.
 .blockberg.blockberg--loading {
 	min-height: 340px;

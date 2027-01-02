@@ -85,6 +85,18 @@ const moduleWith = ( scopePlugin ) => ( {
 	rules: [
 		...withScope( defaultConfig.module.rules, scopePlugin ),
 		{ test: /\.mjs$/, resolve: { fullySpecified: false } },
+		// Dialogs are rendered into <body>, where our styles don't reach: see src/dialog-host.jsx.
+		{
+			test: /@wordpress[\\/]components[\\/]build-module[\\/]modal[\\/]index\.mjs$/,
+			resolve: {
+				alias: {
+					'@wordpress/element$': path.resolve(
+						__dirname,
+						'src/dialog-host.jsx'
+					),
+				},
+			},
+		},
 	],
 } );
 

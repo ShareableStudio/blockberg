@@ -3,6 +3,11 @@
 All packages share one version. What changes for users is listed here; versions follow
 [Semantic Versioning](https://semver.org).
 
+## 1.3.4
+
+- The dialogs "Hide", "Rename" and "Lock" are seen again: they opened without styles at the end of the page, out of sight.
+  The same goes for every other dialog of the editor, and for the tooltips of its buttons
+
 ## 1.3.3
 
 - A block changed in PHP and saved again keeps its other values: a text that ended in a backslash made the JSON invalid,

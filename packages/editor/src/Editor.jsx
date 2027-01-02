@@ -11,6 +11,7 @@
  * The editor shell: a block canvas, a small toolbar (inserter, undo, redo) and a settings sidebar, all
  * inside the `.blockberg` wrapper that index.js mounts after the textarea.
  */
+import { PortalContext } from '@ariakit/react/portal';
 import {
 	// The only way to output the generated block CSS in our own scope; the package version is pinned.
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
@@ -43,6 +44,7 @@ import { serialize } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 
 import { writeBlocks, writeValue } from './bridge';
+import { DialogContext } from './dialog-host';
 import { BLOCK_FEATURES } from './features';
 import { createLibrary, LIBRARY_SETTING } from './library';
 import { createMediaUpload } from './media';
@@ -331,84 +333,96 @@ export default function Editor( {
 		return () => root.removeEventListener( 'keydown', onKeyDown, true );
 	}, [] );
 
+	const page = useMemo(
+		() => ( { lang: container.lang, dir: container.dir } ),
+		[ container ]
+	);
+
 	return (
-		<SlotFillProvider>
-			<BlockEditorProvider
-				value={ blocks }
-				onInput={ onInput }
-				onChange={ onChange }
-				settings={ settings }
-			>
-				<BlockEditorKeyboardShortcuts.Register />
-				{ notices.length > 0 && (
-					<div className="blockberg__notices">
-						{ notices.map( ( notice ) => (
-							<Notice
-								key={ notice.id }
-								status="error"
-								onRemove={ () => removeNotice( notice.id ) }
-							>
-								{ notice.message }
-							</Notice>
-						) ) }
-					</div>
-				) }
-				<div className="blockberg__toolbar" ref={ toolbarRef }>
-					<Inserter
-						rootClientId={ undefined }
-						position="bottom right"
-						showInserterHelpPanel={ hasPreviews }
-					/>
-					<Button
-						icon={ undoIcon }
-						label={ __( 'Undo' ) }
-						onClick={ undo }
-						disabled={ ! hasUndo }
-						accessibleWhenDisabled
-						size="compact"
-					/>
-					<Button
-						icon={ redoIcon }
-						label={ __( 'Redo' ) }
-						onClick={ redo }
-						disabled={ ! hasRedo }
-						accessibleWhenDisabled
-						size="compact"
-					/>
-					<ViewportMenu
-						viewport={ viewport }
-						onSelect={ setViewport }
-					/>
-				</div>
-				{ /* The CSS the block editor generates per block: content width, gaps, columns. */ }
-				<EditorStyles scope=".blockberg .blockberg__canvas" />
-				<div className="blockberg__body">
-					{ viewport === DESKTOP ? (
-						<div className="blockberg__canvas editor-styles-wrapper">
-							<BlockTools>
-								<WritingFlow>
-									<ObserveTyping>
-										<BlockList />
-									</ObserveTyping>
-								</WritingFlow>
-							</BlockTools>
-						</div>
-					) : (
-						<ViewportCanvas
-							viewport={ viewport }
-							lang={ container.lang }
-							dir={ container.dir }
-						/>
-					) }
-					<aside
-						className="blockberg__sidebar"
-						aria-label={ __( 'Block settings' ) }
+		<DialogContext.Provider value={ page }>
+			{ /* Tooltips go here, not into <body>, where our styles don't reach. */ }
+			<PortalContext.Provider value={ container }>
+				<SlotFillProvider>
+					<BlockEditorProvider
+						value={ blocks }
+						onInput={ onInput }
+						onChange={ onChange }
+						settings={ settings }
 					>
-						<BlockInspector />
-					</aside>
-				</div>
-				<Popover.Slot />
-			</BlockEditorProvider>
-		</SlotFillProvider>
+						<BlockEditorKeyboardShortcuts.Register />
+						{ notices.length > 0 && (
+							<div className="blockberg__notices">
+								{ notices.map( ( notice ) => (
+									<Notice
+										key={ notice.id }
+										status="error"
+										onRemove={ () =>
+											removeNotice( notice.id )
+										}
+									>
+										{ notice.message }
+									</Notice>
+								) ) }
+							</div>
+						) }
+						<div className="blockberg__toolbar" ref={ toolbarRef }>
+							<Inserter
+								rootClientId={ undefined }
+								position="bottom right"
+								showInserterHelpPanel={ hasPreviews }
+							/>
+							<Button
+								icon={ undoIcon }
+								label={ __( 'Undo' ) }
+								onClick={ undo }
+								disabled={ ! hasUndo }
+								accessibleWhenDisabled
+								size="compact"
+							/>
+							<Button
+								icon={ redoIcon }
+								label={ __( 'Redo' ) }
+								onClick={ redo }
+								disabled={ ! hasRedo }
+								accessibleWhenDisabled
+								size="compact"
+							/>
+							<ViewportMenu
+								viewport={ viewport }
+								onSelect={ setViewport }
+							/>
+						</div>
+						{ /* The CSS the block editor generates per block: content width, gaps, columns. */ }
+						<EditorStyles scope=".blockberg .blockberg__canvas" />
+						<div className="blockberg__body">
+							{ viewport === DESKTOP ? (
+								<div className="blockberg__canvas editor-styles-wrapper">
+									<BlockTools>
+										<WritingFlow>
+											<ObserveTyping>
+												<BlockList />
+											</ObserveTyping>
+										</WritingFlow>
+									</BlockTools>
+								</div>
+							) : (
+								<ViewportCanvas
+									viewport={ viewport }
+									lang={ container.lang }
+									dir={ container.dir }
+								/>
+							) }
+							<aside
+								className="blockberg__sidebar"
+								aria-label={ __( 'Block settings' ) }
+							>
+								<BlockInspector />
+							</aside>
+						</div>
+						<Popover.Slot />
+					</BlockEditorProvider>
+				</SlotFillProvider>
+			</PortalContext.Provider>
+		</DialogContext.Provider>
 	);
 }
